@@ -348,7 +348,7 @@ function drawAdminDashboard(){
  <button class="main wide" data-a="allmatches" style="text-align:left;padding:17px">📋 &nbsp; All Matches – Edit / Delete</button>
  <button class="wide" data-a="management" style="text-align:left;padding:17px">👥 &nbsp; Add Management</button>
  <button class="wide" data-a="startnew" style="text-align:left;padding:17px">🏏 &nbsp; Start New Match</button>
- <button class="wide" data-a="tournament" style="text-align:left;padding:17px">🏆 &nbsp; Add Tournament</button>
+ <button class="wide" data-a="tournament" style="text-align:left;padding:17px">🏆 &nbsp; Tournaments</button>
  </div></div>`;
 }
 async function drawAllMatches(){
@@ -365,9 +365,43 @@ function drawManagement(){
  adminPage='management';
  app.innerHTML=`<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">MANAGEMENT</div></div><div class="board"><button class="sm" data-a="dashboard">← Dashboard</button><h2>Add Management</h2><p>Manager accounts require a Firebase permission-rules update before they can safely score matches. The current database rules allow only the main admin to write match data.</p><label>Manager email<input id="managerEmail" type="email" placeholder="manager@example.com"></label><label>Temporary password<input id="managerPass" type="password" minlength="6" placeholder="At least 6 characters"></label><button class="main wide" data-a="createmanager">Create Manager Login</button><p id="managerNote" role="status">Do not share your own admin password.</p></div>`;
 }
+let activeTournamentId='';
 function drawTournament(){
  adminPage='tournament';
- app.innerHTML=`<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">TOURNAMENT</div></div><div class="board"><button class="sm" data-a="dashboard">← Dashboard</button><h2>Add Tournament</h2><label>Tournament name<input id="tourName" placeholder="e.g. Rajkusum Premier League"></label><label>Venue<input id="tourVenue" placeholder="Ground / city"></label><label>Start date<input id="tourDate" type="date"></label><label>Format<select id="tourFormat"><option>T10</option><option>T20</option><option>ODI</option><option>Test</option><option>Other</option></select></label><button class="main wide" data-a="savetournament">Save Tournament</button></div>`;
+ app.innerHTML=`<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">TOURNAMENTS</div></div>
+ <div class="board"><button class="sm" data-a="dashboard">← Dashboard</button><h2>Tournaments</h2>
+ <p>Create a tournament, add teams and prepare IPL-style fixtures.</p>
+ <button class="main wide" data-a="newtournament">＋ Create Tournament</button>
+ <div id="tournamentList"><p>Loading tournaments…</p></div></div>`;
+ loadTournamentList();
+}
+async function loadTournamentList(){
+ const host=document.getElementById('tournamentList'); if(!host)return;
+ try{
+  const snap=await liveDb.ref('tournaments').once('value'), rows=[];
+  snap.forEach(ch=>rows.push({id:ch.key,...(ch.val()||{})}));
+  rows.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  host.innerHTML=rows.length?rows.map(t=>`<div class="match-banner"><b>${esc(t.name||'Tournament')}</b><p>${esc(t.format||'')} · ${esc(t.venue||'')} · ${esc(t.startDate||'')}</p><button class="main wide" data-a="opentournament" data-id="${esc(t.id)}">Open Tournament</button></div>`).join(''):'<p>No tournaments yet. Create your first tournament.</p>';
+ }catch(e){host.innerHTML='<p role="status">Could not load tournaments: '+esc(e.message)+'</p>'}
+}
+function drawNewTournament(){
+ adminPage='tournament';
+ app.innerHTML=`<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">NEW TOURNAMENT</div></div><div class="board"><button class="sm" data-a="tournament">← Tournaments</button><h2>Create Tournament</h2><label>Tournament name<input id="tourName" placeholder="e.g. Rajkusum Premier League"></label><label>Venue<input id="tourVenue" placeholder="Ground / city"></label><label>Start date<input id="tourDate" type="date"></label><label>Format<select id="tourFormat"><option>T10</option><option selected>T20</option><option>ODI</option><option>Test</option><option>Other</option></select></label><button class="main wide" data-a="savetournament">Save Tournament</button></div>`;
+}
+async function openTournament(id){
+ activeTournamentId=id; adminPage='tournamentdetail';
+ app.innerHTML='<div class="board"><p>Loading tournament…</p></div>';
+ try{
+  const snap=await liveDb.ref('tournaments/'+id).once('value'); if(!snap.exists()){drawTournament();return}
+  const t=snap.val()||{}, teams=t.teams||{}, fixtures=t.fixtures||{};
+  const teamRows=Object.entries(teams).map(([key,v])=>`<div class="match-banner">${esc(v.name||'Team')} <button class="sm" data-a="removeteam" data-id="${esc(key)}">Remove</button></div>`).join('');
+  const fixtureRows=Object.entries(fixtures).sort((a,b)=>(a[1].date||'').localeCompare(b[1].date||'')).map(([key,f])=>`<div class="match-banner"><b>${esc(f.team1||'')} vs ${esc(f.team2||'')}</b><p>${esc(f.date||'Date TBD')} · ${esc(f.time||'')} · ${esc(f.venue||t.venue||'')}</p><span class="badge">${esc(f.status||'Upcoming')}</span><button class="main wide" data-a="startfixture" data-id="${esc(key)}">Start Scoring</button></div>`).join('');
+  const standings=Object.values(teams).map(x=>({name:x.name||'',played:0,won:0,lost:0,points:0})).map(x=>`<tr><td>${esc(x.name)}</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>`).join('');
+  app.innerHTML=`<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">TOURNAMENT</div></div><div class="board"><button class="sm" data-a="tournament">← All Tournaments</button><h2>${esc(t.name||'Tournament')}</h2><p>${esc(t.format||'')} · ${esc(t.venue||'')} · ${esc(t.startDate||'')}</p>
+  <h3>Teams (${Object.keys(teams).length})</h3><label>Team name<input id="newTeamName" placeholder="Enter team name"></label><button class="main wide" data-a="addteam">＋ Add Team</button>${teamRows||'<p>No teams added yet.</p>'}
+  <hr><h3>Match Schedule</h3><label>Team 1<select id="fixtureTeam1"><option value="">Select team</option>${Object.entries(teams).map(([k,v])=>`<option value="${esc(k)}">${esc(v.name||'Team')}</option>`).join('')}</select></label><label>Team 2<select id="fixtureTeam2"><option value="">Select team</option>${Object.entries(teams).map(([k,v])=>`<option value="${esc(k)}">${esc(v.name||'Team')}</option>`).join('')}</select></label><label>Match date<input id="fixtureDate" type="date"></label><label>Match time<input id="fixtureTime" type="time"></label><label>Venue<input id="fixtureVenue" placeholder="${esc(t.venue||'Match venue')}"></label><button class="main wide" data-a="addfixture">＋ Add Match Fixture</button>${fixtureRows||'<p>No fixtures scheduled yet.</p>'}
+  <hr><h3>Points Table</h3><p>Standings will update as tournament match results are recorded.</p><table><tr><th>Team</th><th>Played</th><th>Won</th><th>Lost</th><th>Pts</th></tr>${standings||'<tr><td colspan="5">Add teams to begin.</td></tr>'}</table></div>`;
+ }catch(e){app.innerHTML='<div class="board"><button data-a="tournament">Back</button><p role="status">'+esc(e.message)+'</p></div>'}
 }
 function drawAdminLogin(error=''){
  app.innerHTML=`<div class="brand" style="margin:0 -18px 18px;border-radius:0 0 18px 18px"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">ADMIN</div></div>
@@ -447,7 +481,25 @@ app.addEventListener('click',async e=>{
  }
  if(a=='savetournament'){
   const name=document.getElementById('tourName').value.trim();if(!name){alert('Tournament name enter karo.');return;}
-  try{const ref=liveDb.ref('tournaments').push();await ref.set({name,venue:document.getElementById('tourVenue').value.trim(),startDate:document.getElementById('tourDate').value,format:document.getElementById('tourFormat').value,createdAt:Date.now(),createdBy:firebase.auth().currentUser.uid});alert('Tournament saved!');drawAdminDashboard();}catch(err){alert('Save failed: '+err.message)}return;
+  try{const ref=liveDb.ref('tournaments').push();await ref.set({name,venue:document.getElementById('tourVenue').value.trim(),startDate:document.getElementById('tourDate').value,format:document.getElementById('tourFormat').value,createdAt:Date.now(),createdBy:firebase.auth().currentUser.uid,teams:{},fixtures:{}});alert('Tournament saved!');drawTournament();}catch(err){alert('Save failed: '+err.message)}return;
+ }
+ if(a=='newtournament'){drawNewTournament();return}
+ if(a=='opentournament'){await openTournament(el.dataset.id);return}
+ if(a=='addteam'){
+  const name=document.getElementById('newTeamName').value.trim();if(!name){alert('Team name enter karo.');return;}
+  try{const ref=liveDb.ref('tournaments/'+activeTournamentId+'/teams').push();await ref.set({name,createdAt:Date.now()});await openTournament(activeTournamentId);}catch(err){alert('Team add nahi hui: '+err.message)}return;
+ }
+ if(a=='removeteam'){
+  if(!confirm('Is team ko remove karein?'))return;
+  try{await liveDb.ref('tournaments/'+activeTournamentId+'/teams/'+el.dataset.id).remove();await openTournament(activeTournamentId);}catch(err){alert('Remove failed: '+err.message)}return;
+ }
+ if(a=='addfixture'){
+  const t1=document.getElementById('fixtureTeam1'),t2=document.getElementById('fixtureTeam2');
+  if(!t1.value||!t2.value||t1.value===t2.value){alert('Do alag teams select karo.');return;}
+  try{const ts=await liveDb.ref('tournaments/'+activeTournamentId+'/teams').once('value'), teams=ts.val()||{},ref=liveDb.ref('tournaments/'+activeTournamentId+'/fixtures').push();await ref.set({team1:teams[t1.value].name,team2:teams[t2.value].name,team1Id:t1.value,team2Id:t2.value,date:document.getElementById('fixtureDate').value,time:document.getElementById('fixtureTime').value,venue:document.getElementById('fixtureVenue').value.trim(),status:'Upcoming',createdAt:Date.now()});await openTournament(activeTournamentId);}catch(err){alert('Fixture save nahi hua: '+err.message)}return;
+ }
+ if(a=='startfixture'){
+  try{const snap=await liveDb.ref('tournaments/'+activeTournamentId+'/fixtures/'+el.dataset.id).once('value'),f=snap.val();if(!f)throw new Error('Fixture nahi mila');window._selectedFixture={tournamentId:activeTournamentId,fixtureId:el.dataset.id,team1:f.team1,team2:f.team2};S=null;past=[];setup();document.getElementById('tn').value=(await liveDb.ref('tournaments/'+activeTournamentId+'/name').once('value')).val()||'Tournament';document.getElementById('a').value=f.team1;document.getElementById('c').value=f.team2;}catch(err){alert('Match start nahi hua: '+err.message)}return;
  }
  if(a=='createmanager'){
   const email=document.getElementById('managerEmail').value.trim(),password=document.getElementById('managerPass').value;
@@ -481,7 +533,7 @@ app.addEventListener('click',async e=>{
  else if(a=='undo'){if(past.length)S=JSON.parse(past.pop())}
  else if(a=='start'){
   const g=i=>document.getElementById(i).value.trim();
-  S=Object.assign(fresh(),{...toss(g),matchId:makeId(),overs:Math.max(1,parseInt(g('o'))||6),size:Math.max(2,parseInt(g('p'))||6),x:+g('x'),inn:0});past=[];
+  S=Object.assign(fresh(),{...toss(g),matchId:makeId(),overs:Math.max(1,parseInt(g('o'))||6),size:Math.max(2,parseInt(g('p'))||11),x:+g('x'),inn:0});if(window._selectedFixture){S.tournamentId=window._selectedFixture.tournamentId;S.fixtureId=window._selectedFixture.fixtureId;window._selectedFixture=null;}past=[];
  }else if(a=='name'||a=='pick'){
   const i=document.getElementById('name'),key=k||i.dataset.k,val=(v||i.value).trim();
   if(!val)return;
