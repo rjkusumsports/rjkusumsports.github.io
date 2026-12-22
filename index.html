@@ -338,7 +338,7 @@ let fbReady=false, liveDb=null;
 const params=new URLSearchParams(location.search);
 const spectatorId=params.get("match");
 const publicMode=params.get("live")==="1";
-const scoreMode=params.get("score")==="1";
+let scoreMode=params.get("score")==="1";
 const accountMode=params.get("account")==="1";
 let adminMode=params.get("admin")==="1";
 const makeId=()=>Math.random().toString(36).slice(2,7)+Date.now().toString(36);
@@ -509,7 +509,28 @@ function closePublicMenu(){
 async function showPublicMatches(){
  await initPublicFirebase();
  app.innerHTML='<div class="brand"><button class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span></div></div><p>Loading schedules…</p>';
- let allMatches=[], allTournaments={};
+ let allMatches=[], allTournaments={}, liveRows={}, matchRows={};
+ const rebuildMatches=()=>{
+  const merged=new Map();
+  Object.entries(liveRows).forEach(([id,m])=>merged.set(id,{...m,matchId:m.matchId||id}));
+  Object.entries(matchRows).forEach(([id,packet])=>{
+   const state=packet?.state||packet||{};
+   const prev=merged.get(id)||{};
+   const teams=state.teams||[];
+   merged.set(id,{
+    ...prev,
+    matchId:state.matchId||prev.matchId||id,
+    team1:state.team1||teams[0]||prev.team1||'Team 1',
+    team2:state.team2||teams[1]||prev.team2||'Team 2',
+    score:(state.r??0)+'-'+(state.w??0),
+    overs:Math.floor((state.balls||0)/6)+'.'+((state.balls||0)%6),
+    tournament:state.tn||prev.tournament||'Cricket Match',
+    updatedAt:packet.updatedAt||state._savedAt||prev.updatedAt||0,
+    status:state.done?'completed':(prev.status||'live')
+   });
+  });
+  allMatches=Array.from(merged.values()).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+ };
  const render=()=>{
   const live=allMatches.filter(m=>m.status==="live");
   const completed=allMatches.filter(m=>m.status==="completed");
@@ -532,8 +553,11 @@ async function showPublicMatches(){
 
  };
  liveDb.ref("liveMatches").orderByChild("updatedAt").limitToLast(100).on("value",snap=>{
-  allMatches=[];snap.forEach(ch=>allMatches.push(ch.val()||{}));render();
+  liveRows={};snap.forEach(ch=>liveRows[ch.key]=ch.val()||{});rebuildMatches();render();
  },err=>{app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">Live matches load nahi hue: '+esc(err.message)+'</p>'});
+ liveDb.ref("matches").on("value",snap=>{
+  matchRows={};snap.forEach(ch=>matchRows[ch.key]=ch.val()||{});rebuildMatches();render();
+ },err=>{app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">Match list load nahi hui: '+esc(err.message)+'</p>'});
  liveDb.ref("tournaments").on("value",snap=>{
   allTournaments=snap.val()||{};render();
  },err=>{app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">Tournament schedule load nahi hua: '+esc(err.message)+'</p>'});
@@ -547,16 +571,24 @@ try{const d=JSON.parse(localStorage.getItem(KEY));if(d){S=d.S;past=d.past||[]}}c
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let scoreBackGuardReady=false;
 function armScoreBackGuard(){
- if(scoreBackGuardReady)return;
+ if(!(S&&S.matchId)||spectatorId||publicMode)return;
+ scoreMode=true;
  scoreBackGuardReady=true;
- try{history.pushState({rajkusumScoreGuard:true},'',location.pathname+'?score=1')}catch(e){}
+ // Keep several same-page history entries so an Android edge-swipe cannot
+ // immediately leave the active scoring screen.
+ try{for(let i=0;i<12;i++)history.pushState({rajkusumScoreGuard:true},'',location.pathname+'?score=1')}catch(e){}
 }
 window.addEventListener('popstate',()=>{
  if(S&&S.matchId&&!spectatorId&&!publicMode){
-  try{history.pushState({rajkusumScoreGuard:true},'',location.pathname+'?score=1')}catch(e){}
-  msg='Match scoring active hai. Bahar nikalne ke liye Dashboard ka option use karein.';
+  scoreMode=true;
+  scoreBackGuardReady=false;
+  armScoreBackGuard();
+  msg='Match scoring active hai. Dashboard se hi bahar niklein.';
   draw();
  }
+});
+window.addEventListener('pageshow',()=>{
+ if(S&&S.matchId&&!spectatorId&&!publicMode&&!scoreBackGuardReady)armScoreBackGuard();
 });
 const save=()=>{
  try{
@@ -986,7 +1018,7 @@ document.addEventListener('click',async e=>{
  else if(a=='start'){
   const g=i=>document.getElementById(i).value.trim();
   S=Object.assign(fresh(),{...toss(g),matchId:makeId(),overs:Math.max(1,parseInt(g('o'))||6),size:Math.max(2,parseInt(g('p'))||11),x:+g('x'),inn:0});if(window._selectedFixture){S.tournamentId=window._selectedFixture.tournamentId;S.fixtureId=window._selectedFixture.fixtureId;window._selectedFixture=null;}past=[];
-  try{history.pushState({rajkusumScore:true},'',location.pathname+'?score=1');scoreBackGuardReady=true}catch(routeErr){}
+  try{scoreMode=true;scoreBackGuardReady=false;armScoreBackGuard()}catch(routeErr){}
  }else if(a=='name'||a=='pick'){
   const i=document.getElementById('name'),key=k||i.dataset.k,val=(v||i.value).trim();
   if(!val)return;
