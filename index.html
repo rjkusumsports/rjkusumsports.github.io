@@ -5,60 +5,72 @@
 <meta name="theme-color" content="#07130f">
 <meta name="description" content="Rajkusum Gully Scorer Pro — private admin scoring and public live cricket scoreboard.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Gully Scorer Pro — Rajkusum Cricket</title>
+<title>Rajkusum Sports — Live Cricket</title>
 <meta name="claude:search" content="Gully cricket score counter with ball-by-ball buttons, wickets, retired hurt for batsman and bowler, undo and target. A simple English scoreboard for phones.">
 <style>
 
-:root{
- --bg:#07130f;--fg:#edf7ef;--muted:#9bb0a2;--card:#10231a;--card2:#142c20;
- --line:#294637;--green:#b8f34a;--green2:#8bcf2d;--red:#ff6464;--blue:#64b5f6;
- color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)
-}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1b4930 0%,#0b1b13 48%,#07130f 100%);color:var(--fg);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-#auth{max-width:520px;margin:0 auto;padding:14px 16px 0;display:flex;justify-content:flex-end;gap:8px}
-main{max-width:520px;margin:auto;padding:10px 16px 32px}
-h1{margin:8px 0 18px;font-size:1.45rem;letter-spacing:-.04em}
-h1:before{content:"🏏";margin-right:9px}
-.board{background:linear-gradient(145deg,#173626,#10251b);color:#edf7ef;border:1px solid #31553e;border-radius:20px;padding:18px;box-shadow:0 12px 30px #0005;margin:12px 0}
-.score{font-size:clamp(3.2rem,13vw,4.4rem);font-weight:900;line-height:1.08;letter-spacing:-.06em;color:var(--green);font-variant-numeric:tabular-nums}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
-button,input,select,textarea{font:inherit;color:var(--fg);background:#13291e;border:1px solid var(--line);border-radius:13px;padding:12px;width:100%;min-width:0}
-button{cursor:pointer;font-weight:700;transition:transform .12s,border-color .12s,filter .12s;min-height:46px}
-button:active{transform:scale(.97)}
-button:hover{border-color:#719a75;filter:brightness(1.08)}
-.main{background:var(--green);color:#142313;border:0;font-weight:850}
-label{display:block;margin:13px 0;color:var(--muted);font-size:.88rem;font-weight:650}
-label input,label select{display:block;margin-top:6px;color:var(--fg);font-size:1rem}
-.nm{background:none;border:0;padding:0;width:auto;color:#c5f38b;font-weight:750;text-align:left;text-decoration:underline dotted;min-height:0}
-.sm{width:auto;padding:8px 13px;font-size:.82rem;min-height:38px;background:#173526}
-.prev td,.prev td:first-child{color:#83968a}
-.wide{grid-column:1/-1}
-table{width:100%;border-collapse:collapse;margin-top:12px;text-align:right;font-variant-numeric:tabular-nums}
-td,th{padding:8px 5px;font-weight:500;border-bottom:1px solid #ffffff12}
-td:first-child,th:first-child{text-align:left;width:38%;overflow-wrap:anywhere}
-th{color:#9bb0a2;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;border-top:1px solid #ffffff18}
-td:first-child{color:#d6f5c1;font-weight:700}
-[data-a=run]{font-size:1.22rem;min-height:58px}
-[data-a=run][data-v="0"]{background:#e7eee8;color:#17251c;border:0}
-[data-a=run][data-v="1"],[data-a=run][data-v="2"],[data-a=run][data-v="3"]{background:#344b3d;color:#fff;border:1px solid #526c59}
-[data-a=run][data-v="4"]{background:#1769aa;color:#fff;border:0}
-[data-a=run][data-v="6"]{background:#7540a5;color:#fff;border:0}
-[data-a=extra]{background:#b66c1d;color:#fff;border:0}
-[data-v=byes]{background:#755343;color:#fff;border:0}
-[data-v=out],[data-a=wk]:not(.main),[data-a=type],[data-a=who2]{background:#a83239;color:#fff;border:0}
-[data-v=hurt],[data-a=hurt],[data-a=bhurt]{background:#176d91;color:#fff;border:0}
-[data-v=pen]{background:#9d326c;color:#fff;border:0}
-[data-a=swap]{background:#167a68;color:#fff;border:0}
-[data-a=undo]{background:#405a69;color:#fff;border:0}
-p{margin:10px 0;color:var(--muted)}
-small{font-size:.76rem}
-#app>div[style*="text-align:center"]{background:#0c2117;border:1px solid #294637;border-radius:16px;padding:12px;margin:6px 0 14px!important;color:#d9efdc}
-#app>div[style*="text-align:center"] b{color:var(--green);letter-spacing:.08em;font-size:.8rem}
-[role=status]{color:#ffd27a;font-weight:650}
-textarea{resize:vertical}
-@media(min-width:520px){main{padding-top:16px}}
-
+ :root{
+ --bg:#f6f7f6;--fg:#17211c;--muted:#68736d;--card:#ffffff;--card2:#f7faf8;
+ --line:#d8dfda;--green:#07583f;--green2:#0a754f;--red:#e52b35;--blue:#0865bd;
+ color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)
+ }
+ *{box-sizing:border-box}
+ body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+ #auth{max-width:760px;margin:0 auto;padding:10px 18px 0;display:flex;justify-content:flex-end;gap:8px}
+ main{max-width:760px;margin:auto;padding:12px 18px 36px}
+ h1{margin:8px 0 18px;font-size:1.55rem;letter-spacing:-.035em;color:#073e2e}
+ h1:before{content:"🏏";margin-right:9px}
+ h2{letter-spacing:-.025em}
+ .board{background:#fff;color:#17211c;border:1px solid #d5ddd8;border-radius:22px;padding:20px;box-shadow:0 5px 18px #14291a0d;margin:14px 0}
+ .score{font-size:clamp(3.2rem,13vw,4.7rem);font-weight:850;line-height:1.08;letter-spacing:-.055em;color:#07583f;font-variant-numeric:tabular-nums}
+ .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
+ button,input,select,textarea{font:inherit;color:#17211c;background:#fff;border:1px solid #cbd5ce;border-radius:12px;padding:12px;width:100%;min-width:0}
+ button{cursor:pointer;font-weight:700;transition:transform .12s,border-color .12s,filter .12s;min-height:46px}
+ button:active{transform:scale(.97)}button:hover{border-color:#0b7953;filter:brightness(1.02)}
+ .main{background:#07583f;color:#fff;border:0;font-weight:850}
+ label{display:block;margin:13px 0;color:#53645a;font-size:.9rem;font-weight:650}
+ label input,label select{display:block;margin-top:6px;color:#17211c;font-size:1rem}
+ .nm{background:none;border:0;padding:0;width:auto;color:#0865bd;font-weight:750;text-align:left;text-decoration:none;min-height:0}
+ .sm{width:auto;padding:8px 13px;font-size:.82rem;min-height:38px;background:#f1f5f2;color:#164d38}
+ .prev td,.prev td:first-child{color:#839087}
+ .wide{grid-column:1/-1}
+ table{width:100%;border-collapse:collapse;margin-top:12px;text-align:right;font-variant-numeric:tabular-nums}
+ td,th{padding:9px 5px;font-weight:500;border-bottom:1px solid #e5e9e6}
+ td:first-child,th:first-child{text-align:left;width:38%;overflow-wrap:anywhere}
+ th{color:#657169;font-size:.8rem;text-transform:none;letter-spacing:0;border-top:1px solid #e0e5e1}
+ td:first-child{color:#0865bd;font-weight:700}
+ [data-a=run]{font-size:1.22rem;min-height:58px}
+ [data-a=run][data-v="0"]{background:#edf2ee;color:#17251c;border:0}
+ [data-a=run][data-v="1"],[data-a=run][data-v="2"],[data-a=run][data-v="3"]{background:#e7eee9;color:#173a2b;border:1px solid #d0ddd4}
+ [data-a=run][data-v="4"]{background:#1769aa;color:#fff;border:0}
+ [data-a=run][data-v="6"]{background:#7540a5;color:#fff;border:0}
+ [data-a=extra]{background:#b66c1d;color:#fff;border:0}
+ [data-v=byes]{background:#755343;color:#fff;border:0}
+ [data-v=out],[data-a=wk]:not(.main),[data-a=type],[data-a=who2]{background:#a83239;color:#fff;border:0}
+ [data-v=hurt],[data-a=hurt],[data-a=bhurt]{background:#176d91;color:#fff;border:0}
+ [data-v=pen]{background:#9d326c;color:#fff;border:0}
+ [data-a=swap]{background:#167a68;color:#fff;border:0}
+ [data-a=undo]{background:#405a69;color:#fff;border:0}
+ p{margin:10px 0;color:#68736d}small{font-size:.78rem}
+ #app>div[style*="text-align:center"]{background:#f1f7f3;border:1px solid #d9e6dd;border-radius:16px;padding:12px;margin:6px 0 14px!important;color:#234333}
+ #app>div[style*="text-align:center"] b{color:#07583f;letter-spacing:.08em;font-size:.8rem}
+ [role=status]{color:#a15a00;font-weight:650}
+ textarea{resize:vertical}
+ .brand{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#06452f;color:#fff;padding:16px 20px;border-radius:0 0 20px 20px;box-shadow:0 4px 14px #123b281c}
+ .brand-name{font-weight:900;font-size:clamp(1.25rem,5vw,2rem);letter-spacing:.035em;color:#fff}
+ .brand-name span{color:#f3d84c}
+ .live-pill{background:#e52b35;color:#fff;border-radius:999px;padding:7px 13px;font-weight:850;white-space:nowrap}
+ .match-banner{background:#fff;border:1px solid #d8e2dc;border-radius:18px;padding:17px 19px;margin:16px 0;color:#183e2d}
+ .score-panel{background:#fff;border:1px solid #d3ddd7;border-radius:22px;padding:20px;margin:16px 0;box-shadow:0 6px 18px #183d2510}
+ .score-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:1rem;font-weight:700}
+ .team-tag{display:inline-block;background:#07583f;color:white;border-radius:12px;padding:5px 13px;font-weight:800}
+ .partnership{display:flex;align-items:center;gap:10px;border-top:1px solid #d9dfdb;border-bottom:1px solid #d9dfdb;padding:12px 0;margin:16px 0 8px;font-size:.95rem}
+ .partnership-track{height:12px;background:#e3e6e4;border-radius:20px;overflow:hidden;flex:1;min-width:35px}
+ .partnership-track i{display:block;height:100%;background:#0c8055}
+ .this-over{border-top:1px solid #d9dfdb;margin-top:16px;padding-top:12px;font-size:1rem;color:#27352d}
+ .score-sub{color:#66716b;font-size:.9rem}
+ @media(max-width:430px){main{padding:10px 13px 28px}.score-panel{padding:15px}.partnership{gap:6px;font-size:.84rem}td,th{padding:8px 3px;font-size:.88rem}}
+ @media(min-width:520px){main{padding-top:16px}}
 </style>
 </head>
 <body>
@@ -133,15 +145,12 @@ async function watchLiveMatch(id){
 }
 async function showPublicMatches(){
  await initPublicFirebase();
- app.innerHTML='<h1>Rajkusum <span style="color:#b8f34a">LIVE</span></h1><p>Loading public matches…</p>';
+ app.innerHTML='<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">● LIVE</div></div><p>Loading public matches…</p>';
  const snap=await liveDb.ref("liveMatches").orderByChild("updatedAt").limitToLast(50).once("value");
- const rows=[];
- snap.forEach(ch=>rows.push(ch.val()));
+ const rows=[]; snap.forEach(ch=>rows.push(ch.val()));
  rows.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
- const cards=rows.map(m=>'<div class="board"><small>'+esc(m.tournament||"Cricket Match")+'</small><h2>'+esc(m.team1||"Team 1")+' vs '+esc(m.team2||"Team 2")+'</h2><div class="score" style="font-size:2.2rem">'+esc(m.score||"0-0")+'</div><p>'+esc(m.overs||"0.0")+' overs · '+(m.status==="completed"?"Completed":"Live")+'</p><a style="color:#b8f34a" href="?match='+encodeURIComponent(m.matchId)+'">View live score →</a></div>').join("");
- app.innerHTML='<h1>Rajkusum <span style="color:#b8f34a">LIVE</span></h1><p>Public scoreboard · Select a match to follow ball-by-ball.</p>'+
- (cards||'<div class="board">No public matches yet. Start a match and tap “Publish Live Match” in the admin scorer.</div>')+
- '<p><a style="color:#b8f34a" href="'+location.pathname+'?admin=1">Back to Admin Login</a></p>';
+ const cards=rows.map(m=>'<div class="match-banner"><small>'+esc(m.tournament||"Cricket Match")+'</small><h2 style="margin:7px 0 3px">'+esc(m.team1||"Team 1")+' vs '+esc(m.team2||"Team 2")+'</h2><div class="score" style="font-size:2.4rem">'+esc(m.score||"0-0")+'</div><p>'+esc(m.overs||"0.0")+' overs · '+(m.status==="completed"?"Completed":"Live")+'</p><a style="color:#0865bd;font-weight:700" href="?match='+encodeURIComponent(m.matchId)+'">View live score →</a></div>').join("");
+ app.innerHTML='<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">● LIVE</div></div><main style="padding-top:14px"><p class="score-sub">Public scoreboard · Follow your match live, ball by ball.</p>'+ (cards||'<div class="match-banner">No public matches yet. Start a match and tap “Publish Live Match” in the admin scorer.</div>')+'</main>';
 }
 </script>
 
@@ -295,19 +304,18 @@ function drawAdminLogin(error=''){
 function drawSpectator(){
  if(!S)return;
  const T=S.teams||['Team 1','Team 2'];
- const ov=b=>Math.floor(b/6)+'.'+(b%6);
+ const ov=b=>Math.floor((b||0)/6)+'.'+((b||0)%6);
  const crr=S.balls?(S.r*6/S.balls).toFixed(2):'0.00';
- const target=S.inn?'<p>Target: <b>'+S.target+'</b> · Need '+Math.max(0,S.target-S.r)+' from '+Math.max(0,S.overs*6-S.balls)+' balls</p>':'';
- const bat=[S.s,S.n].filter(Boolean).map((m,i)=>{const p=(S.bat||{})[m]||{r:0,b:0};return '<p>'+esc(m)+(i===0?' * ':' ')+'<b>'+p.r+' ('+p.b+')</b></p>'}).join('');
- let bowl='';
- if(S.b){const p=(S.bw||{})[S.b]||{};bowl='<p>Bowler: <b>'+esc(S.b)+'</b> · '+(p.w||0)+'/'+(p.r||0)+' · '+ov(p.balls||0)+' ov</p>';}
- app.innerHTML='<h1>Gully Scorer <span style="color:#b8f34a;font-size:.72em">LIVE</span></h1>'+
- '<div class="board"><small>'+esc(S.tn||'LIVE MATCH')+'</small><h2>'+esc(T[0])+' vs '+esc(T[1])+'</h2>'+
- '<p>'+esc(S.toss||'')+'</p><div class="score">'+S.r+'-'+S.w+'</div><b>'+ov(S.balls)+' overs</b> · CRR '+crr+
- target+'<hr>'+bat+bowl+'<p>Recent balls: '+((S.log||[]).map(chip).join(' ')||'—')+'</p>'+
- (S.card1?'<p>1st innings: <b>'+S.card1.r+'-'+S.card1.w+'</b> ('+ov(S.card1.balls)+' ov)</p>':'')+
- (S.done?'<h2>Match completed</h2>':'')+'<small>Live updates · Rajkusum Gully Scorer</small></div>'+
- '<p style="text-align:center">View-only live score link</p>';
+ const target=S.inn?'<p class="score-sub">Target: <b>'+S.target+'</b> · Need '+Math.max(0,S.target-S.r)+' from '+Math.max(0,S.overs*6-S.balls)+' balls</p>':'';
+ const bat=[S.s,S.n].filter(Boolean).map((m,i)=>{const p=(S.bat||{})[m]||{r:0,b:0,f:0,x:0};return '<tr><td>'+esc(m)+(i===0?' ★':'')+'</td><td>'+p.r+'</td><td>'+p.b+'</td><td>'+ (p.f||0)+'</td><td>'+ (p.x||0)+'</td><td>'+(p.b?(p.r*100/p.b).toFixed(2):'0.00')+'</td></tr>'}).join('');
+ const bowlName=S.b||S.lastb;
+ let bowl='<tr><td>—</td><td>0.0</td><td>0</td><td>0</td><td>0</td><td>0.00</td></tr>';
+ if(bowlName){const p=(S.bw||{})[bowlName]||{};bowl='<tr><td>'+esc(bowlName)+' ★</td><td>'+ov(p.balls)+'</td><td>'+(p.m||0)+'</td><td>'+(p.r||0)+'</td><td>'+(p.w||0)+'</td><td>'+(p.balls?(p.r*6/p.balls).toFixed(2):'0.00')+'</td></tr>';}
+ const partRuns=Math.max(0,S.r-(S.pr0||0));
+ const pp=S.pp||{},p1=S.s?(pp[S.s]||0):0,p2=S.n?(pp[S.n]||0):0,partTotal=p1+p2;
+ const pct=partTotal?Math.round(p1*100/partTotal):0;
+ const recent=(S.log||[]).map(chip).join(' ')||'–';
+ app.innerHTML='<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">● LIVE</div></div><main style="padding-top:14px"><div class="match-banner"><b>'+esc(S.tn||'RAJKUSUM CRICKET')+'</b><div class="score-sub">'+(S.done?'Match completed':'Live match')+' · '+(S.overs||'')+' overs</div></div><section class="score-panel"><div class="score-top"><span class="team-tag">'+esc(T[S.inn]||T[0])+'</span><span>CRR <b>'+crr+'</b></span></div><div style="margin:16px 0 20px"><span class="score">'+S.r+'-'+S.w+'</span> <span style="font-size:1.25rem">('+ov(S.balls)+')</span></div>'+target+'<div class="partnership"><b>Partnership</b><b>'+partRuns+' ('+(S.pb||0)+')</b><b>'+pct+'%</b><div class="partnership-track"><i style="width:'+pct+'%"></i></div><b>'+(100-pct)+'%</b></div><table><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>'+(bat||'<tr><td colspan="6" style="text-align:left;color:#68736d">Batters will appear when innings starts.</td></tr>')+'</table><table><tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>ECO</th></tr>'+bowl+'</table><div class="this-over"><b>This over:</b> '+recent+'</div></section>'+(S.card1?'<section class="match-banner"><b>1st innings:</b> '+S.card1.r+'-'+S.card1.w+' ('+ov(S.card1.balls)+' overs)</section>':'')+'<p class="score-sub" style="text-align:center">Live updates · Rajkusum Sports</p></main>';
 }
 
 let armed='',pend='';
