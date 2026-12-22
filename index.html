@@ -204,7 +204,7 @@ body{background:linear-gradient(180deg,#fffdf8 0%,#fbf8f0 100%)!important}
  linear-gradient(165deg,transparent 0 77%,#c3922e22 77.2% 77.7%,transparent 78%)
 }
 .rs-hero-copy{position:relative;z-index:2}
-.rs-tagline{margin:0;color:#173f30;font-size:clamp(1.55rem,6vw,2.25rem);line-height:1.18;font-weight:500;letter-spacing:-.035em}
+.rs-hero .rs-tagline{margin:0;color:#173f30;font-size:clamp(1.55rem,6vw,2.25rem);line-height:1.18;font-weight:500;letter-spacing:-.035em}
 .rs-tagline strong{color:#b78325;font-weight:800}
 .rs-hero-sub{display:inline-block;margin-top:12px;font-size:.68rem;letter-spacing:.19em;font-weight:750;color:#54715e}
 .rs-cricket-art{position:relative;flex:0 0 42%;height:140px;max-width:210px}
@@ -284,24 +284,6 @@ input,select,textarea{background:#fffefa!important;border-color:#e1d7c5!importan
 }
 
 .brand-name[data-a="publichome"]{cursor:pointer;user-select:none}.brand-name[data-a="publichome"]:focus-visible{outline:3px solid #c3922e;outline-offset:5px;border-radius:6px}
-
-/* Static interface: disable decorative animations and transitions */
-*,*::before,*::after{
-  animation:none!important;
-  transition:none!important;
-  scroll-behavior:auto!important;
-}
-.rs-ball,.brand-name:before,.rs-hero-copy,.rs-shortcut,.rs-section,
-.live-pill,.rs-live-indicator,.public-menu-panel.open{
-  animation:none!important;
-}
-button:active,.rs-shortcut:active{
-  transform:none!important;
-}
-.public-menu-panel{
-  transition:none!important;
-}
-
 </style>
 </head>
 <body>
@@ -312,13 +294,6 @@ button:active,.rs-shortcut:active{
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-<script>
-document.addEventListener('keydown',e=>{
- if((e.key==='Enter'||e.key===' ')&&e.target?.matches?.('.brand-name[data-a="publichome"]')){
-  e.preventDefault();location.href=location.pathname+'?live=1';
- }
-});
-</script>
 <script>
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyAWRwW2a5bxBtUJx8m34F21ZbWx072OFrI",
@@ -334,7 +309,6 @@ let fbReady=false, liveDb=null;
 const params=new URLSearchParams(location.search);
 const spectatorId=params.get("match");
 const publicMode=params.get("live")==="1";
-const scoreMode=params.get("score")==="1";
 const accountMode=params.get("account")==="1";
 let adminMode=params.get("admin")==="1";
 const makeId=()=>Math.random().toString(36).slice(2,7)+Date.now().toString(36);
@@ -355,6 +329,7 @@ async function initPublicFirebase(){
  if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
  liveDb=firebase.database(); fbReady=true;
  await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+ await new Promise(res=>{const un=firebase.auth().onAuthStateChanged(()=>{un();res();});});
 }
 async function publishLive(){
  if(!fbReady || !firebase.auth().currentUser || !S || !S.matchId || spectatorId) return;
@@ -415,7 +390,7 @@ async function openPublicMenu(){
    staffItems.innerHTML='<button class="public-menu-item" data-a="googlelogout">↪ &nbsp; Sign out</button>';
   }
  }
- shade.style.display='block';panel.classList.add('open');
+ shade.style.display='block';requestAnimationFrame(()=>panel.classList.add('open'));
 }
 function profileStorageKey(){
  const u=window.firebase?.auth?.().currentUser;
@@ -484,7 +459,7 @@ function drawManagerDashboard(){
  adminPage='managerdashboard';setStaffMenuVisible(false);
  app.innerHTML=`<div class="brand"><button class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span><small style="display:block;font-size:.58em;letter-spacing:.16em;font-weight:600">CRICKET LIVE SCORING</small></div><button class="public-menu-btn" data-a="myaccount" aria-label="My Account">👤</button></div>
  <div class="rs-admin-head"><div class="rs-admin-icon">👤</div><div style="flex:1"><h2>Welcome, ${esc(currentDisplayName('Manager'))}</h2><p>Match scoring access</p></div><span class="live-pill">Manager</span></div>
- <div class="board" style="margin:8px 12px 18px;padding:10px 0"><div class="rs-admin-grid">
+ ${resumeButton()}<div class="board" style="margin:8px 12px 18px;padding:10px 0"><div class="rs-admin-grid">
  <button class="rs-admin-tile green" data-a="startnew"><span>➕</span>Start New Match</button>
  <button class="rs-admin-tile blue" data-a="menulive"><span>🔴</span>Live Matches</button>
  <button class="rs-admin-tile purple" data-a="menuschedule"><span>🏆</span>Tournament Schedule</button>
@@ -504,9 +479,12 @@ function closePublicMenu(){
 }
 async function showPublicMatches(){
  await initPublicFirebase();
- app.innerHTML='<div class="brand"><button class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span></div></div><p>Loading schedules…</p>';
+ app.innerHTML='<div class="brand"><button class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span></div></div><p id="publicLoading">Loading schedules…</p>';
  let allMatches=[], allTournaments={};
+ const onHome=()=>!!app.querySelector('.rs-hero,#publicLoading');
+ const stop=()=>{liveDb.ref("liveMatches").off();liveDb.ref("tournaments").off();};
  const render=()=>{
+  if(!onHome()){stop();return;}
   const live=allMatches.filter(m=>m.status==="live");
   const completed=allMatches.filter(m=>m.status==="completed");
   const liveCards=live.map(m=>'<div class="match-banner"><small>'+esc(m.tournament||"Cricket Match")+' · <b style="color:#16833c">● LIVE</b></small><h2 style="margin:7px 0 3px">'+esc(m.team1||"Team 1")+' vs '+esc(m.team2||"Team 2")+'</h2><div class="score" style="font-size:2.4rem">'+esc(m.score||"0-0")+'</div><p>'+esc(m.overs||"0.0")+' overs</p><a style="color:#0865bd;font-weight:700" href="?match='+encodeURIComponent(m.matchId)+'">View live score →</a></div>').join("");
@@ -529,10 +507,10 @@ async function showPublicMatches(){
  };
  liveDb.ref("liveMatches").orderByChild("updatedAt").limitToLast(100).on("value",snap=>{
   allMatches=[];snap.forEach(ch=>allMatches.push(ch.val()||{}));render();
- },err=>{app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">Live matches load nahi hue: '+esc(err.message)+'</p>'});
+ },err=>{if(onHome())app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">Live matches load nahi hue: '+esc(err.message)+'</p>'});
  liveDb.ref("tournaments").on("value",snap=>{
   allTournaments=snap.val()||{};render();
- },err=>{app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">Tournament schedule load nahi hua: '+esc(err.message)+'</p>'});
+ },err=>{if(onHome())app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">Tournament schedule load nahi hua: '+esc(err.message)+'</p>'});
 }
 </script>
 
@@ -543,9 +521,6 @@ try{const d=JSON.parse(localStorage.getItem(KEY));if(d){S=d.S;past=d.past||[]}}c
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const save=()=>{
  try{
-  if(S&&S.matchId&& !spectatorId && !publicMode){
-   if(!scoreMode)history.replaceState({rajkusumScore:true},'',location.pathname+'?score=1');
-  }
   if(S)S._savedAt=Date.now();
   localStorage.setItem(KEY,JSON.stringify({S,past}));
  }catch(e){msg='Local save error: '+(e.message||'storage unavailable');}
@@ -685,7 +660,7 @@ function draw(){
   <button class="wide" data-a="menu" data-v="pen">Penalty run</button>
   <button class="wide" data-a="swap">Swap strike</button></div>`;
  }
- h+=`<div class="grid"><button class="main wide" data-a="live">Publish Live Match</button><a class="wide" style="display:block;text-align:center;padding:12px;color:#b8f34a" href="${location.pathname}?live=1">View Public Scoreboard</a><button data-a="undo">Undo</button><button data-a="endinn">End innings</button><button data-a="new">New match</button><button data-a="delete" style="background:#a83239;color:#fff;border:0">Delete match</button></div>`;
+ h+=`<div class="grid"><button class="main wide" data-a="live">Publish Live Match</button><a class="wide" style="display:block;text-align:center;padding:12px;color:#104a35" href="${location.pathname}?live=1">View Public Scoreboard</a><button data-a="undo">Undo</button><button data-a="endinn">End innings</button><button data-a="new">New match</button><button data-a="delete" style="background:#a83239;color:#fff;border:0">Delete match</button></div>`;
  app.innerHTML=h;
 }
 const swap=()=>[S.s,S.n]=[S.n,S.s];
@@ -702,11 +677,15 @@ function ball(t){
 }
 
 let adminPage='dashboard';
+function savedMatch(){
+ try{const d=JSON.parse(localStorage.getItem(KEY));return d&&d.S&&!d.S.done?d:null}catch(e){return null}
+}
+const resumeButton=()=>savedMatch()?'<div style="padding:8px 12px"><button class="main" data-a="resume">▶ Resume Match</button></div>':'';
 function drawAdminDashboard(){
  adminPage='dashboard';setStaffMenuVisible(false);
  app.innerHTML=`<div class="brand"><button class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span><small style="display:block;font-size:.58em;letter-spacing:.16em;font-weight:600">CRICKET LIVE SCORING</small></div><button class="public-menu-btn" data-a="myaccount" aria-label="My Account">👤</button></div>
  <div class="rs-admin-head"><div class="rs-admin-icon">♛</div><div style="flex:1"><h2>Welcome, ${esc(currentDisplayName('Admin'))}</h2><p>${esc(firebase.auth().currentUser?.email||'Admin account')}</p></div><span class="live-pill">Admin</span></div>
- <div class="board" style="margin:8px 12px 18px;padding:10px 0"><div class="rs-admin-grid">
+ ${resumeButton()}<div class="board" style="margin:8px 12px 18px;padding:10px 0"><div class="rs-admin-grid">
  <button class="rs-admin-tile green" data-a="startnew"><span>➕</span>Create Match</button>
  <button class="rs-admin-tile blue" data-a="allmatches"><span>☷</span>Manage Matches</button>
  <button class="rs-admin-tile purple" data-a="tournament"><span>🏆</span>Manage Tournament</button>
@@ -783,7 +762,7 @@ function drawAdminLogin(error=''){
  <label>Password<input id="adminPassword" type="password" autocomplete="current-password" placeholder="Password"></label>
  <button class="main wide" data-a="adminlogin">Login to Admin Panel</button>
  ${error?`<p role="status">${esc(error)}</p>`:''}
- <p><small>Public scoreboard dekhne ke liye <a style="color:#b8f34a" href="${location.pathname}">Public page</a> open karein.</small></p></div>`;
+ <p><small>Public scoreboard dekhne ke liye <a style="color:#104a35" href="${location.pathname}">Public page</a> open karein.</small></p></div>`;
 }
 function drawSpectator(){
  if(!S)return;
@@ -827,8 +806,23 @@ function drawSpectator(){
  '<p class="spectator-footer">Live updates · Rajkusum Sports</p></main>';
 }
 
+// Keep Android keyboard Enter from navigating away while entering batter/bowler names.
+document.addEventListener('keydown',e=>{
+ const input=e.target;
+ if(e.key==='Enter' && input && input.id==='name'){
+  e.preventDefault();
+  e.stopPropagation();
+  document.querySelector('button[data-a="name"]')?.click();
+ }
+},true);
+
+document.addEventListener('keydown',e=>{
+ if((e.key==='Enter'||e.key===' ')&&e.target?.matches?.('.brand-name[data-a="publichome"]')){
+  e.preventDefault();location.href=location.pathname;
+ }
+});
+
 let armed='',pend='';
-document.addEventListener('submit',e=>{e.preventDefault();},true);
 document.addEventListener('click',async e=>{
  const el=e.target.closest('button');if(!el)return;
  e.preventDefault();if(!el.hasAttribute('type'))el.type='button';
@@ -845,8 +839,8 @@ document.addEventListener('click',async e=>{
   return;
  }
 
- if(a=='menulive'){closePublicMenu();if(!document.getElementById('liveMatchesSection')){location.href=location.pathname+'#liveMatchesSection';return;}document.getElementById('liveMatchesSection').scrollIntoView({behavior:'smooth'});return}
- if(a=='menuschedule'){closePublicMenu();if(!document.getElementById('tournamentScheduleSection')){location.href=location.pathname+'#tournamentScheduleSection';return;}document.getElementById('tournamentScheduleSection').scrollIntoView({behavior:'smooth'});return}
+ if(a=='menulive'){closePublicMenu();if(!document.getElementById('liveMatchesSection')){history.replaceState(null,'',location.pathname+'?live=1#liveMatchesSection');location.reload();return;}document.getElementById('liveMatchesSection').scrollIntoView({behavior:'smooth'});return}
+ if(a=='menuschedule'){closePublicMenu();if(!document.getElementById('tournamentScheduleSection')){history.replaceState(null,'',location.pathname+'?live=1#tournamentScheduleSection');location.reload();return;}document.getElementById('tournamentScheduleSection').scrollIntoView({behavior:'smooth'});return}
 
  if(a=='publichome'){location.href=location.pathname+'?live=1';return}
  if(a=='saveprofile'){
@@ -892,11 +886,12 @@ document.addEventListener('click',async e=>{
   catch(err){drawAdminLogin(err.message||'Login failed.');}
   return;
  }
- if(a=='dashboard'){drawAdminDashboard();return}
+ if(a=='dashboard'){if(await resolveSignedInRole()==='manager')drawManagerDashboard();else drawAdminDashboard();return}
+ if(a=='resume'){const d=savedMatch();if(d){await initPublicFirebase();S=normalizeMatchState(d.S);past=d.past||[];pend='';armed='';draw();}return}
  if(a=='allmatches'){if(await resolveSignedInRole()!=='admin'){alert('Sirf Admin access kar sakta hai.');return;}await drawAllMatches();return}
  if(a=='management'){if(await resolveSignedInRole()!=='admin'){alert('Sirf Admin access kar sakta hai.');return;}drawManagement();return}
  if(a=='tournament'){if(await resolveSignedInRole()!=='admin'){alert('Sirf Admin access kar sakta hai.');return;}drawTournament();return}
- if(a=='startnew'){S=null;past=[];try{history.replaceState({rajkusumScore:false},'',location.pathname+'?account=1')}catch(routeErr){}setup();return}
+ if(a=='startnew'){S=null;past=[];setup();return}
  if(a=='editmatch'){
   try{const snap=await liveDb.ref('matches/'+el.dataset.id).once('value');if(!snap.exists()){msg='Match record not found.';await drawAllMatches();return;}const val=snap.val();S=normalizeMatchState(JSON.parse(JSON.stringify(val.state||val)));S.matchId=el.dataset.id;S=normalizeMatchState(S);past=[];draw();renderAdminBar();}
   catch(err){app.innerHTML='<div class="board"><p role="status">'+esc(err.message)+'</p><button data-a="allmatches">Back</button></div>';}return;
@@ -969,7 +964,6 @@ document.addEventListener('click',async e=>{
  else if(a=='start'){
   const g=i=>document.getElementById(i).value.trim();
   S=Object.assign(fresh(),{...toss(g),matchId:makeId(),overs:Math.max(1,parseInt(g('o'))||6),size:Math.max(2,parseInt(g('p'))||11),x:+g('x'),inn:0});if(window._selectedFixture){S.tournamentId=window._selectedFixture.tournamentId;S.fixtureId=window._selectedFixture.fixtureId;window._selectedFixture=null;}past=[];
-  try{history.replaceState({rajkusumScore:true},'',location.pathname+'?score=1')}catch(routeErr){}
  }else if(a=='name'||a=='pick'){
   const i=document.getElementById('name'),key=k||i.dataset.k,val=(v||i.value).trim();
   if(!val)return;
@@ -1009,15 +1003,7 @@ function renderAdminBar(){
 if(accountMode){S=null;document.getElementById('auth').style.display='none';initPublicFirebase().then(()=>drawMyAccount()).catch(err=>{app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">'+esc(err.message)+'</p>'});}
 else if(publicMode){S=null;document.getElementById('auth').style.display='none';showPublicMatches().catch(err=>{app.innerHTML='<h1>Rajkusum LIVE</h1><p role="status">'+esc(err.message)+'</p>'})}
 else if(spectatorId){S=null;document.getElementById('auth').style.display='none';watchLiveMatch(spectatorId).catch(err=>{app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">'+esc(err.message)+'</p>'})}
-else if(adminMode){document.getElementById('auth').style.display='none';drawMyAccount();}
-else if(scoreMode){
- document.getElementById('auth').style.display='none';
- initPublicFirebase().then(async()=>{
-  const role=await resolveSignedInRole();
-  if((role==='admin'||role==='manager')&&S){adminMode=role==='admin';draw();if(adminMode)renderAdminBar();}
-  else{S=null;drawMyAccount('Scoring resume karne ke liye Admin ya Manager login karein.');}
- }).catch(err=>{S=null;drawMyAccount('Scoring resume nahi hua: '+err.message);});
-}
+else if(adminMode){document.getElementById('auth').style.display='none';initPublicFirebase().then(async()=>{if(firebase.auth().currentUser)await enterRoleWorkspace();else drawMyAccount();}).catch(err=>{app.innerHTML='<p role="status">'+esc(err.message)+'</p>';});}
 else{
  document.getElementById('auth').style.display='none';
  S=null;
