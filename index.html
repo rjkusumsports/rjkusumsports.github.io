@@ -168,67 +168,78 @@ main{max-width:760px;padding:0 0 34px}
 .brand-name[data-a="publichome"]:focus-visible{outline:3px solid #f3d84c;outline-offset:5px;border-radius:6px}
 
 
-/* Premium ivory / forest / champagne-gold theme */
+/* Final Simple Premium palette — matched to approved cream/green/gold demo */
 :root{
- --rs-ivory:#fbf8f0;--rs-cream:#f4efe3;--rs-forest:#124b37;
- --rs-forest-deep:#0b382a;--rs-gold:#bd8b2e;--rs-charcoal:#26332d;
- --rs-line:#e7dfcf;--rs-white:#fffefa;
+ --rs-ivory:#fbf8f0;--rs-paper:#fffdf8;--rs-green:#104a35;
+ --rs-green-deep:#0b3829;--rs-gold:#c3922e;--rs-ink:#20352c;
+ --rs-line:#e9e1d2;--rs-pale-green:#e7f3df;--rs-pale-cream:#fff1d8;
+ --rs-pale-blue:#e2f0fa;--rs-pale-rose:#fbe5e1;
 }
-html,body{background:var(--rs-ivory)!important;color:var(--rs-charcoal)}
-body{background:linear-gradient(180deg,#fbf8f0,#f6f2e9)!important}
+html,body{background:var(--rs-ivory)!important;color:var(--rs-ink)!important}
+body{background:linear-gradient(180deg,#fffdf8 0%,#fbf8f0 100%)!important}
 .brand{
- background:linear-gradient(110deg,#fffdf7,#f7f0df 70%,#fffdf8)!important;
- border-bottom:1px solid #e9dfc9!important;
- box-shadow:0 5px 18px #4a3a190d!important;
- color:var(--rs-forest)!important
+ background:linear-gradient(105deg,#fffdf8 0%,#fbf6e9 72%,#fffdf8 100%)!important;
+ color:var(--rs-green)!important;border-bottom:1px solid #eee4d1!important;
+ box-shadow:0 4px 16px #4635160b!important
 }
-.brand-name{color:var(--rs-forest)!important}
+.brand-name{color:var(--rs-green)!important;cursor:pointer}
+.brand-name:before{content:"♛"!important;display:block;color:var(--rs-gold)!important;font-size:1.15rem;line-height:1.05}
 .brand-name span{color:var(--rs-gold)!important}
-.brand-name:before{color:var(--rs-gold)!important}
-.public-menu-btn{color:var(--rs-forest)!important}
-.public-menu-btn span{background:var(--rs-forest)!important}
+.brand-name small{color:var(--rs-green)!important}
+.public-menu-btn{color:var(--rs-green)!important}
+.public-menu-btn span{background:var(--rs-green)!important}
 .rs-hero{
+ position:relative;isolation:isolate;overflow:hidden;min-height:190px;
+ margin:0 0 22px;padding:26px 24px;border-radius:0 0 24px 24px;
+ display:flex;align-items:center;justify-content:space-between;text-align:left;
+ color:var(--rs-green)!important;
  background:
- radial-gradient(ellipse at 50% 120%,#78966a 0 18%,#3f704f 19% 35%,transparent 36%),
- linear-gradient(145deg,#183e34,#294f47 58%,#d9c9a4)!important;
- color:#fff!important
+  radial-gradient(ellipse at 88% 100%,#dce9d1 0 12%,transparent 42%),
+  linear-gradient(115deg,#fffdf8 0%,#f7f0df 58%,#f4ead4 100%)!important;
+ border-bottom:1px solid #e8dec9
 }
-.rs-hero h1{color:#fff!important}
-.rs-hero h1 span{color:#e8c779!important}
-.rs-hero .crown{color:#e8c779!important}
-.rs-shortcut.live{background:linear-gradient(140deg,#18583f,#0e4933)!important}
-.rs-shortcut.tour{background:linear-gradient(140deg,#fff4dc,#f0dfbd)!important;color:#684a17!important}
-.rs-shortcut.points{background:linear-gradient(140deg,#eaf1df,#dce8d1)!important;color:#315a43!important}
-.rs-shortcut.teams{background:linear-gradient(140deg,#fbe9e2,#f3d9d0)!important;color:#7a3f34!important}
-.board,.rs-quick,.match-banner,.rs-section .match-banner{
- background:var(--rs-white)!important;border-color:var(--rs-line)!important;
- box-shadow:0 5px 18px #4b3b1c0c!important
+.rs-hero:before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(150deg,transparent 0 68%,#d9c99e33 68.2% 68.7%,transparent 69%),
+ linear-gradient(165deg,transparent 0 77%,#c3922e22 77.2% 77.7%,transparent 78%)
 }
-.rs-section h2,.rs-quick h3{color:var(--rs-forest-deep)!important}
-.public-menu-panel{
- background:linear-gradient(180deg,#fffdf8,#f5efdf)!important;
- color:var(--rs-charcoal)!important;border-right:1px solid var(--rs-line)!important
+.rs-hero-copy{position:relative;z-index:2}
+.rs-tagline{margin:0;color:#173f30;font-size:clamp(1.55rem,6vw,2.25rem);line-height:1.18;font-weight:500;letter-spacing:-.035em}
+.rs-tagline strong{color:#b78325;font-weight:800}
+.rs-hero-sub{display:inline-block;margin-top:12px;font-size:.68rem;letter-spacing:.19em;font-weight:750;color:#54715e}
+.rs-cricket-art{position:relative;flex:0 0 42%;height:140px;max-width:210px}
+.rs-ball{position:absolute;right:12%;bottom:10px;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#f46b55,#b92e25 58%,#701b1b);box-shadow:0 10px 16px #53331e30}
+.rs-ball:after{content:"";position:absolute;left:29px;top:7px;height:50px;width:2px;border-left:2px dashed #f2d3a5;transform:rotate(27deg)}
+.rs-bat{position:absolute;right:0;bottom:35px;width:125px;height:19px;border-radius:9px 5px 5px 9px;background:linear-gradient(180deg,#e8d1a6,#bd9b68);transform:rotate(-18deg);box-shadow:0 4px 8px #6e542c22}
+.rs-stumps{position:absolute;right:4%;top:4px;color:#b88b42;font-size:2.2rem;letter-spacing:-.2em;transform:rotate(4deg)}
+.rs-shortcuts{gap:13px;padding:0 18px;margin:18px 0 28px}
+.rs-shortcut{min-height:98px;border-radius:18px;color:var(--rs-green-deep)!important;font-size:.98rem;box-shadow:0 5px 13px #48371912;border:1px solid #ffffffaa}
+.rs-shortcut.live{background:linear-gradient(135deg,#e8f4df,#dcebd2)!important}
+.rs-shortcut.tour{background:linear-gradient(135deg,#fff5df,#f8e8c8)!important}
+.rs-shortcut.points{background:linear-gradient(135deg,#e8f3fb,#dcebf7)!important}
+.rs-shortcut.teams{background:linear-gradient(135deg,#fcebe7,#f6ddd7)!important}
+.rs-shortcut span{font-size:1.55rem}
+.rs-section{margin:0 18px 22px}
+.rs-section h2{color:var(--rs-green-deep)!important;font-weight:750}
+.rs-section .match-banner,.match-banner,.board,.rs-quick{
+ background:#fffefa!important;border:1px solid var(--rs-line)!important;
+ border-radius:18px!important;box-shadow:0 5px 16px #44351b0c!important
 }
-.public-menu-head{
- background:linear-gradient(110deg,#fffdf7,#f4ecd9)!important;
- color:var(--rs-forest)!important;border-bottom:1px solid var(--rs-line)!important
-}
-.public-menu-item{background:transparent!important;color:var(--rs-charcoal)!important}
-.public-menu-item:active,.public-menu-item:hover{background:#e8eddf!important;color:var(--rs-forest)!important}
-.rs-admin-icon{background:var(--rs-forest)!important;color:#e8c779!important}
-.rs-admin-head h2{color:var(--rs-forest-deep)!important}
-.live-pill{background:var(--rs-forest)!important;color:#fff!important}
-.rs-admin-tile.green{background:#edf4e6!important}
-.rs-admin-tile.blue{background:#eaf1f5!important}
-.rs-admin-tile.purple{background:#f1eaf4!important}
-.rs-admin-tile.gold{background:#fbf1dc!important}
-.rs-admin-tile.red{background:#f9e9e5!important}
-.rs-admin-tile.cyan{background:#e8f2ed!important}
-button.main,.main,button.primary{background:var(--rs-forest)!important;color:#fff!important}
-button{border-color:var(--rs-line)}
-input,select,textarea{background:#fffefa!important;border-color:#ddd3bf!important;color:var(--rs-charcoal)!important}
-a{color:var(--rs-forest)!important}
-.rs-profile-form{background:#f7f3e9!important;border-color:var(--rs-line)!important}
+.public-menu-panel{background:linear-gradient(180deg,#fffdf8,#f6f0e3)!important;color:var(--rs-ink)!important}
+.public-menu-head{background:#faf5e9!important;color:var(--rs-green)!important;border-bottom:1px solid var(--rs-line)!important}
+.public-menu-item{color:var(--rs-ink)!important;background:transparent!important}
+.public-menu-item:active,.public-menu-item:hover{background:#e8efdf!important;color:var(--rs-green)!important}
+.rs-admin-icon{background:var(--rs-green)!important;color:#e6c16b!important}
+.rs-admin-head h2{color:var(--rs-green-deep)!important}
+.live-pill,button.main,.main,button.primary{background:var(--rs-green)!important;color:#fff!important}
+.rs-admin-tile.green{background:var(--rs-pale-green)!important}
+.rs-admin-tile.blue{background:var(--rs-pale-blue)!important}
+.rs-admin-tile.purple{background:#f1e9f5!important}
+.rs-admin-tile.gold{background:var(--rs-pale-cream)!important}
+.rs-admin-tile.red{background:var(--rs-pale-rose)!important}
+.rs-admin-tile.cyan{background:#e5f2ec!important}
+input,select,textarea{background:#fffefa!important;border-color:#e1d7c5!important;color:var(--rs-ink)!important}
+@media(max-width:390px){.rs-hero{min-height:165px;padding:22px 18px}.rs-cricket-art{transform:scale(.82);transform-origin:right center;margin-left:-18px}.rs-tagline{font-size:1.55rem}}
 
 </style>
 </head>
@@ -441,7 +452,7 @@ async function showPublicMatches(){
    return '<section style="margin:18px 0"><div class="match-banner"><small>TOURNAMENT SCHEDULE · '+esc(t.format||"")+'</small><h2>'+esc(t.name||"Tournament")+'</h2><p>'+esc(t.venue||"")+' · '+esc(t.startDate||"")+'</p>'+ (fixtureCards||'<p>Schedule will be announced soon.</p>')+'</div></section>';
   }).join("");
   const completedCards=completed.map(m=>'<div class="match-banner"><small>COMPLETED · '+esc(m.tournament||"Cricket Match")+'</small><h3>'+esc(m.team1||"Team 1")+' vs '+esc(m.team2||"Team 2")+'</h3><b>'+esc(m.score||"")+'</b><p>'+esc(m.overs||"")+' overs</p><a href="?match='+encodeURIComponent(m.matchId)+'">Scorecard →</a></div>').join("");
-  app.innerHTML='<div class="brand"><button class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span><small style="display:block;font-size:.58em;letter-spacing:.16em;font-weight:600">CRICKET LIVE SCORING</small></div><button class="public-menu-btn" data-a="myaccount" aria-label="My Account">👤</button></div><section class="rs-hero"><div class="crown">♛</div><h1>RAJKUSUM <span>SPORTS</span></h1><p>Live Scores • Tournaments • Stats</p></section><div class="rs-shortcuts"><button class="rs-shortcut live" data-a="menulive"><span>🔴</span>Live Matches</button><button class="rs-shortcut tour" data-a="menuschedule"><span>🏆</span>Tournament Schedule</button><button class="rs-shortcut points" data-a="menulive"><span>📊</span>Points Table</button><button class="rs-shortcut teams" data-a="menuschedule"><span>👥</span>Teams</button></div><section class="rs-section"><h2>🌟 Ongoing / Upcoming</h2><div id="liveMatchesSection" style="scroll-margin-top:20px"><h2>🔴 Live Matches</h2>'+(liveCards||'<div class="match-banner">No live matches right now.</div>')+'</div></section><section class="rs-section" id="tournamentScheduleSection" style="scroll-margin-top:20px"><h2>🏆 Tournament Schedule</h2>'+(tournamentCards||'<div class="match-banner">No tournaments announced yet.</div>')+'</section><section class="rs-section"><h2>Recent Results</h2>'+(completedCards||'<div class="match-banner">No completed matches yet.</div>')+'</section>';
+  app.innerHTML='<div class="brand"><button class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span><small style="display:block;font-size:.58em;letter-spacing:.16em;font-weight:600">CRICKET LIVE SCORING</small></div><button class="public-menu-btn" data-a="myaccount" aria-label="My Account">👤</button></div><section class="rs-hero"><div class="rs-hero-copy"><p class="rs-tagline">Where Every Run<br><strong>Matters.</strong></p><span class="rs-hero-sub">LIVE THE GAME</span></div><div class="rs-cricket-art" aria-hidden="true"><span class="rs-bat"></span><span class="rs-ball"></span><span class="rs-stumps">▏▏▏</span></div></section><div class="rs-shortcuts"><button class="rs-shortcut live" data-a="menulive"><span>🔴</span>Live Matches</button><button class="rs-shortcut tour" data-a="menuschedule"><span>🏆</span>Tournament Schedule</button><button class="rs-shortcut points" data-a="menulive"><span>📊</span>Points Table</button><button class="rs-shortcut teams" data-a="menuschedule"><span>👥</span>Teams</button></div><section class="rs-section"><h2>🌟 Ongoing / Upcoming</h2><div id="liveMatchesSection" style="scroll-margin-top:20px"><h2>🔴 Live Matches</h2>'+(liveCards||'<div class="match-banner">No live matches right now.</div>')+'</div></section><section class="rs-section" id="tournamentScheduleSection" style="scroll-margin-top:20px"><h2>🏆 Tournament Schedule</h2>'+(tournamentCards||'<div class="match-banner">No tournaments announced yet.</div>')+'</section><section class="rs-section"><h2>Recent Results</h2>'+(completedCards||'<div class="match-banner">No completed matches yet.</div>')+'</section>';
   if(location.hash==='#liveMatchesSection'||location.hash==='#tournamentScheduleSection'){setTimeout(()=>document.querySelector(location.hash)?.scrollIntoView({behavior:'smooth'}),100);}
 
  };
