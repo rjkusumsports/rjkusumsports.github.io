@@ -509,7 +509,28 @@ function closePublicMenu(){
 async function showPublicMatches(){
  await initPublicFirebase();
  app.innerHTML='<div class="brand"><button class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span></div></div><p>Loading schedules…</p>';
- let allMatches=[], allTournaments={};
+ let allMatches=[], allTournaments={}, liveRows={}, matchRows={};
+ const rebuildMatches=()=>{
+  const merged=new Map();
+  Object.entries(liveRows).forEach(([id,m])=>merged.set(id,{...m,matchId:m.matchId||id}));
+  Object.entries(matchRows).forEach(([id,packet])=>{
+   const state=packet?.state||packet||{};
+   const prev=merged.get(id)||{};
+   const teams=state.teams||[];
+   merged.set(id,{
+    ...prev,
+    matchId:state.matchId||prev.matchId||id,
+    team1:state.team1||teams[0]||prev.team1||'Team 1',
+    team2:state.team2||teams[1]||prev.team2||'Team 2',
+    score:(state.r??0)+'-'+(state.w??0),
+    overs:Math.floor((state.balls||0)/6)+'.'+((state.balls||0)%6),
+    tournament:state.tn||prev.tournament||'Cricket Match',
+    updatedAt:packet.updatedAt||state._savedAt||prev.updatedAt||0,
+    status:state.done?'completed':(prev.status||'live')
+   });
+  });
+  allMatches=Array.from(merged.values()).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+ };
  const render=()=>{
   const live=allMatches.filter(m=>m.status==="live");
   const completed=allMatches.filter(m=>m.status==="completed");
@@ -532,8 +553,11 @@ async function showPublicMatches(){
 
  };
  liveDb.ref("liveMatches").orderByChild("updatedAt").limitToLast(100).on("value",snap=>{
-  allMatches=[];snap.forEach(ch=>allMatches.push(ch.val()||{}));render();
+  liveRows={};snap.forEach(ch=>liveRows[ch.key]=ch.val()||{});rebuildMatches();render();
  },err=>{app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">Live matches load nahi hue: '+esc(err.message)+'</p>'});
+ liveDb.ref("matches").on("value",snap=>{
+  matchRows={};snap.forEach(ch=>matchRows[ch.key]=ch.val()||{});rebuildMatches();render();
+ },err=>{app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">Match list load nahi hui: '+esc(err.message)+'</p>'});
  liveDb.ref("tournaments").on("value",snap=>{
   allTournaments=snap.val()||{};render();
  },err=>{app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">Tournament schedule load nahi hua: '+esc(err.message)+'</p>'});
