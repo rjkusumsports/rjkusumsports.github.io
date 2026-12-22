@@ -133,6 +133,7 @@ let fbReady=false, liveDb=null;
 const params=new URLSearchParams(location.search);
 const spectatorId=params.get("match");
 const publicMode=params.get("live")==="1";
+const accountMode=params.get("account")==="1";
 const adminMode=params.get("admin")==="1";
 const makeId=()=>Math.random().toString(36).slice(2,7)+Date.now().toString(36);
 function hasFirebaseConfig(){
@@ -704,7 +705,8 @@ function renderAdminBar(){
  box.innerHTML='<div style="display:flex;justify-content:flex-end;gap:8px"><span style="color:#9bb0a2;font-size:.8rem;align-self:center">Admin: '+esc(firebase.auth().currentUser.email||'Signed in')+'</span><button class="sm" data-x="logout">Logout</button></div>';
  box.onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x==='logout'){await firebase.auth().signOut();S=null;box.innerHTML='';drawAdminLogin();}};
 }
-if(publicMode){S=null;document.getElementById('auth').style.display='none';showPublicMatches().catch(err=>{app.innerHTML='<h1>Rajkusum LIVE</h1><p role="status">'+esc(err.message)+'</p>'})}
+if(accountMode){S=null;document.getElementById('auth').style.display='none';initPublicFirebase().then(()=>drawMyAccount()).catch(err=>{app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">'+esc(err.message)+'</p>'});}
+else if(publicMode){S=null;document.getElementById('auth').style.display='none';showPublicMatches().catch(err=>{app.innerHTML='<h1>Rajkusum LIVE</h1><p role="status">'+esc(err.message)+'</p>'})}
 else if(spectatorId){S=null;document.getElementById('auth').style.display='none';watchLiveMatch(spectatorId).catch(err=>{app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">'+esc(err.message)+'</p>'})}
 else if(adminMode){document.getElementById('auth').style.display='none';drawMyAccount();}
 else{S=null;document.getElementById('auth').style.display='none';showPublicMatches().catch(err=>{app.innerHTML='<h1>Rajkusum LIVE</h1><p role="status">'+esc(err.message)+'</p>'})}
