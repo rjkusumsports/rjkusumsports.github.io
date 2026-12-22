@@ -284,6 +284,24 @@ input,select,textarea{background:#fffefa!important;border-color:#e1d7c5!importan
 }
 
 .brand-name[data-a="publichome"]{cursor:pointer;user-select:none}.brand-name[data-a="publichome"]:focus-visible{outline:3px solid #c3922e;outline-offset:5px;border-radius:6px}
+
+/* Static interface: disable decorative animations and transitions */
+*,*::before,*::after{
+  animation:none!important;
+  transition:none!important;
+  scroll-behavior:auto!important;
+}
+.rs-ball,.brand-name:before,.rs-hero-copy,.rs-shortcut,.rs-section,
+.live-pill,.rs-live-indicator,.public-menu-panel.open{
+  animation:none!important;
+}
+button:active,.rs-shortcut:active{
+  transform:none!important;
+}
+.public-menu-panel{
+  transition:none!important;
+}
+
 </style>
 </head>
 <body>
@@ -293,13 +311,13 @@ input,select,textarea{background:#fffefa!important;border-color:#e1d7c5!importan
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js">
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script>
 document.addEventListener('keydown',e=>{
  if((e.key==='Enter'||e.key===' ')&&e.target?.matches?.('.brand-name[data-a="publichome"]')){
-  e.preventDefault();location.href=location.pathname;
+  e.preventDefault();location.href=location.pathname+'?live=1';
  }
 });
-
 </script>
 <script>
 const FIREBASE_CONFIG = {
@@ -316,6 +334,7 @@ let fbReady=false, liveDb=null;
 const params=new URLSearchParams(location.search);
 const spectatorId=params.get("match");
 const publicMode=params.get("live")==="1";
+const scoreMode=params.get("score")==="1";
 const accountMode=params.get("account")==="1";
 let adminMode=params.get("admin")==="1";
 const makeId=()=>Math.random().toString(36).slice(2,7)+Date.now().toString(36);
@@ -396,7 +415,7 @@ async function openPublicMenu(){
    staffItems.innerHTML='<button class="public-menu-item" data-a="googlelogout">↪ &nbsp; Sign out</button>';
   }
  }
- shade.style.display='block';requestAnimationFrame(()=>panel.classList.add('open'));
+ shade.style.display='block';panel.classList.add('open');
 }
 function profileStorageKey(){
  const u=window.firebase?.auth?.().currentUser;
@@ -524,6 +543,9 @@ try{const d=JSON.parse(localStorage.getItem(KEY));if(d){S=d.S;past=d.past||[]}}c
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const save=()=>{
  try{
+  if(S&&S.matchId&& !spectatorId && !publicMode){
+   if(!scoreMode)history.replaceState({rajkusumScore:true},'',location.pathname+'?score=1');
+  }
   if(S)S._savedAt=Date.now();
   localStorage.setItem(KEY,JSON.stringify({S,past}));
  }catch(e){msg='Local save error: '+(e.message||'storage unavailable');}
@@ -806,6 +828,7 @@ function drawSpectator(){
 }
 
 let armed='',pend='';
+document.addEventListener('submit',e=>{e.preventDefault();},true);
 document.addEventListener('click',async e=>{
  const el=e.target.closest('button');if(!el)return;
  e.preventDefault();if(!el.hasAttribute('type'))el.type='button';
@@ -873,7 +896,7 @@ document.addEventListener('click',async e=>{
  if(a=='allmatches'){if(await resolveSignedInRole()!=='admin'){alert('Sirf Admin access kar sakta hai.');return;}await drawAllMatches();return}
  if(a=='management'){if(await resolveSignedInRole()!=='admin'){alert('Sirf Admin access kar sakta hai.');return;}drawManagement();return}
  if(a=='tournament'){if(await resolveSignedInRole()!=='admin'){alert('Sirf Admin access kar sakta hai.');return;}drawTournament();return}
- if(a=='startnew'){S=null;past=[];setup();return}
+ if(a=='startnew'){S=null;past=[];try{history.replaceState({rajkusumScore:false},'',location.pathname+'?account=1')}catch(routeErr){}setup();return}
  if(a=='editmatch'){
   try{const snap=await liveDb.ref('matches/'+el.dataset.id).once('value');if(!snap.exists()){msg='Match record not found.';await drawAllMatches();return;}const val=snap.val();S=normalizeMatchState(JSON.parse(JSON.stringify(val.state||val)));S.matchId=el.dataset.id;S=normalizeMatchState(S);past=[];draw();renderAdminBar();}
   catch(err){app.innerHTML='<div class="board"><p role="status">'+esc(err.message)+'</p><button data-a="allmatches">Back</button></div>';}return;
@@ -946,6 +969,7 @@ document.addEventListener('click',async e=>{
  else if(a=='start'){
   const g=i=>document.getElementById(i).value.trim();
   S=Object.assign(fresh(),{...toss(g),matchId:makeId(),overs:Math.max(1,parseInt(g('o'))||6),size:Math.max(2,parseInt(g('p'))||11),x:+g('x'),inn:0});if(window._selectedFixture){S.tournamentId=window._selectedFixture.tournamentId;S.fixtureId=window._selectedFixture.fixtureId;window._selectedFixture=null;}past=[];
+  try{history.replaceState({rajkusumScore:true},'',location.pathname+'?score=1')}catch(routeErr){}
  }else if(a=='name'||a=='pick'){
   const i=document.getElementById('name'),key=k||i.dataset.k,val=(v||i.value).trim();
   if(!val)return;
@@ -986,6 +1010,14 @@ if(accountMode){S=null;document.getElementById('auth').style.display='none';init
 else if(publicMode){S=null;document.getElementById('auth').style.display='none';showPublicMatches().catch(err=>{app.innerHTML='<h1>Rajkusum LIVE</h1><p role="status">'+esc(err.message)+'</p>'})}
 else if(spectatorId){S=null;document.getElementById('auth').style.display='none';watchLiveMatch(spectatorId).catch(err=>{app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">'+esc(err.message)+'</p>'})}
 else if(adminMode){document.getElementById('auth').style.display='none';drawMyAccount();}
+else if(scoreMode){
+ document.getElementById('auth').style.display='none';
+ initPublicFirebase().then(async()=>{
+  const role=await resolveSignedInRole();
+  if((role==='admin'||role==='manager')&&S){adminMode=role==='admin';draw();if(adminMode)renderAdminBar();}
+  else{S=null;drawMyAccount('Scoring resume karne ke liye Admin ya Manager login karein.');}
+ }).catch(err=>{S=null;drawMyAccount('Scoring resume nahi hua: '+err.message);});
+}
 else{
  document.getElementById('auth').style.display='none';
  S=null;
