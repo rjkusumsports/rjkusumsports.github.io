@@ -174,21 +174,14 @@ async function watchLiveMatch(id){
 }
 async function showPublicMatches(){
  await initPublicFirebase();
- app.innerHTML='<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">● LIVE</div></div><main style="padding-top:14px"><p class="score-sub">Public scoreboard · Follow your match live, ball by ball.</p><p>Loading matches…</p></main>';
- // Read the complete public node so every published match is shown, without a query/index filter.
- const listRef=liveDb.ref("liveMatches");
+ app.innerHTML='<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">● LIVE</div></div><p>Loading public matches…</p>';
+ const listRef=liveDb.ref("liveMatches").orderByChild("updatedAt").limitToLast(50);
  listRef.on("value",snap=>{
-  const rows=[];
-  snap.forEach(ch=>{
-   const m=ch.val();
-   if(m && typeof m==="object") rows.push({...m,matchId:m.matchId||ch.key});
-  });
-  rows.sort((a,b)=>(Number(b.updatedAt)||0)-(Number(a.updatedAt)||0));
+  const rows=[]; snap.forEach(ch=>rows.push(ch.val()));
+  rows.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
   const cards=rows.map(m=>'<div class="match-banner"><small>'+esc(m.tournament||"Cricket Match")+'</small><h2 style="margin:7px 0 3px">'+esc(m.team1||"Team 1")+' vs '+esc(m.team2||"Team 2")+'</h2><div class="score" style="font-size:2.4rem">'+esc(m.score||"0-0")+'</div><p>'+esc(m.overs||"0.0")+' overs · '+(m.status==="completed"?"Completed":"Live")+'</p><a style="color:#0865bd;font-weight:700" href="?match='+encodeURIComponent(m.matchId)+'">View live score →</a></div>').join("");
   app.innerHTML='<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">● LIVE</div></div><main style="padding-top:14px"><p class="score-sub">Public scoreboard · Follow your match live, ball by ball.</p>'+ (cards||'<div class="match-banner">No public matches yet. Start a match in the admin panel.</div>')+'</main>';
- },err=>{
-  app.innerHTML='<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div></div><main><p role="status">Live matches load nahi hue: '+esc(err.message)+'</p></main>';
- });
+ },err=>{app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">Live matches load nahi hue: '+esc(err.message)+'</p>'});
 }
 </script>
 
@@ -269,7 +262,7 @@ function draw(){
  if(pend=='card'){app.innerHTML=info()+(S.card1?card(S.card1,T[0]):'')+card(S,T[S.inn])+'<button data-a="cancel">Back</button>';return}
  if(S.done){
   const res=S.r>=S.target?`${esc(T[1])} won by ${S.size-1-S.w} wickets`:S.r==S.first?'Match tie':`${esc(T[0])} won by ${S.first-S.r} runs`;
-  app.innerHTML=info()+`<div class="board"><h1>${res}</h1><p>${esc(T[0])}: ${S.first}<br>${esc(T[1])}: ${S.r}/${S.w} (${over(S.balls)})</p></div><div class="grid"><button data-a="undo">Undo</button><button data-a="new">New match</button><button data-a="delete" style="background:#a83239;color:#fff;border:0">Delete match</button></div>`;
+  app.innerHTML=info()+`<div class="board"><h1>${res}</h1><p>${esc(T[0])}: ${S.first}<br>${esc(T[1])}: ${S.r}/${S.w} (${over(S.balls)})</p></div><div class="grid"><button data-a="undo">Undo</button><button data-a="new">New match</button><button data-a="delete" style="background:#a83239;color:#fff;border:0">Delete match</button><button class="wide" data-a="history">Match History · Manage / Delete</button></div>`;
   return;
  }
  const need=!S.s?['s','Striker name']:!S.n?['n','Non-striker name']:!S.b?['b','Bowler name']:null;
@@ -313,7 +306,7 @@ function draw(){
   <button class="wide" data-a="menu" data-v="pen">Penalty run</button>
   <button class="wide" data-a="swap">Swap strike</button></div>`;
  }
- h+=`<div class="grid"><button class="main wide" data-a="live">Publish Live Match</button><a class="wide" style="display:block;text-align:center;padding:12px;color:#b8f34a" href="${location.pathname}?live=1">View Public Scoreboard</a><button data-a="undo">Undo</button><button data-a="endinn">End innings</button><button data-a="new">New match</button><button data-a="delete" style="background:#a83239;color:#fff;border:0">Delete match</button></div>`;
+ h+=`<div class="grid"><button class="main wide" data-a="live">Publish Live Match</button><a class="wide" style="display:block;text-align:center;padding:12px;color:#b8f34a" href="${location.pathname}?live=1">View Public Scoreboard</a><button data-a="undo">Undo</button><button data-a="endinn">End innings</button><button data-a="new">New match</button><button data-a="delete" style="background:#a83239;color:#fff;border:0">Delete match</button><button class="wide" data-a="history">Match History · Manage / Delete</button></div>`;
  app.innerHTML=h;
 }
 const swap=()=>[S.s,S.n]=[S.n,S.s];
@@ -329,6 +322,17 @@ function ball(t){
  if(S.balls%6==0){S.prevo=Object.keys(S.bw||{}).filter(m=>S.bw[m].ob>0);Object.values(S.bw||{}).forEach(q=>{if(q.ob==6&&!q.or)q.m++;q.ob=q.or=0});swap();S.lastb=S.b;S.b='';S.log=[]}
 }
 
+async function showMatchHistory(){
+ if(!firebase.auth().currentUser) throw new Error("Admin login required.");
+ await initFirebase();
+ app.innerHTML='<div class="board"><h2>Match History</h2><p>Loading matches…</p></div>';
+ const snap=await liveDb.ref("liveMatches").once("value");
+ const rows=[];
+ snap.forEach(ch=>{const m=ch.val()||{};rows.push({...m,matchId:m.matchId||ch.key});});
+ rows.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+ const cards=rows.map(m=>`<div class="board" style="margin:10px 0"><small>${esc(m.tournament||"Cricket Match")} · ${m.status==="completed"?"Completed":"Live"}</small><h3>${esc(m.team1||"Team 1")} vs ${esc(m.team2||"Team 2")}</h3><p><b>${esc(m.score||"0-0")}</b> · ${esc(m.overs||"0.0")} overs</p><button data-a="deletehistory" data-v="${esc(m.matchId)}" style="background:#a83239;color:white;border:0;width:100%">Delete this match history</button></div>`).join("");
+ app.innerHTML='<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">ADMIN</div></div><main><h2>Match History</h2><p>Yahan se kisi bhi purane ya live match ko delete kar sakte ho.</p>'+(cards||'<div class="board">No match history found.</div>')+'<button class="main wide" data-a="backhistory">Back to Admin</button></main>';
+}
 function drawAdminLogin(error=''){
  app.innerHTML=`<div class="brand" style="margin:0 -18px 18px;border-radius:0 0 18px 18px"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">ADMIN</div></div>
  <div class="board"><small>RAJKUSUM CRICKET · PRIVATE ACCESS</small><h2>Admin Login</h2>
@@ -390,6 +394,21 @@ app.addEventListener('click',async e=>{
   if(!email||!password){drawAdminLogin('Email aur password dono enter karein.');return;}
   try{await initPublicFirebase();await firebase.auth().signInWithEmailAndPassword(email,password);fbReady=true;liveDb=firebase.database();try{const d=JSON.parse(localStorage.getItem(KEY));if(d){S=d.S;past=d.past||[]}}catch(e){};draw();renderAdminBar();}
   catch(err){drawAdminLogin(err.message||'Login failed.');}
+  return;
+ }
+ if(a=='history'){
+  try{await showMatchHistory()}catch(err){msg=err.message;draw()}return;
+ }
+ if(a=='backhistory'){draw();renderAdminBar();return}
+ if(a=='deletehistory'){
+  const id=v;
+  if(!firebase.auth().currentUser||!fbReady){alert('Admin login required.');return}
+  if(!confirm('Is match ki history aur public live card dono permanently delete karne hain?'))return;
+  try{
+   await Promise.all([liveDb.ref('matches/'+id).remove(),liveDb.ref('liveMatches/'+id).remove()]);
+   if(S&&S.matchId===id){S=null;past=[];try{localStorage.removeItem(KEY)}catch(e){}}
+   await showMatchHistory();
+  }catch(err){alert('Delete failed: '+err.message)}
   return;
  }
  if(a=='live'){createLiveLink().then(url=>{window._gullyLiveUrl=url;pend='liveurl';draw();const x=document.getElementById('liveurl');x.select();try{document.execCommand('copy')}catch(e){}}).catch(err=>{msg=err.message;draw()});return}
