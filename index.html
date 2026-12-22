@@ -140,8 +140,8 @@ async function showPublicMatches(){
  rows.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
  const cards=rows.map(m=>'<div class="board"><small>'+esc(m.tournament||"Cricket Match")+'</small><h2>'+esc(m.team1||"Team 1")+' vs '+esc(m.team2||"Team 2")+'</h2><div class="score" style="font-size:2.2rem">'+esc(m.score||"0-0")+'</div><p>'+esc(m.overs||"0.0")+' overs · '+(m.status==="completed"?"Completed":"Live")+'</p><a style="color:#b8f34a" href="?match='+encodeURIComponent(m.matchId)+'">View live score →</a></div>').join("");
  app.innerHTML='<h1>Rajkusum <span style="color:#b8f34a">LIVE</span></h1><p>Public scoreboard · Select a match to follow ball-by-ball.</p>'+
- (cards||'<div class="board">No public matches yet. Start a match and tap “Live link” to publish it here.</div>')+
- '<p><a style="color:#b8f34a" href="'+location.pathname+'">Back to scorer</a></p>';
+ (cards||'<div class="board">No public matches yet. Start a match and tap “Publish Live Match” in the admin scorer.</div>')+
+ '<p><a style="color:#b8f34a" href="'+location.pathname+'?admin=1">Back to Admin Login</a></p>';
 }
 </script>
 
@@ -266,7 +266,7 @@ function draw(){
   <button class="wide" data-a="menu" data-v="pen">Penalty run</button>
   <button class="wide" data-a="swap">Swap strike</button></div>`;
  }
- h+=`<div class="grid"><button data-a="undo">Undo</button><button data-a="endinn">End innings</button><button data-a="new">New match</button></div>`;
+ h+=`<div class="grid"><button class="main wide" data-a="live">Publish Live Match</button><a class="wide" style="display:block;text-align:center;padding:12px;color:#b8f34a" href="${location.pathname}?live=1">View Public Scoreboard</a><button data-a="undo">Undo</button><button data-a="endinn">End innings</button><button data-a="new">New match</button></div>`;
  app.innerHTML=h;
 }
 const swap=()=>[S.s,S.n]=[S.n,S.s];
