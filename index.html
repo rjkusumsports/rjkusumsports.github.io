@@ -108,10 +108,60 @@
 .public-menu-panel.open{transform:translateX(0)}
 .public-menu-head{background:#06452f;color:#fff;padding:20px 18px;font-size:1.25rem;font-weight:850;display:flex;justify-content:space-between;align-items:center}
 .public-menu-item{display:flex;align-items:center;gap:14px;padding:17px 20px;border:0;border-bottom:1px solid #e7ece8;border-radius:0;width:100%;text-align:left;background:#fff;color:#17211c;font-weight:650}
+#staffMenuLauncher{display:none;position:fixed;left:12px;top:12px;z-index:9997;width:44px;height:44px;border:0;border-radius:10px;background:#06452f;color:#fff;box-shadow:0 2px 10px #0003;font-size:25px;line-height:1;align-items:center;justify-content:center}
+
+
+
+/* RAJKUSUM SPORTS visual refresh */
+body{background:#f5f6f5;color:#111b17}
+main{max-width:760px;padding:0 0 34px}
+#app{max-width:760px;margin:0 auto}
+.brand{min-height:100px;padding:16px 18px;background:linear-gradient(110deg,#003c2a,#00563d 65%,#003b2a);border-radius:0 0 22px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand-name{font-size:clamp(1.12rem,4.5vw,1.75rem);font-weight:950;letter-spacing:.025em;text-align:center;flex:1}
+.brand-name:before{content:"♛";display:block;color:#f2d32e;font-size:1.45rem;line-height:1.05}
+.brand-name span{color:#f3d52f}
+.public-menu-btn{flex:0 0 44px}
+.live-pill{font-size:.75rem;background:#087443;border-radius:999px}
+.board{border-radius:22px;background:#fff;border:1px solid #e4e8e5;box-shadow:0 5px 20px #102a1a0c}
+.public-menu-panel{width:min(82vw,360px);background:linear-gradient(165deg,#003c2a,#002d22);color:#fff}
+.public-menu-head{background:transparent;padding:24px 22px 18px;font-size:1.35rem}
+.public-menu-item{background:transparent;color:#fff;border:0;border-radius:12px;margin:2px 12px;width:calc(100% - 24px);padding:16px 18px;font-size:1rem}
+.public-menu-item:active,.public-menu-item:hover{background:#08734e;color:#fff}
+#staffMenuLauncher{display:none}
+.rs-hero{margin:0 0 22px;padding:34px 22px 30px;min-height:260px;display:flex;flex-direction:column;justify-content:center;text-align:center;color:#fff;background:radial-gradient(ellipse at 50% 115%,#397d35 0 18%,#174b2d 19% 34%,transparent 35%),radial-gradient(circle at 8% 8%,#dceeff 0 2px,transparent 9px),radial-gradient(circle at 90% 12%,#dceeff 0 2px,transparent 9px),linear-gradient(145deg,#061c32,#092c43 55%,#071b2d);position:relative;overflow:hidden}
+.rs-hero:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(110deg,transparent 0 38px,#ffffff0b 39px 41px);pointer-events:none}
+.rs-hero .crown{font-size:2.7rem;color:#f3d32d;line-height:1.1}
+.rs-hero h1{color:#fff;font-size:clamp(2rem,8vw,3.1rem);margin:6px 0 2px}
+.rs-hero h1:before{content:none}
+.rs-hero h1 span{color:#f3d32d}
+.rs-hero p{color:#fff;font-size:1rem;margin:4px 0}
+.rs-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 18px;margin:18px 0 28px}
+.rs-shortcut{min-height:112px;border:0;border-radius:18px;color:white;font-weight:850;font-size:1rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;box-shadow:0 5px 12px #00000012}
+.rs-shortcut span{font-size:1.7rem}
+.rs-shortcut.live{background:linear-gradient(140deg,#087b35,#006127)}
+.rs-shortcut.tour{background:linear-gradient(140deg,#65328f,#4b2477)}
+.rs-shortcut.points{background:linear-gradient(140deg,#1473c5,#07549b)}
+.rs-shortcut.teams{background:linear-gradient(140deg,#c51d38,#9e132d)}
+.rs-section{margin:0 18px 22px}
+.rs-section h2{font-size:1.15rem;color:#101a15;margin:0 0 10px}
+.rs-section .match-banner{margin:9px 0;border-radius:17px}
+.rs-admin-head{display:flex;align-items:center;gap:12px;padding:20px 18px 10px}
+.rs-admin-icon{width:62px;height:62px;border-radius:18px;background:#06452f;color:#f4d22d;display:grid;place-items:center;font-size:2rem}
+.rs-admin-head h2{margin:0;font-size:1.2rem;color:#111b17}
+.rs-admin-head p{margin:2px 0}
+.rs-admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 18px 20px}
+.rs-admin-tile{min-height:105px;border-radius:16px;border:1px solid #e0e5e2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:850;color:#111b17;box-shadow:0 3px 9px #0000000b}
+.rs-admin-tile span{font-size:1.8rem}
+.rs-admin-tile.green{background:#e7f8e3}.rs-admin-tile.blue{background:#e4efff}.rs-admin-tile.purple{background:#f2e5fb}.rs-admin-tile.gold{background:#fff4dc}.rs-admin-tile.red{background:#ffe5e5}.rs-admin-tile.cyan{background:#e0f7fb}
+.rs-quick{margin:12px 18px 22px;padding:16px;border:1px solid #e5e9e6;border-radius:18px;background:#fff;box-shadow:0 4px 14px #0000000b}
+.rs-quick h3{margin:0 0 8px}
+.rs-quick button{border:0;border-top:1px solid #e8ece9;border-radius:0;text-align:left;background:#fff;padding:14px 4px}
+@media(max-width:390px){.rs-hero{min-height:230px}.rs-admin-grid{gap:9px;padding-left:12px;padding-right:12px}.rs-admin-tile{font-size:.9rem}}
 
 </style>
 </head>
 <body>
+<button id="staffMenuLauncher" data-a="menuopen" aria-label="Open side menu">☰</button>
 <div id="auth"></div>
 <main id="app"></main>
 
@@ -192,17 +242,21 @@ async function watchLiveMatch(id){
  });
 }
 
+function setStaffMenuVisible(show){
+ const b=document.getElementById('staffMenuLauncher');
+ if(b)b.style.display=show?'flex':'none';
+}
 function openPublicMenu(){
  let shade=document.getElementById('publicMenuShade'),panel=document.getElementById('publicMenuPanel');
  if(!shade){
-  document.body.insertAdjacentHTML('beforeend',`<div class="public-menu-shade" id="publicMenuShade"></div><aside class="public-menu-panel" id="publicMenuPanel" aria-label="Main menu"><div class="public-menu-head">Menu</div><button class="public-menu-item" data-a="myaccount">👤 &nbsp; My Account</button><button class="public-menu-item" data-a="menulive">🔴 &nbsp; Live Matches</button><button class="public-menu-item" data-a="menuschedule">🏆 &nbsp; Tournament Schedule</button></aside>`);
+  document.body.insertAdjacentHTML('beforeend',`<div class="public-menu-shade" id="publicMenuShade"></div><aside class="public-menu-panel" id="publicMenuPanel" aria-label="Main menu"><div class="public-menu-head">RAJKUSUM SPORTS<br><small style="color:#c4d9ce;font-weight:500">MENU</small></div><button class="public-menu-item" data-a="publichome">🏠 &nbsp; Home</button><button class="public-menu-item" data-a="myaccount">👤 &nbsp; My Account</button><button class="public-menu-item" data-a="staffdashboard">⚙️ &nbsp; Dashboard</button><button class="public-menu-item" data-a="menulive">🔴 &nbsp; Live Matches</button><button class="public-menu-item" data-a="menuschedule">🏆 &nbsp; Tournament Schedule</button><button class="public-menu-item" data-a="stafflogout">↪ &nbsp; Logout</button></aside>`);
   shade=document.getElementById('publicMenuShade');panel=document.getElementById('publicMenuPanel');
   shade.addEventListener('click',closePublicMenu);
  }
  shade.style.display='block';requestAnimationFrame(()=>panel.classList.add('open'));
 }
 function drawMyAccount(message=''){
- closePublicMenu();
+ setStaffMenuVisible(false);closePublicMenu();
  app.innerHTML=`<div class="brand"><button class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">MY ACCOUNT</div></div>
  <div class="board"><button class="sm" data-a="publichome">← Home</button><h2>My Account</h2><p>Google se sign in karna optional hai. Bina login ke bhi live scores aur tournament schedule dekh sakte ho.</p>
  <div id="accountStatus" class="match-banner">Checking account…</div>
@@ -229,17 +283,21 @@ async function resolveSignedInRole(){
 }
 async function enterRoleWorkspace(){
  const role=await resolveSignedInRole();
- if(role==='admin'){adminMode=true;drawAdminDashboard();renderAdminBar();return;}
- if(role==='manager'){drawManagerDashboard();return;}
+ if(role==='admin'){adminMode=true;setStaffMenuVisible(true);drawAdminDashboard();renderAdminBar();return;}
+ if(role==='manager'){setStaffMenuVisible(true);drawManagerDashboard();return;}
+ setStaffMenuVisible(false);
  drawMyAccount('Signed in as a public user. Staff permissions are not assigned to this account.');
 }
 function drawManagerDashboard(){
- adminPage='managerdashboard';
- app.innerHTML=`<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">MANAGER</div></div>
- <div class="board"><small>MANAGER CONTROL CENTER</small><h2>Welcome, Manager</h2><p>You can start matches and update scoring. Admin-only options such as deleting matches and managing accounts are unavailable.</p>
- <button class="main wide" data-a="startnew">🏏 &nbsp; Start New Match</button>
- <button class="wide" data-a="publichome">← Public Scoreboard</button>
- <button class="wide" data-a="stafflogout">Logout</button></div>`;
+ adminPage='managerdashboard';setStaffMenuVisible(false);
+ app.innerHTML=`<div class="brand"><button class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name">RAJKUSUM <span>SPORTS</span><small style="display:block;font-size:.58em;letter-spacing:.16em;font-weight:600">CRICKET LIVE SCORING</small></div><button class="public-menu-btn" data-a="myaccount" aria-label="My Account">👤</button></div>
+ <div class="rs-admin-head"><div class="rs-admin-icon">🏏</div><div style="flex:1"><h2>Welcome, Manager</h2><p>Match scoring access</p></div><span class="live-pill">Manager</span></div>
+ <div class="board" style="margin:8px 12px 18px;padding:10px 0"><div class="rs-admin-grid">
+ <button class="rs-admin-tile green" data-a="startnew"><span>➕</span>Start New Match</button>
+ <button class="rs-admin-tile blue" data-a="menulive"><span>🔴</span>Live Matches</button>
+ <button class="rs-admin-tile purple" data-a="menuschedule"><span>🏆</span>Tournament Schedule</button>
+ <button class="rs-admin-tile cyan" data-a="stafflogout"><span>↪</span>Logout</button>
+ </div></div>`;
 }
 function updateAccountStatus(){
  const box=document.getElementById('accountStatus'),out=document.querySelector('[data-a="googlelogout"]');
@@ -273,7 +331,7 @@ async function showPublicMatches(){
    return '<section style="margin:18px 0"><div class="match-banner"><small>TOURNAMENT SCHEDULE · '+esc(t.format||"")+'</small><h2>'+esc(t.name||"Tournament")+'</h2><p>'+esc(t.venue||"")+' · '+esc(t.startDate||"")+'</p>'+ (fixtureCards||'<p>Schedule will be announced soon.</p>')+'</div></section>';
   }).join("");
   const completedCards=completed.map(m=>'<div class="match-banner"><small>COMPLETED · '+esc(m.tournament||"Cricket Match")+'</small><h3>'+esc(m.team1||"Team 1")+' vs '+esc(m.team2||"Team 2")+'</h3><b>'+esc(m.score||"")+'</b><p>'+esc(m.overs||"")+' overs</p><a href="?match='+encodeURIComponent(m.matchId)+'">Scorecard →</a></div>').join("");
-  app.innerHTML='<div class="brand"><button class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name">RAJKUSUM <span>SPORTS</span></div></div><main style="padding-top:14px"><p class="score-sub">Public scoreboard · Tournament fixtures and live cricket.</p><h2 id="liveMatchesSection" style="scroll-margin-top:20px">🔴 Live Matches</h2>'+(liveCards||'<div class="match-banner">No live matches right now.</div>')+'<h2 id="tournamentScheduleSection" style="scroll-margin-top:20px">🏆 Tournament Schedule</h2>'+(tournamentCards||'<div class="match-banner">No tournaments announced yet.</div>')+'<h2>Recent Results</h2>'+(completedCards||'<div class="match-banner">No completed matches yet.</div>')+'</main>';
+  app.innerHTML='<div class="brand"><button class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name">RAJKUSUM <span>SPORTS</span><small style="display:block;font-size:.58em;letter-spacing:.16em;font-weight:600">CRICKET LIVE SCORING</small></div><button class="public-menu-btn" data-a="myaccount" aria-label="My Account">👤</button></div><section class="rs-hero"><div class="crown">♛</div><h1>RAJKUSUM <span>SPORTS</span></h1><p>Live Scores • Tournaments • Stats</p></section><div class="rs-shortcuts"><button class="rs-shortcut live" data-a="menulive"><span>🔴</span>Live Matches</button><button class="rs-shortcut tour" data-a="menuschedule"><span>🏆</span>Tournament Schedule</button><button class="rs-shortcut points" data-a="menulive"><span>📊</span>Points Table</button><button class="rs-shortcut teams" data-a="menuschedule"><span>👥</span>Teams</button></div><section class="rs-section"><h2>🌟 Ongoing / Upcoming</h2><div id="liveMatchesSection" style="scroll-margin-top:20px"><h2>🔴 Live Matches</h2>'+(liveCards||'<div class="match-banner">No live matches right now.</div>')+'</div></section><section class="rs-section" id="tournamentScheduleSection" style="scroll-margin-top:20px"><h2>🏆 Tournament Schedule</h2>'+(tournamentCards||'<div class="match-banner">No tournaments announced yet.</div>')+'</section><section class="rs-section"><h2>Recent Results</h2>'+(completedCards||'<div class="match-banner">No completed matches yet.</div>')+'</section>';
   if(location.hash==='#liveMatchesSection'||location.hash==='#tournamentScheduleSection'){setTimeout(()=>document.querySelector(location.hash)?.scrollIntoView({behavior:'smooth'}),100);}
 
  };
@@ -442,15 +500,18 @@ function ball(t){
 
 let adminPage='dashboard';
 function drawAdminDashboard(){
- adminPage='dashboard';
- app.innerHTML=`<div class="brand" style="margin:0 -18px 18px;border-radius:0 0 18px 18px"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">ADMIN</div></div>
- <div class="board"><small>ADMIN CONTROL CENTER</small><h2>Welcome to Admin Dashboard</h2><p>Choose what you want to manage.</p>
- <div style="display:grid;gap:12px;margin-top:18px">
- <button class="main wide" data-a="allmatches" style="text-align:left;padding:17px">📋 &nbsp; All Matches – Edit / Delete</button>
- <button class="wide" data-a="management" style="text-align:left;padding:17px">👥 &nbsp; Add Management</button>
- <button class="wide" data-a="startnew" style="text-align:left;padding:17px">🏏 &nbsp; Start New Match</button>
- <button class="wide" data-a="tournament" style="text-align:left;padding:17px">🏆 &nbsp; Tournaments</button>
- </div></div>`;
+ adminPage='dashboard';setStaffMenuVisible(false);
+ app.innerHTML=`<div class="brand"><button class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name">RAJKUSUM <span>SPORTS</span><small style="display:block;font-size:.58em;letter-spacing:.16em;font-weight:600">CRICKET LIVE SCORING</small></div><button class="public-menu-btn" data-a="myaccount" aria-label="My Account">👤</button></div>
+ <div class="rs-admin-head"><div class="rs-admin-icon">♛</div><div style="flex:1"><h2>Welcome, Admin</h2><p>${esc(firebase.auth().currentUser?.email||'Admin account')}</p></div><span class="live-pill">Admin</span></div>
+ <div class="board" style="margin:8px 12px 18px;padding:10px 0"><div class="rs-admin-grid">
+ <button class="rs-admin-tile green" data-a="startnew"><span>➕</span>Create Match</button>
+ <button class="rs-admin-tile blue" data-a="allmatches"><span>☷</span>Manage Matches</button>
+ <button class="rs-admin-tile purple" data-a="tournament"><span>🏆</span>Manage Tournament</button>
+ <button class="rs-admin-tile gold" data-a="management"><span>👥</span>Manage Teams / Staff</button>
+ <button class="rs-admin-tile red" data-a="allmatches"><span>▥</span>Points Table</button>
+ <button class="rs-admin-tile cyan" data-a="management"><span>⚙️</span>Settings</button>
+ </div></div>
+ <section class="rs-quick"><h3>⚡ Quick Actions</h3><button class="wide" data-a="menulive">🔴 &nbsp; Go to Live Matches　›</button><button class="wide" data-a="menuschedule">▦ &nbsp; Go to Tournament Schedule　›</button><button class="wide" data-a="stafflogout" style="color:#b22">↪ &nbsp; Logout</button></section>`;
 }
 async function drawAllMatches(){
  adminPage='matches'; app.innerHTML='<div class="board"><h2>All Matches</h2><p>Loading match history…</p></div>';
@@ -570,6 +631,15 @@ document.addEventListener('click',async e=>{
  if(a=='menuopen'){openPublicMenu();return}
  if(a=='menuclose'){closePublicMenu();return}
  if(a=='myaccount'){drawMyAccount();return}
+ if(a=='staffdashboard'){
+  closePublicMenu();
+  const role=await resolveSignedInRole();
+  if(role==='admin'){setStaffMenuVisible(true);drawAdminDashboard();renderAdminBar();}
+  else if(role==='manager'){setStaffMenuVisible(true);drawManagerDashboard();}
+  else{setStaffMenuVisible(false);drawMyAccount('Staff access is not assigned to this account.');}
+  return;
+ }
+
  if(a=='menulive'){closePublicMenu();if(!document.getElementById('liveMatchesSection')){location.href=location.pathname+'#liveMatchesSection';return;}document.getElementById('liveMatchesSection').scrollIntoView({behavior:'smooth'});return}
  if(a=='menuschedule'){closePublicMenu();if(!document.getElementById('tournamentScheduleSection')){location.href=location.pathname+'#tournamentScheduleSection';return;}document.getElementById('tournamentScheduleSection').scrollIntoView({behavior:'smooth'});return}
 
@@ -581,7 +651,7 @@ document.addEventListener('click',async e=>{
   catch(err){drawMyAccount(err.message||'Login failed.');}
   return;
  }
- if(a=='stafflogout'){await firebase.auth().signOut();S=null;drawMyAccount('You are signed out.');return}
+ if(a=='stafflogout'){await firebase.auth().signOut();S=null;setStaffMenuVisible(false);drawMyAccount('You are signed out.');return}
  if(a=='googlelogin'){try{await initPublicFirebase();const provider=new firebase.auth.GoogleAuthProvider();await firebase.auth().signInWithPopup(provider);await enterRoleWorkspace();}catch(err){drawMyAccount(err.code==='auth/popup-blocked'?'Popup blocked. Browser mein popups allow karo aur dobara try karo.':(err.message||'Google sign-in failed.'));}return}
  if(a=='googlelogout'){try{await firebase.auth().signOut();drawMyAccount();}catch(err){drawMyAccount(err.message||'Sign out failed.')}return}
 
