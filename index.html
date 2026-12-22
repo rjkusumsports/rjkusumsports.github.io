@@ -134,7 +134,7 @@ const params=new URLSearchParams(location.search);
 const spectatorId=params.get("match");
 const publicMode=params.get("live")==="1";
 const accountMode=params.get("account")==="1";
-const adminMode=params.get("admin")==="1";
+let adminMode=params.get("admin")==="1";
 const makeId=()=>Math.random().toString(36).slice(2,7)+Date.now().toString(36);
 function hasFirebaseConfig(){
  return FIREBASE_CONFIG.apiKey!=="PASTE_API_KEY" &&
