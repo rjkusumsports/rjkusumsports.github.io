@@ -179,7 +179,7 @@ async function showPublicMatches(){
  listRef.on("value",snap=>{
   const rows=[]; snap.forEach(ch=>rows.push(ch.val()));
   rows.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
-  const cards=rows.map(m=>'<div class="match-banner"><small>'+esc(m.tournament||"Cricket Match")+'</small><h2 style="margin:7px 0 3px">'+esc(m.team1||"Team 1")+' vs '+esc(m.team2||"Team 2")+'</h2><div class="score" style="font-size:2.4rem">'+esc(m.score||"0-0")+'</div><p>'+esc(m.overs||"0.0")+' overs · '+(m.status==="completed"?"Completed":"Live")+'</p><a style="color:#0865bd;font-weight:700" href="?match='+encodeURIComponent(m.matchId)+'">View live score →</a></div>').join("");
+  const cards=(Array.isArray(rows)?rows:[]).map(m=>'<div class="match-banner"><small>'+esc(m.tournament||"Cricket Match")+'</small><h2 style="margin:7px 0 3px">'+esc(m.team1||"Team 1")+' vs '+esc(m.team2||"Team 2")+'</h2><div class="score" style="font-size:2.4rem">'+esc(m.score||"0-0")+'</div><p>'+esc(m.overs||"0.0")+' overs · '+(m.status==="completed"?"Completed":"Live")+'</p><a style="color:#0865bd;font-weight:700" href="?match='+encodeURIComponent(m.matchId)+'">View live score →</a></div>').join("");
   app.innerHTML='<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">● LIVE</div></div><main style="padding-top:14px"><p class="score-sub">Public scoreboard · Follow your match live, ball by ball.</p>'+ (cards||'<div class="match-banner">No public matches yet. Start a match in the admin panel.</div>')+'</main>';
  },err=>{app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">Live matches load nahi hue: '+esc(err.message)+'</p>'});
 }
@@ -217,7 +217,7 @@ function check(){
 function card(d,team){
  const bat=Object.entries(d.bat||{}),ex=d.r-bat.reduce((t,[,p])=>t+p.r,0),o=b=>b%6?over(b):b/6;
  const how=m=>{if((d.out||[]).includes(m)){const f=(d.fell||[]).find(x=>x.startsWith(m+' ('));return f?esc(f.slice(m.length+2,-1)):'out'}return (d.ret||[]).includes(m)?'retired hurt':'not out'};
- return `<div class="board" style="margin-bottom:12px"><b>${esc(team)}: ${d.r}-${d.w}</b> (${o(d.balls)})<table><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>${bat.map(([m,p])=>`<tr><td>${esc(m)}<br><small style="color:#777;font-weight:400;font-style:italic">${how(m)}</small></td><td><b>${p.r}</b></td><td>${p.b}</td><td>${p.f}</td><td>${p.x}</td><td>${p.b?(p.r*100/p.b).toFixed(0):0}</td></tr>`).join('')}</table><p>Extras: ${ex}</p><table><tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>ECO</th></tr>${Object.entries(d.bw||{}).map(([m,p])=>`<tr><td>${esc(m)}</td><td>${o(p.balls)}</td><td>${p.m}</td><td>${p.r}</td><td><b>${p.w}</b></td><td>${p.balls?(p.r*6/p.balls).toFixed(2):'0.00'}</td></tr>`).join('')}</table></div>`;
+ return `<div class="board" style="margin-bottom:12px"><b>${esc(team)}: ${d.r}-${d.w}</b> (${o(d.balls)})<table><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>${(Array.isArray(bat)?bat:[]).map(([m,p])=>`<tr><td>${esc(m)}<br><small style="color:#777;font-weight:400;font-style:italic">${how(m)}</small></td><td><b>${p.r}</b></td><td>${p.b}</td><td>${p.f}</td><td>${p.x}</td><td>${p.b?(p.r*100/p.b).toFixed(0):0}</td></tr>`).join('')}</table><p>Extras: ${ex}</p><table><tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>ECO</th></tr>${Object.entries(d.bw||{}).map(([m,p])=>`<tr><td>${esc(m)}</td><td>${o(p.balls)}</td><td>${p.m}</td><td>${p.r}</td><td><b>${p.w}</b></td><td>${p.balls?(p.r*6/p.balls).toFixed(2):'0.00'}</td></tr>`).join('')}</table></div>`;
 }
 function toss(g){
  const names=[g('a')||'Team A',g('c')||'Team B'],w=+g('tw'),d=g('td'),first=d=='bat'?w:1-w;
@@ -289,12 +289,12 @@ function draw(){
  
  <table><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>${[S.s,S.n].map((x,i)=>{const m=x||S.gone;if(!m)return '';const p=B(m);return `<tr${x?'':' class="prev"'}><td><button class="nm" data-a="ren" data-k="bat" data-v="${esc(m)}">${esc(m)}${i||!x?'':' *'}</button></td><td><b>${p.r}</b></td><td>${p.b}</td><td>${p.f}</td><td>${p.x}</td><td>${p.b?(p.r*100/p.b).toFixed(2):'0.00'}</td></tr>`}).join('')}</table>
  <table><tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>ECO</th></tr>${(S.b||S.lastb)?(p=>`<tr${S.b?'':' class="prev"'}><td><button class="nm" data-a="ren" data-k="bw" data-v="${esc(S.b||S.lastb)}">${esc(S.b||S.lastb)}${S.b?' *':''}</button></td><td>${p.balls%6?over(p.balls):p.balls/6}</td><td>${p.m}</td><td>${p.r}</td><td><b>${p.w}</b></td><td>${p.balls?(p.r*6/p.balls).toFixed(2):'0.00'}</td></tr>`)(W(S.b||S.lastb)):''}</table>
- <div style="border-top:1px solid #ccc;margin-top:20px;padding-top:8px">This over: ${S.log.map(chip).join(' ')||'-'}</div></div><p role="status">${msg}</p>`;
+ <div style="border-top:1px solid #ccc;margin-top:20px;padding-top:8px">This over: ${(Array.isArray(S.log)?S.log:[]).map(chip).join(' ')||'-'}</div></div><p role="status">${msg}</p>`;
  if(need){
   const list=need[0]=='b'?S.bowlers.filter(x=>!S.hurt.includes(x)&&!(S.prevo||[]).includes(x)):S.ret;
   h+=`<label>${need[1]}<input id="name" data-k="${need[0]}"></label><p><button class="main" data-a="name">Add</button></p>`;
-  if(list.length)h+=`<p>${need[0]=='b'?'Previous bowlers':'Retired hurt, bring back'}</p><div class="grid">${list.map(x=>`<button data-a="pick" data-k="${need[0]}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
-  if(need[0]=='b'&&S.hurt.length)h+=`<p>Injured bowlers (tap if fit again)</p><div class="grid">${S.hurt.map(x=>`<button data-a="pick" data-k="b" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+  if(list.length)h+=`<p>${need[0]=='b'?'Previous bowlers':'Retired hurt, bring back'}</p><div class="grid">${(Array.isArray(list)?list:[]).map(x=>`<button data-a="pick" data-k="${need[0]}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+  if(need[0]=='b'&&S.hurt.length)h+=`<p>Injured bowlers (tap if fit again)</p><div class="grid">${(Array.isArray(S.hurt)?S.hurt:[]).map(x=>`<button data-a="pick" data-k="b" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
  }else if(pend=='info'){
   const N=S.names||S.teams,w=S.toss&&S.toss.startsWith(N[1]+' won')?1:0,bowl=S.toss&&S.toss.endsWith('bowl');
   h+=`<label>Tournament name<input id="tn" value="${esc(S.tn||'RAJKUSUM PREMIER LEAGUE')}"></label><label>Team 1<input id="a" value="${esc(N[0])}"></label><label>Team 2<input id="c" value="${esc(N[1])}"></label><label>Toss won by<select id="tw"><option value="0">Team 1</option><option value="1"${w?' selected':''}>Team 2</option></select></label><label>They chose to<select id="td"><option value="bat">Bat</option><option value="bowl"${bowl?' selected':''}>Bowl</option></select></label><div class="grid"><button class="main wide" data-a="saveinfo">Save details</button><button class="wide" data-a="cancel">Cancel</button></div>`;
@@ -310,8 +310,8 @@ function draw(){
   const t=pend.slice(4),who=[['s',S.s],['n',S.n]];
   h+=`<p>${pend=='out'?'How out?':pend=='hurt'?'Who is retired hurt?':'Who is out?'}</p><div class="grid">`;
   if(pend=='out')h+=['Bowled','Catch','LBW','Stumped','Hit wicket','Other rule'].map(x=>btn('wk','s',x,x)).join('')+btn('type','Run out','Run out')+btn('type','Run out (Wd/Nb)','Run out (on Wide / No ball)');
-  else if(pend=='hurt')h+=who.map(x=>btn('hurt',x[0],'Batsman: '+esc(x[1]))).join('')+btn('bhurt','','Bowler: '+esc(S.b));
-  else h+=who.map(x=>btn('who2',x[0],esc(x[1]),t)).join('');
+  else if(pend=='hurt')h+=(Array.isArray(who)?who:[]).map(x=>btn('hurt',x[0],'Batsman: '+esc(x[1]))).join('')+btn('bhurt','','Bowler: '+esc(S.b));
+  else h+=(Array.isArray(who)?who:[]).map(x=>btn('who2',x[0],esc(x[1]),t)).join('');
   h+=btn('cancel','','Cancel')+'</div>';
  }else if(pend){
   h+=`<p>${pend=='Wd'?'Wide':pend=='Nb'?'No ball':pend=='LB'?'Leg bye':'Bye'}: how many ${pend=='Bye'||pend=='LB'?'':'extra '}runs?</p><div class="grid">${(pend=='Bye'||pend=='LB'?[1,2,3,4]:[0,1,2,3,4,6]).map(n=>`<button class="main" data-a="add" data-v="${n}">${n}</button>`).join('')}<button class="wide" data-a="cancel">Cancel</button></div>`;
@@ -357,7 +357,7 @@ async function drawAllMatches(){
   const snap=await liveDb.ref('matches').once('value'), rows=[];
   snap.forEach(ch=>{const v=ch.val()||{};const st=v.state||v;rows.push({id:ch.key,state:st,updatedAt:v.updatedAt||0});});
   rows.sort((a,b)=>b.updatedAt-a.updatedAt);
-  const cards=rows.map(m=>{const t=m.state.teams||[m.state.team1||'Team 1',m.state.team2||'Team 2'];const sc=(m.state.r??0)+'-'+(m.state.w??0);const status=m.state.done?'Completed':'Saved / Live';return `<div class="match-banner"><b>${esc(t[0]||'Team 1')} vs ${esc(t[1]||'Team 2')}</b><p>${esc(m.state.tn||'Cricket Match')} · ${sc} · ${esc(over(m.state.balls||0))} overs · ${status}</p><div class="grid" style="grid-template-columns:1fr 1fr"><button class="main" data-a="editmatch" data-id="${esc(m.id)}">Edit Match</button><button data-a="deletematch" data-id="${esc(m.id)}" style="background:#a83239;color:white;border:0">Delete</button></div></div>`}).join('');
+  const cards=(Array.isArray(rows)?rows:[]).map(m=>{const t=m.state.teams||[m.state.team1||'Team 1',m.state.team2||'Team 2'];const sc=(m.state.r??0)+'-'+(m.state.w??0);const status=m.state.done?'Completed':'Saved / Live';return `<div class="match-banner"><b>${esc(t[0]||'Team 1')} vs ${esc(t[1]||'Team 2')}</b><p>${esc(m.state.tn||'Cricket Match')} · ${sc} · ${esc(over(m.state.balls||0))} overs · ${status}</p><div class="grid" style="grid-template-columns:1fr 1fr"><button class="main" data-a="editmatch" data-id="${esc(m.id)}">Edit Match</button><button data-a="deletematch" data-id="${esc(m.id)}" style="background:#a83239;color:white;border:0">Delete</button></div></div>`}).join('');
   app.innerHTML=`<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">MATCH HISTORY</div></div><div class="board"><button class="sm" data-a="dashboard">← Dashboard</button><h2>All Matches (${rows.length})</h2>${cards||'<p>No saved matches found.</p>'}</div>`;
  }catch(e){app.innerHTML=`<div class="board"><button class="sm" data-a="dashboard">← Dashboard</button><h2>All Matches</h2><p role="status">Could not load history: ${esc(e.message)}</p></div>`}
 }
@@ -387,7 +387,7 @@ function drawSpectator(){
  const crr=S.balls?(S.r*6/S.balls).toFixed(2):'0.00';
  const target=S.inn?'<p class="score-sub target-line">Target: <b>'+S.target+'</b> · Need '+Math.max(0,S.target-S.r)+' from '+Math.max(0,S.overs*6-S.balls)+' balls</p>':'';
  const batting=[S.s,S.n].filter(Boolean);
- const bat=batting.map((m,i)=>{
+ const bat=(Array.isArray(batting)?batting:[]).map((m,i)=>{
    const p=(S.bat||{})[m]||{r:0,b:0,f:0,x:0};
    return '<tr><td>'+esc(m)+(i===0?' ★':'')+'</td><td>'+p.r+'</td><td>'+p.b+'</td><td>'+(p.f||0)+'</td><td>'+(p.x||0)+'</td><td>'+(p.b?(p.r*100/p.b).toFixed(2):'0.00')+'</td></tr>';
  }).join('');
@@ -438,7 +438,7 @@ app.addEventListener('click',async e=>{
  if(a=='tournament'){drawTournament();return}
  if(a=='startnew'){S=null;past=[];setup();return}
  if(a=='editmatch'){
-  try{const snap=await liveDb.ref('matches/'+el.dataset.id).once('value');if(!snap.exists()){msg='Match record not found.';await drawAllMatches();return;}const val=snap.val();S=normalizeMatchState(JSON.parse(JSON.stringify(val.state||val)));S.matchId=el.dataset.id;past=[];draw();renderAdminBar();}
+  try{const snap=await liveDb.ref('matches/'+el.dataset.id).once('value');if(!snap.exists()){msg='Match record not found.';await drawAllMatches();return;}const val=snap.val();S=normalizeMatchState(JSON.parse(JSON.stringify(val.state||val)));S.matchId=el.dataset.id;S=normalizeMatchState(S);past=[];draw();renderAdminBar();}
   catch(err){app.innerHTML='<div class="board"><p role="status">'+esc(err.message)+'</p><button data-a="allmatches">Back</button></div>';}return;
  }
  if(a=='deletematch'){
