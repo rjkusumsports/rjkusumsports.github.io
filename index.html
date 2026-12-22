@@ -144,12 +144,14 @@ async function initFirebase(){
  if(!hasFirebaseConfig()) throw new Error("Firebase config abhi add nahi hua. Setup guide follow karo.");
  if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
  liveDb=firebase.database(); fbReady=true;
- if(!firebase.auth().currentUser) throw new Error("Admin login required.");
+ await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+ if(!firebase.auth().currentUser) throw new Error("Login required.");
 }
 async function initPublicFirebase(){
  if(!hasFirebaseConfig()) throw new Error("Firebase configuration abhi add nahi hua. Admin ko Firebase setup complete karna hoga.");
  if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
  liveDb=firebase.database(); fbReady=true;
+ await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL);
 }
 async function publishLive(){
  if(!fbReady || !firebase.auth().currentUser || !S || !S.matchId || spectatorId) return;
@@ -192,11 +194,58 @@ async function watchLiveMatch(id){
 function openPublicMenu(){
  let shade=document.getElementById('publicMenuShade'),panel=document.getElementById('publicMenuPanel');
  if(!shade){
-  document.body.insertAdjacentHTML('beforeend',`<div class="public-menu-shade" id="publicMenuShade"></div><aside class="public-menu-panel" id="publicMenuPanel" aria-label="Main menu"><div class="public-menu-head">Menu <button data-a="menuclose" style="width:auto;min-height:32px;padding:2px 8px;background:transparent;color:white;border:0;font-size:28px">×</button></div><button class="public-menu-item" data-a="myaccount">👤 &nbsp; My Account</button></aside>`);
+  document.body.insertAdjacentHTML('beforeend',`<div class="public-menu-shade" id="publicMenuShade"></div><aside class="public-menu-panel" id="publicMenuPanel" aria-label="Main menu"><div class="public-menu-head">Menu</div><button class="public-menu-item" data-a="myaccount">👤 &nbsp; My Account</button><button class="public-menu-item" data-a="menulive">🔴 &nbsp; Live Matches</button><button class="public-menu-item" data-a="menuschedule">🏆 &nbsp; Tournament Schedule</button></aside>`);
   shade=document.getElementById('publicMenuShade');panel=document.getElementById('publicMenuPanel');
   shade.addEventListener('click',closePublicMenu);
  }
  shade.style.display='block';requestAnimationFrame(()=>panel.classList.add('open'));
+}
+function drawMyAccount(message=''){
+ closePublicMenu();
+ app.innerHTML=`<div class="brand"><button class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">MY ACCOUNT</div></div>
+ <div class="board"><button class="sm" data-a="publichome">← Home</button><h2>My Account</h2><p>Google se sign in karna optional hai. Bina login ke bhi live scores aur tournament schedule dekh sakte ho.</p>
+ <div id="accountStatus" class="match-banner">Checking account…</div>
+ <button class="wide" data-a="googlelogin" style="background:#fff;color:#202124;border:1px solid #cbd5ce">🌐 &nbsp; Continue with Google</button>
+ <div style="text-align:center;margin:14px 0;color:#68736d">— or staff login —</div>
+ <label>Email<input id="staffEmail" type="email" autocomplete="username" placeholder="Admin / Manager email"></label>
+ <label>Password<input id="staffPassword" type="password" autocomplete="current-password" placeholder="Password"></label>
+ <button class="main wide" data-a="stafflogin">Login</button>
+ <button class="wide" data-a="googlelogout" style="display:none;margin-top:10px">Sign out</button>
+ ${message?`<p role="status">${esc(message)}</p>`:''}
+ <p><small>Google login sirf account identity ke liye hai. Admin aur Manager controls ke liye alag authorization zaroori hai.</small></p></div>`;
+ updateAccountStatus();
+}
+async function resolveSignedInRole(){
+ const user=firebase.auth().currentUser;
+ if(!user)return 'guest';
+ await initPublicFirebase();
+ if(user.uid==='25ONkzs425SYDinC2ROOUaCm0Xy2')return 'admin';
+ try{
+  const snap=await liveDb.ref('managerRoles/'+user.uid).once('value');
+  if(snap.val()===true)return 'manager';
+ }catch(e){}
+ return 'user';
+}
+async function enterRoleWorkspace(){
+ const role=await resolveSignedInRole();
+ if(role==='admin'){adminMode=true;drawAdminDashboard();renderAdminBar();return;}
+ if(role==='manager'){drawManagerDashboard();return;}
+ drawMyAccount('Signed in as a public user. Staff permissions are not assigned to this account.');
+}
+function drawManagerDashboard(){
+ adminPage='managerdashboard';
+ app.innerHTML=`<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">MANAGER</div></div>
+ <div class="board"><small>MANAGER CONTROL CENTER</small><h2>Welcome, Manager</h2><p>You can start matches and update scoring. Admin-only options such as deleting matches and managing accounts are unavailable.</p>
+ <button class="main wide" data-a="startnew">🏏 &nbsp; Start New Match</button>
+ <button class="wide" data-a="publichome">← Public Scoreboard</button>
+ <button class="wide" data-a="stafflogout">Logout</button></div>`;
+}
+function updateAccountStatus(){
+ const box=document.getElementById('accountStatus'),out=document.querySelector('[data-a="googlelogout"]');
+ if(!box)return;
+ const user=firebase.auth().currentUser;
+ if(user){box.innerHTML='<b>Signed in</b><p>'+esc(user.displayName||user.email||'Google user')+'</p><p>Checking staff access…</p>';if(out)out.style.display='block';resolveSignedInRole().then(role=>{if(document.getElementById('accountStatus'))box.innerHTML='<b>Signed in</b><p>'+esc(user.displayName||user.email||'Google user')+'</p><p>Account type: '+(role==='admin'?'Admin':role==='manager'?'Manager':'Public user')+'</p>';});}
+ else{box.innerHTML='<b>Guest mode</b><p>You are browsing without signing in.</p>';if(out)out.style.display='none';}
 }
 function closePublicMenu(){
  const shade=document.getElementById('publicMenuShade'),panel=document.getElementById('publicMenuPanel');
@@ -204,7 +253,7 @@ function closePublicMenu(){
 }
 async function showPublicMatches(){
  await initPublicFirebase();
- app.innerHTML='<div class="brand"><button class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">● LIVE</div></div><p>Loading schedules…</p>';
+ app.innerHTML='<div class="brand"><button class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name">RAJKUSUM <span>SPORTS</span></div></div><p>Loading schedules…</p>';
  let allMatches=[], allTournaments={};
  const render=()=>{
   const live=allMatches.filter(m=>m.status==="live");
@@ -223,7 +272,9 @@ async function showPublicMatches(){
    return '<section style="margin:18px 0"><div class="match-banner"><small>TOURNAMENT SCHEDULE · '+esc(t.format||"")+'</small><h2>'+esc(t.name||"Tournament")+'</h2><p>'+esc(t.venue||"")+' · '+esc(t.startDate||"")+'</p>'+ (fixtureCards||'<p>Schedule will be announced soon.</p>')+'</div></section>';
   }).join("");
   const completedCards=completed.map(m=>'<div class="match-banner"><small>COMPLETED · '+esc(m.tournament||"Cricket Match")+'</small><h3>'+esc(m.team1||"Team 1")+' vs '+esc(m.team2||"Team 2")+'</h3><b>'+esc(m.score||"")+'</b><p>'+esc(m.overs||"")+' overs</p><a href="?match='+encodeURIComponent(m.matchId)+'">Scorecard →</a></div>').join("");
-  app.innerHTML='<div class="brand"><button class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">● LIVE</div></div><main style="padding-top:14px"><p class="score-sub">Public scoreboard · Tournament fixtures and live cricket.</p><h2>🔴 Live Matches</h2>'+(liveCards||'<div class="match-banner">No live matches right now.</div>')+'<h2>🏆 Tournament Schedule</h2>'+(tournamentCards||'<div class="match-banner">No tournaments announced yet.</div>')+'<h2>Recent Results</h2>'+(completedCards||'<div class="match-banner">No completed matches yet.</div>')+'</main>';
+  app.innerHTML='<div class="brand"><button class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name">RAJKUSUM <span>SPORTS</span></div></div><main style="padding-top:14px"><p class="score-sub">Public scoreboard · Tournament fixtures and live cricket.</p><h2 id="liveMatchesSection" style="scroll-margin-top:20px">🔴 Live Matches</h2>'+(liveCards||'<div class="match-banner">No live matches right now.</div>')+'<h2 id="tournamentScheduleSection" style="scroll-margin-top:20px">🏆 Tournament Schedule</h2>'+(tournamentCards||'<div class="match-banner">No tournaments announced yet.</div>')+'<h2>Recent Results</h2>'+(completedCards||'<div class="match-banner">No completed matches yet.</div>')+'</main>';
+  if(location.hash==='#liveMatchesSection'||location.hash==='#tournamentScheduleSection'){setTimeout(()=>document.querySelector(location.hash)?.scrollIntoView({behavior:'smooth'}),100);}
+
  };
  liveDb.ref("liveMatches").orderByChild("updatedAt").limitToLast(100).on("value",snap=>{
   allMatches=[];snap.forEach(ch=>allMatches.push(ch.val()||{}));render();
@@ -517,19 +568,33 @@ app.addEventListener('click',async e=>{
  const a=el.dataset.a,v=el.dataset.v,k=el.dataset.k;msg='';
  if(a=='menuopen'){openPublicMenu();return}
  if(a=='menuclose'){closePublicMenu();return}
- if(a=='myaccount'){closePublicMenu();location.href=location.pathname+'?admin=1';return}
+ if(a=='myaccount'){drawMyAccount();return}
+ if(a=='menulive'){closePublicMenu();if(!document.getElementById('liveMatchesSection')){location.href=location.pathname+'#liveMatchesSection';return;}document.getElementById('liveMatchesSection').scrollIntoView({behavior:'smooth'});return}
+ if(a=='menuschedule'){closePublicMenu();if(!document.getElementById('tournamentScheduleSection')){location.href=location.pathname+'#tournamentScheduleSection';return;}document.getElementById('tournamentScheduleSection').scrollIntoView({behavior:'smooth'});return}
+
+ if(a=='publichome'){location.href=location.pathname;return}
+ if(a=='stafflogin'){
+  const email=document.getElementById('staffEmail')?.value.trim(),password=document.getElementById('staffPassword')?.value;
+  if(!email||!password){drawMyAccount('Email aur password dono enter karo.');return;}
+  try{await initPublicFirebase();await firebase.auth().signInWithEmailAndPassword(email,password);await enterRoleWorkspace();}
+  catch(err){drawMyAccount(err.message||'Login failed.');}
+  return;
+ }
+ if(a=='stafflogout'){await firebase.auth().signOut();S=null;drawMyAccount('You are signed out.');return}
+ if(a=='googlelogin'){try{await initPublicFirebase();const provider=new firebase.auth.GoogleAuthProvider();await firebase.auth().signInWithPopup(provider);await enterRoleWorkspace();}catch(err){drawMyAccount(err.code==='auth/popup-blocked'?'Popup blocked. Browser mein popups allow karo aur dobara try karo.':(err.message||'Google sign-in failed.'));}return}
+ if(a=='googlelogout'){try{await firebase.auth().signOut();drawMyAccount();}catch(err){drawMyAccount(err.message||'Sign out failed.')}return}
 
  if(a=='adminlogin'){
   const email=document.getElementById('adminEmail').value.trim(),password=document.getElementById('adminPassword').value;
   if(!email||!password){drawAdminLogin('Email aur password dono enter karein.');return;}
-  try{await initPublicFirebase();await firebase.auth().signInWithEmailAndPassword(email,password);fbReady=true;liveDb=firebase.database();drawAdminDashboard();renderAdminBar();}
+  try{await initPublicFirebase();await firebase.auth().signInWithEmailAndPassword(email,password);fbReady=true;liveDb=firebase.database();await enterRoleWorkspace();}
   catch(err){drawAdminLogin(err.message||'Login failed.');}
   return;
  }
  if(a=='dashboard'){drawAdminDashboard();return}
- if(a=='allmatches'){await drawAllMatches();return}
- if(a=='management'){drawManagement();return}
- if(a=='tournament'){drawTournament();return}
+ if(a=='allmatches'){if(await resolveSignedInRole()!=='admin'){alert('Sirf Admin access kar sakta hai.');return;}await drawAllMatches();return}
+ if(a=='management'){if(await resolveSignedInRole()!=='admin'){alert('Sirf Admin access kar sakta hai.');return;}drawManagement();return}
+ if(a=='tournament'){if(await resolveSignedInRole()!=='admin'){alert('Sirf Admin access kar sakta hai.');return;}drawTournament();return}
  if(a=='startnew'){S=null;past=[];setup();return}
  if(a=='editmatch'){
   try{const snap=await liveDb.ref('matches/'+el.dataset.id).once('value');if(!snap.exists()){msg='Match record not found.';await drawAllMatches();return;}const val=snap.val();S=normalizeMatchState(JSON.parse(JSON.stringify(val.state||val)));S.matchId=el.dataset.id;S=normalizeMatchState(S);past=[];draw();renderAdminBar();}
@@ -641,7 +706,7 @@ function renderAdminBar(){
 }
 if(publicMode){S=null;document.getElementById('auth').style.display='none';showPublicMatches().catch(err=>{app.innerHTML='<h1>Rajkusum LIVE</h1><p role="status">'+esc(err.message)+'</p>'})}
 else if(spectatorId){S=null;document.getElementById('auth').style.display='none';watchLiveMatch(spectatorId).catch(err=>{app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">'+esc(err.message)+'</p>'})}
-else if(adminMode){document.getElementById('auth').style.display='flex';if(hasFirebaseConfig()&&firebase.apps.length&&firebase.auth().currentUser){fbReady=true;liveDb=firebase.database();drawAdminDashboard();renderAdminBar();}else drawAdminLogin(hasFirebaseConfig()?'':'Firebase config missing. Firebase project details add karne ke baad admin login chalega.');}
+else if(adminMode){document.getElementById('auth').style.display='none';drawMyAccount();}
 else{S=null;document.getElementById('auth').style.display='none';showPublicMatches().catch(err=>{app.innerHTML='<h1>Rajkusum LIVE</h1><p role="status">'+esc(err.message)+'</p>'})}
 </script>
 <script>
