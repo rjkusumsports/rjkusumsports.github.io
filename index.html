@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#07130f">
-<meta name="description" content="Rajkusum Gully Scorer Pro — private admin scoring and public live cricket scoreboard.">
+<meta name="description" content="Rajkusum Sports — private admin scoring and public live cricket scoreboard.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rajkusum Sports — Live Cricket</title>
-<meta name="claude:search" content="Gully cricket score counter with ball-by-ball buttons, wickets, retired hurt for batsman and bowler, undo and target. A simple English scoreboard for phones.">
+
 <style>
 
  :root{
@@ -167,9 +167,9 @@ async function watchLiveMatch(id){
  liveDb.ref("matches/"+id).on("value",snap=>{
   const packet=snap.val();
   if(packet && packet.state){S=packet.state;drawSpectator();}
-  else app.innerHTML='<h1>Gully Scorer Pro</h1><div class="board">Match link nahi mila. Scorer se naya link mangiye.</div>';
+  else app.innerHTML='<h1>RAJKUSUM SPORTS</h1><div class="board">Match link nahi mila. Scorer se naya link mangiye.</div>';
  },err=>{
-  app.innerHTML='<h1>Gully Scorer Pro</h1><p role="status">Live score error: '+esc(err.message)+'</p>';
+  app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">Live score error: '+esc(err.message)+'</p>';
  });
 }
 async function showPublicMatches(){
@@ -194,7 +194,7 @@ const fresh=()=>({r:0,w:0,balls:0,fell:[],bat:{},bw:{},pr0:0,pb:0,pp:{},lastb:''
 const over=b=>Math.floor(b/6)+'.'+b%6;
 
 function setup(){
-app.innerHTML=`<h1>Gully Scorer <span style="color:#b8f34a;font-size:.72em;letter-spacing:.08em">PRO</span></h1>
+app.innerHTML=`<div class="brand" style="margin:0 -18px 18px;border-radius:0 0 18px 18px"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">ADMIN</div></div>
 <label>Tournament name<input id="tn" value="RAJKUSUM PREMIER LEAGUE"></label>
 <label>Team 1<input id="a" value="Team A"></label>
 <label>Team 2<input id="c" value="Team B"></label>
@@ -260,7 +260,7 @@ function draw(){
  if(pend=='card'){app.innerHTML=info()+(S.card1?card(S.card1,T[0]):'')+card(S,T[S.inn])+'<button data-a="cancel">Back</button>';return}
  if(S.done){
   const res=S.r>=S.target?`${esc(T[1])} won by ${S.size-1-S.w} wickets`:S.r==S.first?'Match tie':`${esc(T[0])} won by ${S.first-S.r} runs`;
-  app.innerHTML=info()+`<div class="board"><h1>${res}</h1><p>${esc(T[0])}: ${S.first}<br>${esc(T[1])}: ${S.r}/${S.w} (${over(S.balls)})</p></div><div class="grid"><button data-a="undo">Undo</button><button data-a="new">New match</button></div>`;
+  app.innerHTML=info()+`<div class="board"><h1>${res}</h1><p>${esc(T[0])}: ${S.first}<br>${esc(T[1])}: ${S.r}/${S.w} (${over(S.balls)})</p></div><div class="grid"><button data-a="undo">Undo</button><button data-a="new">New match</button><button data-a="delete" style="background:#a83239;color:#fff;border:0">Delete match</button></div>`;
   return;
  }
  const need=!S.s?['s','Striker name']:!S.n?['n','Non-striker name']:!S.b?['b','Bowler name']:null;
@@ -304,7 +304,7 @@ function draw(){
   <button class="wide" data-a="menu" data-v="pen">Penalty run</button>
   <button class="wide" data-a="swap">Swap strike</button></div>`;
  }
- h+=`<div class="grid"><button class="main wide" data-a="live">Publish Live Match</button><a class="wide" style="display:block;text-align:center;padding:12px;color:#b8f34a" href="${location.pathname}?live=1">View Public Scoreboard</a><button data-a="undo">Undo</button><button data-a="endinn">End innings</button><button data-a="new">New match</button></div>`;
+ h+=`<div class="grid"><button class="main wide" data-a="live">Publish Live Match</button><a class="wide" style="display:block;text-align:center;padding:12px;color:#b8f34a" href="${location.pathname}?live=1">View Public Scoreboard</a><button data-a="undo">Undo</button><button data-a="endinn">End innings</button><button data-a="new">New match</button><button data-a="delete" style="background:#a83239;color:#fff;border:0">Delete match</button></div>`;
  app.innerHTML=h;
 }
 const swap=()=>[S.s,S.n]=[S.n,S.s];
@@ -321,7 +321,7 @@ function ball(t){
 }
 
 function drawAdminLogin(error=''){
- app.innerHTML=`<h1>Gully Scorer <span style="color:#b8f34a;font-size:.72em">PRO</span></h1>
+ app.innerHTML=`<div class="brand" style="margin:0 -18px 18px;border-radius:0 0 18px 18px"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">ADMIN</div></div>
  <div class="board"><small>RAJKUSUM CRICKET · PRIVATE ACCESS</small><h2>Admin Login</h2>
  <p>Scoring controls sirf authorized admin ke liye hain.</p>
  <label>Admin email<input id="adminEmail" type="email" autocomplete="username" placeholder="admin@example.com"></label>
@@ -387,10 +387,20 @@ app.addEventListener('click',async e=>{
  if(a=='copylive'){const x=document.getElementById('liveurl');x.select();try{document.execCommand('copy');el.textContent='Copied!'}catch(e){el.textContent='Long press link to copy'}return}
  if(a=='copy'){document.getElementById('sh').select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}el.textContent=ok?'Copied. Paste it in your group':'Long press the text to copy';return}
  if(a=='start'&&!document.getElementById('tn').value.trim()){el.textContent='Enter tournament name first';document.getElementById('tn').focus();return}
- if((a=='new'||a=='endinn')&&armed!=a){armed=a;el.textContent='Sure? Tap again';return}
+ if((a=='new'||a=='endinn'||a=='delete')&&armed!=a){armed=a;el.textContent=a=='delete'?'Confirm delete? Tap again':'Sure? Tap again';return}
  armed='';
  const p=pend;pend='';
  if(a=='new'){S=null;past=[]}
+ else if(a=='delete'){
+  if(!firebase.auth().currentUser||!fbReady){msg='Admin login required to delete a match.';}
+  else if(!S||!S.matchId){msg='Is match ka online ID nahi mila. Match publish karne ke baad delete kar sakte hain.';}
+  else{
+   const id=S.matchId;
+   await Promise.all([liveDb.ref('matches/'+id).remove(),liveDb.ref('liveMatches/'+id).remove()]);
+   S=null;past=[];pend='';try{localStorage.removeItem(KEY)}catch(e){}
+   app.innerHTML='<div class="board"><h2>Match deleted</h2><p>Match public scoreboard se bhi remove ho gaya.</p><button class="main wide" data-a="new">Create new match</button></div>';return;
+  }
+ }
  else if(a=='extra')pend=v;
  else if(a=='ren')pend='ren:'+k+':'+v;
  else if(a=='cancel'){}
@@ -438,7 +448,7 @@ function renderAdminBar(){
  box.onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x==='logout'){await firebase.auth().signOut();S=null;box.innerHTML='';drawAdminLogin();}};
 }
 if(publicMode){S=null;document.getElementById('auth').style.display='none';showPublicMatches().catch(err=>{app.innerHTML='<h1>Rajkusum LIVE</h1><p role="status">'+esc(err.message)+'</p>'})}
-else if(spectatorId){S=null;document.getElementById('auth').style.display='none';watchLiveMatch(spectatorId).catch(err=>{app.innerHTML='<h1>Gully Scorer Pro</h1><p role="status">'+esc(err.message)+'</p>'})}
+else if(spectatorId){S=null;document.getElementById('auth').style.display='none';watchLiveMatch(spectatorId).catch(err=>{app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">'+esc(err.message)+'</p>'})}
 else if(adminMode){document.getElementById('auth').style.display='flex';if(hasFirebaseConfig()&&firebase.apps.length&&firebase.auth().currentUser){fbReady=true;liveDb=firebase.database();draw();renderAdminBar();}else drawAdminLogin(hasFirebaseConfig()?'':'Firebase config missing. Firebase project details add karne ke baad admin login chalega.');}
 else{S=null;document.getElementById('auth').style.display='none';showPublicMatches().catch(err=>{app.innerHTML='<h1>Rajkusum LIVE</h1><p role="status">'+esc(err.message)+'</p>'})}
 </script>
