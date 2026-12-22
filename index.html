@@ -522,7 +522,15 @@ const KEY='gully1', app=document.getElementById('app');
 let S=null, past=[], msg='';
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d){S=d.S;past=d.past||[]}}catch(e){}
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,past}))}catch(e){};if(S&&S.matchId&&fbReady&&!spectatorId)publishLive().catch(e=>{msg='Live sync error: '+e.message})};
+const save=()=>{
+ try{
+  if(S)S._savedAt=Date.now();
+  localStorage.setItem(KEY,JSON.stringify({S,past}));
+ }catch(e){msg='Local save error: '+(e.message||'storage unavailable');}
+ if(S&&S.matchId&&fbReady&&!spectatorId){
+  publishLive().catch(e=>{msg='Live sync error: '+e.message;});
+ }
+};
 const keep=()=>{past.push(JSON.stringify(S));if(past.length>200)past.shift()};
 const fresh=()=>({r:0,w:0,balls:0,fell:[],bat:{},bw:{},pr0:0,pb:0,pp:{},lastb:'',prevo:[],gone:'',s:'',n:'',b:'',ret:[],out:[],bowlers:[],hurt:[],log:[]});
 const over=b=>Math.floor(b/6)+'.'+b%6;
@@ -800,6 +808,7 @@ function drawSpectator(){
 let armed='',pend='';
 document.addEventListener('click',async e=>{
  const el=e.target.closest('button');if(!el)return;
+ e.preventDefault();if(!el.hasAttribute('type'))el.type='button';
  const a=el.dataset.a,v=el.dataset.v,k=el.dataset.k;msg='';
  if(a=='menuopen'){openPublicMenu();return}
  if(a=='menuclose'){closePublicMenu();return}
@@ -977,7 +986,26 @@ if(accountMode){S=null;document.getElementById('auth').style.display='none';init
 else if(publicMode){S=null;document.getElementById('auth').style.display='none';showPublicMatches().catch(err=>{app.innerHTML='<h1>Rajkusum LIVE</h1><p role="status">'+esc(err.message)+'</p>'})}
 else if(spectatorId){S=null;document.getElementById('auth').style.display='none';watchLiveMatch(spectatorId).catch(err=>{app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">'+esc(err.message)+'</p>'})}
 else if(adminMode){document.getElementById('auth').style.display='none';drawMyAccount();}
-else{S=null;document.getElementById('auth').style.display='none';showPublicMatches().catch(err=>{app.innerHTML='<h1>Rajkusum LIVE</h1><p role="status">'+esc(err.message)+'</p>'})}
+else{
+ document.getElementById('auth').style.display='none';
+ const savedMatch=S&&!S.done&&S.matchId?JSON.parse(JSON.stringify(S)):null;
+ initPublicFirebase().then(()=>{
+  firebase.auth().onAuthStateChanged(async user=>{
+   if(savedMatch&&user){
+    try{
+     const role=await resolveSignedInRole();
+     if(role==='admin'||role==='manager'){
+      S=normalizeMatchState(savedMatch);fbReady=true;liveDb=firebase.database();
+      draw();if(role==='admin')renderAdminBar();return;
+     }
+    }catch(e){}
+   }
+   S=null;showPublicMatches().catch(err=>{app.innerHTML='<h1>Rajkusum LIVE</h1><p role="status">'+esc(err.message)+'</p>'});
+  });
+ }).catch(err=>{
+  S=null;showPublicMatches().catch(()=>{app.innerHTML='<h1>Rajkusum LIVE</h1><p role="status">'+esc(err.message)+'</p>'});
+ });
+}
 </script>
 <script>
 // Admin-only navigation is rendered after successful Firebase email/password login.
