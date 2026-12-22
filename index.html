@@ -100,6 +100,15 @@
 
  @media(max-width:430px){main{padding:10px 13px 28px}.score-panel{padding:15px}.partnership{gap:6px;font-size:.84rem}td,th{padding:8px 3px;font-size:.88rem}}
  @media(min-width:520px){main{padding-top:16px}}
+
+.public-menu-btn{width:42px;height:42px;min-height:42px;padding:7px;background:transparent;border:0;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:5px;align-items:center;border-radius:8px}
+.public-menu-btn span{display:block;width:25px;height:3px;background:#fff;border-radius:3px}
+.public-menu-shade{position:fixed;inset:0;background:#0008;z-index:9998;display:none}
+.public-menu-panel{position:fixed;top:0;left:0;bottom:0;width:min(82vw,340px);background:#fff;color:#17211c;z-index:9999;transform:translateX(-105%);transition:transform .22s ease;box-shadow:5px 0 25px #0003}
+.public-menu-panel.open{transform:translateX(0)}
+.public-menu-head{background:#06452f;color:#fff;padding:20px 18px;font-size:1.25rem;font-weight:850;display:flex;justify-content:space-between;align-items:center}
+.public-menu-item{display:flex;align-items:center;gap:14px;padding:17px 20px;border:0;border-bottom:1px solid #e7ece8;border-radius:0;width:100%;text-align:left;background:#fff;color:#17211c;font-weight:650}
+
 </style>
 </head>
 <body>
@@ -179,9 +188,23 @@ async function watchLiveMatch(id){
   app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">Live score error: '+esc(err.message)+'</p>';
  });
 }
+
+function openPublicMenu(){
+ let shade=document.getElementById('publicMenuShade'),panel=document.getElementById('publicMenuPanel');
+ if(!shade){
+  document.body.insertAdjacentHTML('beforeend',`<div class="public-menu-shade" id="publicMenuShade"></div><aside class="public-menu-panel" id="publicMenuPanel" aria-label="Main menu"><div class="public-menu-head">Menu <button data-a="menuclose" style="width:auto;min-height:32px;padding:2px 8px;background:transparent;color:white;border:0;font-size:28px">×</button></div><button class="public-menu-item" data-a="myaccount">👤 &nbsp; My Account</button></aside>`);
+  shade=document.getElementById('publicMenuShade');panel=document.getElementById('publicMenuPanel');
+  shade.addEventListener('click',closePublicMenu);
+ }
+ shade.style.display='block';requestAnimationFrame(()=>panel.classList.add('open'));
+}
+function closePublicMenu(){
+ const shade=document.getElementById('publicMenuShade'),panel=document.getElementById('publicMenuPanel');
+ if(panel)panel.classList.remove('open');if(shade)setTimeout(()=>shade.style.display='none',220);
+}
 async function showPublicMatches(){
  await initPublicFirebase();
- app.innerHTML='<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">● LIVE</div></div><p>Loading schedules…</p>';
+ app.innerHTML='<div class="brand"><button class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">● LIVE</div></div><p>Loading schedules…</p>';
  let allMatches=[], allTournaments={};
  const render=()=>{
   const live=allMatches.filter(m=>m.status==="live");
@@ -200,7 +223,7 @@ async function showPublicMatches(){
    return '<section style="margin:18px 0"><div class="match-banner"><small>TOURNAMENT SCHEDULE · '+esc(t.format||"")+'</small><h2>'+esc(t.name||"Tournament")+'</h2><p>'+esc(t.venue||"")+' · '+esc(t.startDate||"")+'</p>'+ (fixtureCards||'<p>Schedule will be announced soon.</p>')+'</div></section>';
   }).join("");
   const completedCards=completed.map(m=>'<div class="match-banner"><small>COMPLETED · '+esc(m.tournament||"Cricket Match")+'</small><h3>'+esc(m.team1||"Team 1")+' vs '+esc(m.team2||"Team 2")+'</h3><b>'+esc(m.score||"")+'</b><p>'+esc(m.overs||"")+' overs</p><a href="?match='+encodeURIComponent(m.matchId)+'">Scorecard →</a></div>').join("");
-  app.innerHTML='<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">● LIVE</div></div><main style="padding-top:14px"><p class="score-sub">Public scoreboard · Tournament fixtures and live cricket.</p><h2>🔴 Live Matches</h2>'+(liveCards||'<div class="match-banner">No live matches right now.</div>')+'<h2>🏆 Tournament Schedule</h2>'+(tournamentCards||'<div class="match-banner">No tournaments announced yet.</div>')+'<h2>Recent Results</h2>'+(completedCards||'<div class="match-banner">No completed matches yet.</div>')+'</main>';
+  app.innerHTML='<div class="brand"><button class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">● LIVE</div></div><main style="padding-top:14px"><p class="score-sub">Public scoreboard · Tournament fixtures and live cricket.</p><h2>🔴 Live Matches</h2>'+(liveCards||'<div class="match-banner">No live matches right now.</div>')+'<h2>🏆 Tournament Schedule</h2>'+(tournamentCards||'<div class="match-banner">No tournaments announced yet.</div>')+'<h2>Recent Results</h2>'+(completedCards||'<div class="match-banner">No completed matches yet.</div>')+'</main>';
  };
  liveDb.ref("liveMatches").orderByChild("updatedAt").limitToLast(100).on("value",snap=>{
   allMatches=[];snap.forEach(ch=>allMatches.push(ch.val()||{}));render();
@@ -492,6 +515,10 @@ let armed='',pend='';
 app.addEventListener('click',async e=>{
  const el=e.target.closest('button');if(!el)return;
  const a=el.dataset.a,v=el.dataset.v,k=el.dataset.k;msg='';
+ if(a=='menuopen'){openPublicMenu();return}
+ if(a=='menuclose'){closePublicMenu();return}
+ if(a=='myaccount'){closePublicMenu();location.href=location.pathname+'?admin=1';return}
+
  if(a=='adminlogin'){
   const email=document.getElementById('adminEmail').value.trim(),password=document.getElementById('adminPassword').value;
   if(!email||!password){drawAdminLogin('Email aur password dono enter karein.');return;}
