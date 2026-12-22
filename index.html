@@ -174,14 +174,21 @@ async function watchLiveMatch(id){
 }
 async function showPublicMatches(){
  await initPublicFirebase();
- app.innerHTML='<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">● LIVE</div></div><p>Loading public matches…</p>';
- const listRef=liveDb.ref("liveMatches").orderByChild("updatedAt").limitToLast(50);
+ app.innerHTML='<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">● LIVE</div></div><main style="padding-top:14px"><p class="score-sub">Public scoreboard · Follow your match live, ball by ball.</p><p>Loading matches…</p></main>';
+ // Read the complete public node so every published match is shown, without a query/index filter.
+ const listRef=liveDb.ref("liveMatches");
  listRef.on("value",snap=>{
-  const rows=[]; snap.forEach(ch=>rows.push(ch.val()));
-  rows.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+  const rows=[];
+  snap.forEach(ch=>{
+   const m=ch.val();
+   if(m && typeof m==="object") rows.push({...m,matchId:m.matchId||ch.key});
+  });
+  rows.sort((a,b)=>(Number(b.updatedAt)||0)-(Number(a.updatedAt)||0));
   const cards=rows.map(m=>'<div class="match-banner"><small>'+esc(m.tournament||"Cricket Match")+'</small><h2 style="margin:7px 0 3px">'+esc(m.team1||"Team 1")+' vs '+esc(m.team2||"Team 2")+'</h2><div class="score" style="font-size:2.4rem">'+esc(m.score||"0-0")+'</div><p>'+esc(m.overs||"0.0")+' overs · '+(m.status==="completed"?"Completed":"Live")+'</p><a style="color:#0865bd;font-weight:700" href="?match='+encodeURIComponent(m.matchId)+'">View live score →</a></div>').join("");
   app.innerHTML='<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">● LIVE</div></div><main style="padding-top:14px"><p class="score-sub">Public scoreboard · Follow your match live, ball by ball.</p>'+ (cards||'<div class="match-banner">No public matches yet. Start a match in the admin panel.</div>')+'</main>';
- },err=>{app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">Live matches load nahi hue: '+esc(err.message)+'</p>'});
+ },err=>{
+  app.innerHTML='<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div></div><main><p role="status">Live matches load nahi hue: '+esc(err.message)+'</p></main>';
+ });
 }
 </script>
 
