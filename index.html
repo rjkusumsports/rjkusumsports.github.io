@@ -147,12 +147,19 @@ async function publishLive(){
  const updatedAt=Date.now();
  await liveDb.ref("matches/"+S.matchId).set({state:S,updatedAt,ownerUid:firebase.auth().currentUser.uid});
  const teams=S.teams||["Team 1","Team 2"];
- await liveDb.ref("liveMatches/"+S.matchId).set({
+ const liveRecord={
   matchId:S.matchId,tournament:S.tn||"Cricket Match",
   team1:teams[0],team2:teams[1],score:(S.r||0)+"-"+(S.w||0),
   overs:Math.floor((S.balls||0)/6)+"."+(S.balls||0)%6,
-  innings:S.inn||0,status:S.done?"completed":"live",updatedAt,ownerUid:firebase.auth().currentUser.uid
- });
+  innings:S.inn||0,status:S.done?"completed":"live",updatedAt,ownerUid:firebase.auth().currentUser.uid,
+  tournamentId:S.tournamentId||null,fixtureId:S.fixtureId||null
+ };
+ await liveDb.ref("liveMatches/"+S.matchId).set(liveRecord);
+ if(S.tournamentId && S.fixtureId){
+  await liveDb.ref("tournaments/"+S.tournamentId+"/fixtures/"+S.fixtureId).update({
+   status:S.done?"completed":"live",matchId:S.matchId,score:liveRecord.score,overs:liveRecord.overs,updatedAt
+  });
+ }
 }
 async function createLiveLink(){
  await initFirebase();
@@ -174,14 +181,33 @@ async function watchLiveMatch(id){
 }
 async function showPublicMatches(){
  await initPublicFirebase();
- app.innerHTML='<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">● LIVE</div></div><p>Loading public matches…</p>';
- const listRef=liveDb.ref("liveMatches").orderByChild("updatedAt").limitToLast(50);
- listRef.on("value",snap=>{
-  const rows=[]; snap.forEach(ch=>rows.push(ch.val()));
-  rows.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
-  const cards=(Array.isArray(rows)?rows:[]).map(m=>'<div class="match-banner"><small>'+esc(m.tournament||"Cricket Match")+'</small><h2 style="margin:7px 0 3px">'+esc(m.team1||"Team 1")+' vs '+esc(m.team2||"Team 2")+'</h2><div class="score" style="font-size:2.4rem">'+esc(m.score||"0-0")+'</div><p>'+esc(m.overs||"0.0")+' overs · '+(m.status==="completed"?"Completed":"Live")+'</p><a style="color:#0865bd;font-weight:700" href="?match='+encodeURIComponent(m.matchId)+'">View live score →</a></div>').join("");
-  app.innerHTML='<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">● LIVE</div></div><main style="padding-top:14px"><p class="score-sub">Public scoreboard · Follow your match live, ball by ball.</p>'+ (cards||'<div class="match-banner">No public matches yet. Start a match in the admin panel.</div>')+'</main>';
+ app.innerHTML='<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">● LIVE</div></div><p>Loading schedules…</p>';
+ let allMatches=[], allTournaments={};
+ const render=()=>{
+  const live=allMatches.filter(m=>m.status==="live");
+  const completed=allMatches.filter(m=>m.status==="completed");
+  const liveCards=live.map(m=>'<div class="match-banner"><small>'+esc(m.tournament||"Cricket Match")+' · <b style="color:#16833c">● LIVE</b></small><h2 style="margin:7px 0 3px">'+esc(m.team1||"Team 1")+' vs '+esc(m.team2||"Team 2")+'</h2><div class="score" style="font-size:2.4rem">'+esc(m.score||"0-0")+'</div><p>'+esc(m.overs||"0.0")+' overs</p><a style="color:#0865bd;font-weight:700" href="?match='+encodeURIComponent(m.matchId)+'">View live score →</a></div>').join("");
+  const tournamentCards=Object.entries(allTournaments).map(([tid,t])=>{
+   const fixtures=Object.entries(t.fixtures||{}).sort((a,b)=>((a[1].date||"")+" "+(a[1].time||"")).localeCompare((b[1].date||"")+" "+(b[1].time||"")));
+   const fixtureCards=fixtures.map(([fid,f])=>{
+    const liveMatch=allMatches.find(m=>m.matchId===f.matchId || (m.tournamentId===tid && m.fixtureId===fid));
+    const status=liveMatch?.status||f.status||"scheduled";
+    const label=status==="live"?"● LIVE":status==="completed"?"Completed":"Scheduled";
+    const score=liveMatch?'<div class="score" style="font-size:1.7rem">'+esc(liveMatch.score||f.score||"")+'</div>':'';
+    const link=liveMatch&&liveMatch.matchId?'<a style="color:#0865bd;font-weight:700" href="?match='+encodeURIComponent(liveMatch.matchId)+'">View score →</a>':'';
+    return '<div class="match-banner"><small>'+esc(label)+'</small><h3>'+esc(f.team1||"Team 1")+' vs '+esc(f.team2||"Team 2")+'</h3><p>'+esc(f.date||"Date to be announced")+' '+esc(f.time||"")+' · '+esc(f.venue||t.venue||"Venue TBA")+'</p>'+score+link+'</div>';
+   }).join("");
+   return '<section style="margin:18px 0"><div class="match-banner"><small>TOURNAMENT SCHEDULE · '+esc(t.format||"")+'</small><h2>'+esc(t.name||"Tournament")+'</h2><p>'+esc(t.venue||"")+' · '+esc(t.startDate||"")+'</p>'+ (fixtureCards||'<p>Schedule will be announced soon.</p>')+'</div></section>';
+  }).join("");
+  const completedCards=completed.map(m=>'<div class="match-banner"><small>COMPLETED · '+esc(m.tournament||"Cricket Match")+'</small><h3>'+esc(m.team1||"Team 1")+' vs '+esc(m.team2||"Team 2")+'</h3><b>'+esc(m.score||"")+'</b><p>'+esc(m.overs||"")+' overs</p><a href="?match='+encodeURIComponent(m.matchId)+'">Scorecard →</a></div>').join("");
+  app.innerHTML='<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">● LIVE</div></div><main style="padding-top:14px"><p class="score-sub">Public scoreboard · Tournament fixtures and live cricket.</p><h2>🔴 Live Matches</h2>'+(liveCards||'<div class="match-banner">No live matches right now.</div>')+'<h2>🏆 Tournament Schedule</h2>'+(tournamentCards||'<div class="match-banner">No tournaments announced yet.</div>')+'<h2>Recent Results</h2>'+(completedCards||'<div class="match-banner">No completed matches yet.</div>')+'</main>';
+ };
+ liveDb.ref("liveMatches").orderByChild("updatedAt").limitToLast(100).on("value",snap=>{
+  allMatches=[];snap.forEach(ch=>allMatches.push(ch.val()||{}));render();
  },err=>{app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">Live matches load nahi hue: '+esc(err.message)+'</p>'});
+ liveDb.ref("tournaments").on("value",snap=>{
+  allTournaments=snap.val()||{};render();
+ },err=>{app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">Tournament schedule load nahi hua: '+esc(err.message)+'</p>'});
 }
 </script>
 
