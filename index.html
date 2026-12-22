@@ -69,6 +69,35 @@
  .partnership-track i{display:block;height:100%;background:#0c8055}
  .this-over{border-top:1px solid #d9dfdb;margin-top:16px;padding-top:12px;font-size:1rem;color:#27352d}
  .score-sub{color:#66716b;font-size:.9rem}
+
+ .spectator-view{background:#f7f8f7!important;color:#17211c!important}
+ .spectator-main{max-width:760px;margin:0 auto;padding:14px 18px 36px}
+ .spectator-header{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#06452f;color:#fff;padding:17px 22px;border-radius:0 0 22px 22px;box-shadow:0 4px 14px #123b281c}
+ .spectator-brand{display:flex;align-items:center;gap:9px;font-size:clamp(1.15rem,5vw,1.8rem);font-weight:900;letter-spacing:.025em}
+ .spectator-brand b{color:#f3d84c}
+ .spectator-brand .bat-icon{font-size:1.5em}
+ .spectator-match-meta{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#fff;border:1px solid #d8e2dc;border-radius:16px;padding:13px 17px;margin:2px 0 14px;color:#183e2d}
+ .spectator-match-meta span{font-size:.86rem;color:#68736d;text-align:right}
+ .spectator-score-panel{background:#fff!important;color:#17211c!important;border:1px solid #cfd9d3!important;border-radius:24px!important;padding:22px!important;box-shadow:0 7px 22px #14291a10!important}
+ .spectator-score-line{display:flex;align-items:baseline;gap:7px;margin:12px 0 8px}
+ .spectator-score-line .score{font-size:clamp(3.8rem,15vw,5.4rem);color:#07583f!important}
+ .spectator-overs{font-size:1.2rem;color:#17211c}
+ .crr-label{font-size:1.1rem;color:#17211c}
+ .spectator-toss{color:#68736d;margin:2px 0 8px}
+ .target-line{margin:0 0 8px}
+ .stats-section{margin-top:12px}
+ .stats-heading{display:grid;grid-template-columns:minmax(110px,1fr) repeat(5,minmax(30px,.35fr));gap:3px;align-items:center;padding:9px 3px;border-top:1px solid #d9dfdb;border-bottom:1px solid #e5e9e6;color:#657169;font-size:.9rem;text-align:center}
+ .stats-heading span:first-child{text-align:left}
+ .spectator-table{margin:0!important}
+ .spectator-table td{border:0!important;padding:9px 4px!important;text-align:center!important;color:#17211c!important;font-size:1rem}
+ .spectator-table td:first-child{color:#0865bd!important;text-align:left!important;font-weight:800!important}
+ .spectator-table .empty-row,.empty-row{color:#68736d!important;text-align:left!important;font-size:.9rem;padding:10px 4px}
+ .bowling-section{margin-top:18px}
+ .this-over{background:#f4f5f4;border:1px solid #e0e4e1;border-radius:14px;margin-top:18px;padding:12px 14px;color:#27352d}
+ .previous-innings{background:#fff;border:1px solid #d8e2dc;border-radius:16px;padding:14px;margin-top:12px;color:#183e2d}
+ .spectator-footer{text-align:center;color:#68736d;margin:16px 0}
+ @media(max-width:430px){.spectator-main{padding:12px 12px 28px}.spectator-score-panel{padding:15px!important}.spectator-header{padding:14px 15px}.stats-heading{grid-template-columns:minmax(95px,1fr) repeat(5,minmax(25px,.35fr));font-size:.8rem}.spectator-table td{font-size:.9rem;padding:8px 2px!important}.partnership{gap:6px;font-size:.82rem}}
+
  @media(max-width:430px){main{padding:10px 13px 28px}.score-panel{padding:15px}.partnership{gap:6px;font-size:.84rem}td,th{padding:8px 3px;font-size:.88rem}}
  @media(min-width:520px){main{padding-top:16px}}
 </style>
@@ -303,19 +332,44 @@ function drawAdminLogin(error=''){
 }
 function drawSpectator(){
  if(!S)return;
+ document.body.classList.add('spectator-view');
  const T=S.teams||['Team 1','Team 2'];
  const ov=b=>Math.floor((b||0)/6)+'.'+((b||0)%6);
  const crr=S.balls?(S.r*6/S.balls).toFixed(2):'0.00';
- const target=S.inn?'<p class="score-sub">Target: <b>'+S.target+'</b> · Need '+Math.max(0,S.target-S.r)+' from '+Math.max(0,S.overs*6-S.balls)+' balls</p>':'';
- const bat=[S.s,S.n].filter(Boolean).map((m,i)=>{const p=(S.bat||{})[m]||{r:0,b:0,f:0,x:0};return '<tr><td>'+esc(m)+(i===0?' ★':'')+'</td><td>'+p.r+'</td><td>'+p.b+'</td><td>'+ (p.f||0)+'</td><td>'+ (p.x||0)+'</td><td>'+(p.b?(p.r*100/p.b).toFixed(2):'0.00')+'</td></tr>'}).join('');
+ const target=S.inn?'<p class="score-sub target-line">Target: <b>'+S.target+'</b> · Need '+Math.max(0,S.target-S.r)+' from '+Math.max(0,S.overs*6-S.balls)+' balls</p>':'';
+ const batting=[S.s,S.n].filter(Boolean);
+ const bat=batting.map((m,i)=>{
+   const p=(S.bat||{})[m]||{r:0,b:0,f:0,x:0};
+   return '<tr><td>'+esc(m)+(i===0?' ★':'')+'</td><td>'+p.r+'</td><td>'+p.b+'</td><td>'+(p.f||0)+'</td><td>'+(p.x||0)+'</td><td>'+(p.b?(p.r*100/p.b).toFixed(2):'0.00')+'</td></tr>';
+ }).join('');
  const bowlName=S.b||S.lastb;
- let bowl='<tr><td>—</td><td>0.0</td><td>0</td><td>0</td><td>0</td><td>0.00</td></tr>';
- if(bowlName){const p=(S.bw||{})[bowlName]||{};bowl='<tr><td>'+esc(bowlName)+' ★</td><td>'+ov(p.balls)+'</td><td>'+(p.m||0)+'</td><td>'+(p.r||0)+'</td><td>'+(p.w||0)+'</td><td>'+(p.balls?(p.r*6/p.balls).toFixed(2):'0.00')+'</td></tr>';}
+ let bowl='<tr><td colspan="6" class="empty-row">Bowler details will appear when an over starts.</td></tr>';
+ if(bowlName){
+   const p=(S.bw||{})[bowlName]||{};
+   bowl='<tr><td>'+esc(bowlName)+' ★</td><td>'+ov(p.balls)+'</td><td>'+(p.m||0)+'</td><td>'+(p.r||0)+'</td><td><b>'+(p.w||0)+'</b></td><td>'+(p.balls?(p.r*6/p.balls).toFixed(2):'0.00')+'</td></tr>';
+ }
  const partRuns=Math.max(0,S.r-(S.pr0||0));
  const pp=S.pp||{},p1=S.s?(pp[S.s]||0):0,p2=S.n?(pp[S.n]||0):0,partTotal=p1+p2;
  const pct=partTotal?Math.round(p1*100/partTotal):0;
  const recent=(S.log||[]).map(chip).join(' ')||'–';
- app.innerHTML='<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">● LIVE</div></div><main style="padding-top:14px"><div class="match-banner"><b>'+esc(S.tn||'RAJKUSUM CRICKET')+'</b><div class="score-sub">'+(S.done?'Match completed':'Live match')+' · '+(S.overs||'')+' overs</div></div><section class="score-panel"><div class="score-top"><span class="team-tag">'+esc(T[S.inn]||T[0])+'</span><span>CRR <b>'+crr+'</b></span></div><div style="margin:16px 0 20px"><span class="score">'+S.r+'-'+S.w+'</span> <span style="font-size:1.25rem">('+ov(S.balls)+')</span></div>'+target+'<div class="partnership"><b>Partnership</b><b>'+partRuns+' ('+(S.pb||0)+')</b><b>'+pct+'%</b><div class="partnership-track"><i style="width:'+pct+'%"></i></div><b>'+(100-pct)+'%</b></div><table><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>'+(bat||'<tr><td colspan="6" style="text-align:left;color:#68736d">Batters will appear when innings starts.</td></tr>')+'</table><table><tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>ECO</th></tr>'+bowl+'</table><div class="this-over"><b>This over:</b> '+recent+'</div></section>'+(S.card1?'<section class="match-banner"><b>1st innings:</b> '+S.card1.r+'-'+S.card1.w+' ('+ov(S.card1.balls)+' overs)</section>':'')+'<p class="score-sub" style="text-align:center">Live updates · Rajkusum Sports</p></main>';
+ const inningsLabel=S.done?'Match completed':'Live innings';
+ const tossLine=S.toss?'<p class="spectator-toss">'+esc(S.toss)+'</p>':'';
+ app.innerHTML=
+ '<div class="spectator-header"><div class="spectator-brand"><span class="bat-icon">🏏</span><span>RAJKUSUM <b>SPORTS</b></span></div><span class="live-pill">● LIVE</span></div>'+
+ '<main class="spectator-main">'+
+ '<div class="spectator-match-meta"><b>'+(esc(S.tn||'RAJKUSUM CRICKET'))+'</b><span>'+inningsLabel+' · '+(S.overs||'')+' overs</span></div>'+
+ '<section class="score-panel spectator-score-panel">'+
+ '<div class="score-top"><span class="team-tag">'+esc(T[S.inn]||T[0])+'</span><span class="crr-label">CRR <b>'+crr+'</b></span></div>'+
+ '<div class="spectator-score-line"><span class="score">'+S.r+'-'+S.w+'</span><span class="spectator-overs">('+ov(S.balls)+')</span></div>'+
+ tossLine+target+
+ '<div class="partnership"><b>Partnership</b><b>'+partRuns+' ('+(S.pb||0)+')</b><b>'+pct+'%</b><div class="partnership-track"><i style="width:'+pct+'%"></i></div><b>'+(100-pct)+'%</b></div>'+
+ '<div class="stats-section"><div class="stats-heading"><span>Batter</span><span>R</span><span>B</span><span>4s</span><span>6s</span><span>SR</span></div>'+
+ (bat?'<table class="spectator-table"><tbody>'+bat+'</tbody></table>':'<p class="empty-row">Batters will appear when innings starts.</p>')+'</div>'+
+ '<div class="stats-section bowling-section"><div class="stats-heading"><span>Bowler</span><span>O</span><span>M</span><span>R</span><span>W</span><span>ECO</span></div><table class="spectator-table"><tbody>'+bowl+'</tbody></table></div>'+
+ '<div class="this-over"><b>This over:</b> '+recent+'</div>'+
+ '</section>'+
+ (S.card1?'<section class="previous-innings"><b>1st innings:</b> '+S.card1.r+'-'+S.card1.w+' ('+ov(S.card1.balls)+' overs)</section>':'')+
+ '<p class="spectator-footer">Live updates · Rajkusum Sports</p></main>';
 }
 
 let armed='',pend='';
