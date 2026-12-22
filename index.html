@@ -241,6 +241,49 @@ body{background:linear-gradient(180deg,#fffdf8 0%,#fbf8f0 100%)!important}
 input,select,textarea{background:#fffefa!important;border-color:#e1d7c5!important;color:var(--rs-ink)!important}
 @media(max-width:390px){.rs-hero{min-height:165px;padding:22px 18px}.rs-cricket-art{transform:scale(.82);transform-origin:right center;margin-left:-18px}.rs-tagline{font-size:1.55rem}}
 
+
+/* Lightweight premium motion — respects device reduced-motion preferences */
+@keyframes rsBallFloat {
+  0%,100% { transform:translateY(0) rotate(-5deg); }
+  50% { transform:translateY(-9px) rotate(5deg); }
+}
+@keyframes rsCrownShine {
+  0%,65%,100% { filter:drop-shadow(0 0 0 rgba(195,146,46,0)); }
+  78% { filter:drop-shadow(0 0 7px rgba(195,146,46,.65)); }
+}
+@keyframes rsFadeUp {
+  from { opacity:0; transform:translateY(13px); }
+  to { opacity:1; transform:translateY(0); }
+}
+@keyframes rsLivePulse {
+  0%,100% { box-shadow:0 0 0 0 rgba(190,43,38,.28); }
+  50% { box-shadow:0 0 0 6px rgba(190,43,38,0); }
+}
+@keyframes rsMenuIn {
+  from { opacity:.55; transform:translateX(-16px); }
+  to { opacity:1; transform:translateX(0); }
+}
+.rs-ball { animation:rsBallFloat 4s ease-in-out infinite; }
+.brand-name:before { animation:rsCrownShine 5s ease-in-out infinite; }
+.rs-hero-copy { animation:rsFadeUp .75s ease-out both; }
+.rs-shortcut { animation:rsFadeUp .65s ease-out both; transition:transform .2s ease,box-shadow .2s ease; }
+.rs-shortcut:nth-child(2){animation-delay:.08s}
+.rs-shortcut:nth-child(3){animation-delay:.16s}
+.rs-shortcut:nth-child(4){animation-delay:.24s}
+.rs-shortcut:active { transform:scale(.975); box-shadow:0 2px 7px #48371918; }
+.rs-section { animation:rsFadeUp .7s ease-out both; }
+.public-menu-panel.open { animation:rsMenuIn .22s ease-out both; }
+.live-pill,.rs-live-indicator { animation:rsLivePulse 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    scroll-behavior:auto!important;
+    transition-duration:.01ms!important;
+  }
+}
+
+.brand-name[data-a="publichome"]{cursor:pointer;user-select:none}.brand-name[data-a="publichome"]:focus-visible{outline:3px solid #c3922e;outline-offset:5px;border-radius:6px}
 </style>
 </head>
 <body>
@@ -336,16 +379,25 @@ function setStaffMenuVisible(show){
  const b=document.getElementById('staffMenuLauncher');
  if(b)b.style.display=show?'flex':'none';
 }
-function openPublicMenu(){
+async function openPublicMenu(){
  let shade=document.getElementById('publicMenuShade'),panel=document.getElementById('publicMenuPanel');
  if(!shade){
-  document.body.insertAdjacentHTML('beforeend',`<div class="public-menu-shade" id="publicMenuShade"></div><aside class="public-menu-panel" id="publicMenuPanel" aria-label="Main menu"><div class="public-menu-head">RAJKUSUM SPORTS<br><small style="color:#c4d9ce;font-weight:500">MENU</small></div><button class="public-menu-item" data-a="publichome">🏠 &nbsp; Home</button><button class="public-menu-item" data-a="myaccount">👤 &nbsp; My Account</button><button class="public-menu-item" data-a="staffdashboard">⚙️ &nbsp; Dashboard</button><button class="public-menu-item" data-a="menulive">🔴 &nbsp; Live Matches</button><button class="public-menu-item" data-a="menuschedule">🏆 &nbsp; Tournament Schedule</button><button class="public-menu-item" data-a="stafflogout">↪ &nbsp; Logout</button></aside>`);
+  document.body.insertAdjacentHTML('beforeend',`<div class="public-menu-shade" id="publicMenuShade"></div><aside class="public-menu-panel" id="publicMenuPanel" aria-label="Main menu"><div class="public-menu-head">MENU</div><button class="public-menu-item" data-a="publichome">🏠 &nbsp; Home</button><button class="public-menu-item" data-a="myaccount">👤 &nbsp; My Account</button><button class="public-menu-item" data-a="menulive">🔴 &nbsp; Live Matches</button><button class="public-menu-item" data-a="menuschedule">🏆 &nbsp; Tournament Schedule</button><div id="staffOnlyMenuItems"></div></aside>`);
   shade=document.getElementById('publicMenuShade');panel=document.getElementById('publicMenuPanel');
   shade.addEventListener('click',closePublicMenu);
  }
+ const staffItems=document.getElementById('staffOnlyMenuItems');
+ if(staffItems){
+  staffItems.innerHTML='';
+  const role=await resolveSignedInRole();
+  if(role==='admin'||role==='manager'){
+   staffItems.innerHTML='<button class="public-menu-item" data-a="staffdashboard">⚙️ &nbsp; Dashboard</button><button class="public-menu-item" data-a="stafflogout">↪ &nbsp; Logout</button>';
+  }else if(firebase.auth().currentUser){
+   staffItems.innerHTML='<button class="public-menu-item" data-a="googlelogout">↪ &nbsp; Sign out</button>';
+  }
+ }
  shade.style.display='block';requestAnimationFrame(()=>panel.classList.add('open'));
 }
-
 function profileStorageKey(){
  const u=window.firebase?.auth?.().currentUser;
  return 'rajkusum_profile_'+(u?.uid||'guest');
@@ -365,7 +417,7 @@ function currentDisplayName(fallback=''){
 function drawMyAccount(message=''){
  setStaffMenuVisible(false);closePublicMenu();
  app.innerHTML=`<div class="brand"><button class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">MY ACCOUNT</div></div>
- <div class="board"><button class="sm" data-a="publichome">← Home</button><h2>My Account</h2><p>Google se sign in karna optional hai. Bina login ke bhi live scores aur tournament schedule dekh sakte ho.</p>
+ <div class="board"><h2>My Account</h2><p>Google se sign in karna optional hai. Bina login ke bhi live scores aur tournament schedule dekh sakte ho.</p>
  <div id="accountStatus" class="match-banner">Checking account…</div>
  <section class="match-banner" style="margin:14px 0">
   <h3 style="margin-top:0">Your Profile</h3>
@@ -755,7 +807,7 @@ document.addEventListener('click',async e=>{
  if(a=='staffdashboard'){
   closePublicMenu();
   const role=await resolveSignedInRole();
-  if(role==='admin'){setStaffMenuVisible(true);drawAdminDashboard();renderAdminBar();}
+  if(role==='admin'){adminMode=true;setStaffMenuVisible(true);drawAdminDashboard();renderAdminBar();}
   else if(role==='manager'){setStaffMenuVisible(true);drawManagerDashboard();}
   else{setStaffMenuVisible(false);drawMyAccount('Staff access is not assigned to this account.');}
   return;
