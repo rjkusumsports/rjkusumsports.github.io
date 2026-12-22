@@ -203,7 +203,7 @@ app.innerHTML=`<div class="brand" style="margin:0 -18px 18px;border-radius:0 0 1
 <label>Toss won by<select id="tw"><option value="0">Team 1</option><option value="1">Team 2</option></select></label>
 <label>They chose to<select id="td"><option value="bat">Bat</option><option value="bowl">Bowl</option></select></label>
 <label>Overs<input id="o" type="number" min="1" value="6"></label>
-<label>Players per team<input id="p" type="number" min="2" value="6"></label>
+<label>Players per team<input id="p" type="number" min="2" value="11"></label>
 <label>Run for Wide / No ball<select id="x"><option value="1">1 run</option><option value="0">No run</option></select></label>
 <p><button class="main" data-a="start">Start match</button></p>`;
 }
@@ -229,11 +229,28 @@ function chip(t){
  const [bg,fg]=/W$/.test(t)?['#c62828','#fff']:/^(Wd|Nb)/.test(t)?['#ffb74d','#14241b']:/^(B|LB)/.test(t)?['#6d4c41','#fff']:/^P/.test(t)?['#ad1457','#fff']:t=='0'?['#fff','#14241b']:t=='1'||t=='2'?['#d6d9dc','#14241b']:t=='4'?['#1565c0','#fff']:t=='6'?['#6a1b9a','#fff']:['#d8f23a','#14241b'];
  return `<b style="display:inline-block;min-width:30px;margin:3px 0;padding:3px 8px;border-radius:15px;border:1px solid #9aa59d;text-align:center;background:${bg};color:${fg}">${t}</b>`;
 }
+function normalizeMatchState(state){
+ const d=Object.assign(fresh(),state||{});
+ for(const k of ['ret','out','fell','bowlers','hurt','prevo','log']) if(!Array.isArray(d[k])) d[k]=[];
+ for(const k of ['bat','bw','pp']) if(!d[k]||typeof d[k]!=='object'||Array.isArray(d[k])) d[k]={};
+ d.teams=Array.isArray(d.teams)?d.teams:(Array.isArray(d.names)?d.names:['Team 1','Team 2']);
+ d.inn=Number.isFinite(+d.inn)?+d.inn:0;
+ d.r=Number.isFinite(+d.r)?+d.r:0; d.w=Number.isFinite(+d.w)?+d.w:0;
+ d.balls=Number.isFinite(+d.balls)?+d.balls:0;
+ return d;
+}
 function rename(k,o,n){
+ S=normalizeMatchState(S);
  const f=x=>x==o?n:x,keys=d=>Object.fromEntries(Object.entries(d||{}).map(([x,y])=>[f(x),y]));
  S[k]=keys(S[k]);
- if(k=='bat'){S.pp=keys(S.pp);for(const p of ['s','n','gone'])S[p]=f(S[p]);S.ret=S.ret.map(f);S.out=S.out.map(f);S.fell=(S.fell||[]).map(x=>x.startsWith(o+' (')?n+x.slice(o.length):x)}
- else{for(const p of ['b','lastb'])S[p]=f(S[p]);for(const p of ['bowlers','hurt','prevo'])S[p]=(S[p]||[]).map(f)}
+ if(k=='bat'){
+  S.pp=keys(S.pp);for(const p of ['s','n','gone'])S[p]=f(S[p]);
+  S.ret=(S.ret||[]).map(f);S.out=(S.out||[]).map(f);
+  S.fell=(S.fell||[]).map(x=>String(x).startsWith(o+' (')?n+String(x).slice(o.length):x);
+ }else{
+  for(const p of ['b','lastb'])S[p]=f(S[p]);
+  for(const p of ['bowlers','hurt','prevo'])S[p]=(S[p]||[]).map(f);
+ }
 }
 function shareText(){
  const T=S.teams,o=b=>b%6?over(b):b/6,L=[];
@@ -421,7 +438,7 @@ app.addEventListener('click',async e=>{
  if(a=='tournament'){drawTournament();return}
  if(a=='startnew'){S=null;past=[];setup();return}
  if(a=='editmatch'){
-  try{const snap=await liveDb.ref('matches/'+el.dataset.id).once('value');if(!snap.exists()){msg='Match record not found.';await drawAllMatches();return;}const val=snap.val();S=JSON.parse(JSON.stringify(val.state||val));S.matchId=el.dataset.id;past=[];draw();renderAdminBar();}
+  try{const snap=await liveDb.ref('matches/'+el.dataset.id).once('value');if(!snap.exists()){msg='Match record not found.';await drawAllMatches();return;}const val=snap.val();S=normalizeMatchState(JSON.parse(JSON.stringify(val.state||val)));S.matchId=el.dataset.id;past=[];draw();renderAdminBar();}
   catch(err){app.innerHTML='<div class="board"><p role="status">'+esc(err.message)+'</p><button data-a="allmatches">Back</button></div>';}return;
  }
  if(a=='deletematch'){
