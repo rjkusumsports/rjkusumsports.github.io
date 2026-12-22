@@ -197,7 +197,7 @@ const over=b=>Math.floor(b/6)+'.'+b%6;
 
 function setup(){
 app.innerHTML=`<div class="brand" style="margin:0 -18px 18px;border-radius:0 0 18px 18px"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">ADMIN</div></div>
-<label>Tournament name<input id="tn" value="RAJKUSUM PREMIER LEAGUE"></label>
+<button class="sm" data-a="dashboard">← Dashboard</button><label>Tournament name<input id="tn" value="RAJKUSUM PREMIER LEAGUE"></label>
 <label>Team 1<input id="a" value="Team A"></label>
 <label>Team 2<input id="c" value="Team B"></label>
 <label>Toss won by<select id="tw"><option value="0">Team 1</option><option value="1">Team 2</option></select></label>
@@ -262,7 +262,7 @@ function draw(){
  if(pend=='card'){app.innerHTML=info()+(S.card1?card(S.card1,T[0]):'')+card(S,T[S.inn])+'<button data-a="cancel">Back</button>';return}
  if(S.done){
   const res=S.r>=S.target?`${esc(T[1])} won by ${S.size-1-S.w} wickets`:S.r==S.first?'Match tie':`${esc(T[0])} won by ${S.first-S.r} runs`;
-  app.innerHTML=info()+`<div class="board"><h1>${res}</h1><p>${esc(T[0])}: ${S.first}<br>${esc(T[1])}: ${S.r}/${S.w} (${over(S.balls)})</p></div><div class="grid"><button data-a="undo">Undo</button><button data-a="new">New match</button><button data-a="delete" style="background:#a83239;color:#fff;border:0">Delete match</button><button class="wide" data-a="history">Match History · Manage / Delete</button></div>`;
+  app.innerHTML=info()+`<div class="board"><h1>${res}</h1><p>${esc(T[0])}: ${S.first}<br>${esc(T[1])}: ${S.r}/${S.w} (${over(S.balls)})</p></div><div class="grid"><button data-a="undo">Undo</button><button data-a="new">New match</button><button data-a="delete" style="background:#a83239;color:#fff;border:0">Delete match</button></div>`;
   return;
  }
  const need=!S.s?['s','Striker name']:!S.n?['n','Non-striker name']:!S.b?['b','Bowler name']:null;
@@ -306,7 +306,7 @@ function draw(){
   <button class="wide" data-a="menu" data-v="pen">Penalty run</button>
   <button class="wide" data-a="swap">Swap strike</button></div>`;
  }
- h+=`<div class="grid"><button class="main wide" data-a="live">Publish Live Match</button><a class="wide" style="display:block;text-align:center;padding:12px;color:#b8f34a" href="${location.pathname}?live=1">View Public Scoreboard</a><button data-a="undo">Undo</button><button data-a="endinn">End innings</button><button data-a="new">New match</button><button data-a="delete" style="background:#a83239;color:#fff;border:0">Delete match</button><button class="wide" data-a="history">Match History · Manage / Delete</button></div>`;
+ h+=`<div class="grid"><button class="main wide" data-a="live">Publish Live Match</button><a class="wide" style="display:block;text-align:center;padding:12px;color:#b8f34a" href="${location.pathname}?live=1">View Public Scoreboard</a><button data-a="undo">Undo</button><button data-a="endinn">End innings</button><button data-a="new">New match</button><button data-a="delete" style="background:#a83239;color:#fff;border:0">Delete match</button></div>`;
  app.innerHTML=h;
 }
 const swap=()=>[S.s,S.n]=[S.n,S.s];
@@ -322,16 +322,35 @@ function ball(t){
  if(S.balls%6==0){S.prevo=Object.keys(S.bw||{}).filter(m=>S.bw[m].ob>0);Object.values(S.bw||{}).forEach(q=>{if(q.ob==6&&!q.or)q.m++;q.ob=q.or=0});swap();S.lastb=S.b;S.b='';S.log=[]}
 }
 
-async function showMatchHistory(){
- if(!firebase.auth().currentUser) throw new Error("Admin login required.");
- await initFirebase();
- app.innerHTML='<div class="board"><h2>Match History</h2><p>Loading matches…</p></div>';
- const snap=await liveDb.ref("liveMatches").once("value");
- const rows=[];
- snap.forEach(ch=>{const m=ch.val()||{};rows.push({...m,matchId:m.matchId||ch.key});});
- rows.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
- const cards=rows.map(m=>`<div class="board" style="margin:10px 0"><small>${esc(m.tournament||"Cricket Match")} · ${m.status==="completed"?"Completed":"Live"}</small><h3>${esc(m.team1||"Team 1")} vs ${esc(m.team2||"Team 2")}</h3><p><b>${esc(m.score||"0-0")}</b> · ${esc(m.overs||"0.0")} overs</p><button data-a="deletehistory" data-v="${esc(m.matchId)}" style="background:#a83239;color:white;border:0;width:100%">Delete this match history</button></div>`).join("");
- app.innerHTML='<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">ADMIN</div></div><main><h2>Match History</h2><p>Yahan se kisi bhi purane ya live match ko delete kar sakte ho.</p>'+(cards||'<div class="board">No match history found.</div>')+'<button class="main wide" data-a="backhistory">Back to Admin</button></main>';
+let adminPage='dashboard';
+function drawAdminDashboard(){
+ adminPage='dashboard';
+ app.innerHTML=`<div class="brand" style="margin:0 -18px 18px;border-radius:0 0 18px 18px"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">ADMIN</div></div>
+ <div class="board"><small>ADMIN CONTROL CENTER</small><h2>Welcome to Admin Dashboard</h2><p>Choose what you want to manage.</p>
+ <div style="display:grid;gap:12px;margin-top:18px">
+ <button class="main wide" data-a="allmatches" style="text-align:left;padding:17px">📋 &nbsp; All Matches – Edit / Delete</button>
+ <button class="wide" data-a="management" style="text-align:left;padding:17px">👥 &nbsp; Add Management</button>
+ <button class="wide" data-a="startnew" style="text-align:left;padding:17px">🏏 &nbsp; Start New Match</button>
+ <button class="wide" data-a="tournament" style="text-align:left;padding:17px">🏆 &nbsp; Add Tournament</button>
+ </div></div>`;
+}
+async function drawAllMatches(){
+ adminPage='matches'; app.innerHTML='<div class="board"><h2>All Matches</h2><p>Loading match history…</p></div>';
+ try{
+  const snap=await liveDb.ref('matches').once('value'), rows=[];
+  snap.forEach(ch=>{const v=ch.val()||{};const st=v.state||v;rows.push({id:ch.key,state:st,updatedAt:v.updatedAt||0});});
+  rows.sort((a,b)=>b.updatedAt-a.updatedAt);
+  const cards=rows.map(m=>{const t=m.state.teams||[m.state.team1||'Team 1',m.state.team2||'Team 2'];const sc=(m.state.r??0)+'-'+(m.state.w??0);const status=m.state.done?'Completed':'Saved / Live';return `<div class="match-banner"><b>${esc(t[0]||'Team 1')} vs ${esc(t[1]||'Team 2')}</b><p>${esc(m.state.tn||'Cricket Match')} · ${sc} · ${esc(over(m.state.balls||0))} overs · ${status}</p><div class="grid" style="grid-template-columns:1fr 1fr"><button class="main" data-a="editmatch" data-id="${esc(m.id)}">Edit Match</button><button data-a="deletematch" data-id="${esc(m.id)}" style="background:#a83239;color:white;border:0">Delete</button></div></div>`}).join('');
+  app.innerHTML=`<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">MATCH HISTORY</div></div><div class="board"><button class="sm" data-a="dashboard">← Dashboard</button><h2>All Matches (${rows.length})</h2>${cards||'<p>No saved matches found.</p>'}</div>`;
+ }catch(e){app.innerHTML=`<div class="board"><button class="sm" data-a="dashboard">← Dashboard</button><h2>All Matches</h2><p role="status">Could not load history: ${esc(e.message)}</p></div>`}
+}
+function drawManagement(){
+ adminPage='management';
+ app.innerHTML=`<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">MANAGEMENT</div></div><div class="board"><button class="sm" data-a="dashboard">← Dashboard</button><h2>Add Management</h2><p>Manager accounts require a Firebase permission-rules update before they can safely score matches. The current database rules allow only the main admin to write match data.</p><label>Manager email<input id="managerEmail" type="email" placeholder="manager@example.com"></label><label>Temporary password<input id="managerPass" type="password" minlength="6" placeholder="At least 6 characters"></label><button class="main wide" data-a="createmanager">Create Manager Login</button><p id="managerNote" role="status">Do not share your own admin password.</p></div>`;
+}
+function drawTournament(){
+ adminPage='tournament';
+ app.innerHTML=`<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">TOURNAMENT</div></div><div class="board"><button class="sm" data-a="dashboard">← Dashboard</button><h2>Add Tournament</h2><label>Tournament name<input id="tourName" placeholder="e.g. Rajkusum Premier League"></label><label>Venue<input id="tourVenue" placeholder="Ground / city"></label><label>Start date<input id="tourDate" type="date"></label><label>Format<select id="tourFormat"><option>T10</option><option>T20</option><option>ODI</option><option>Test</option><option>Other</option></select></label><button class="main wide" data-a="savetournament">Save Tournament</button></div>`;
 }
 function drawAdminLogin(error=''){
  app.innerHTML=`<div class="brand" style="margin:0 -18px 18px;border-radius:0 0 18px 18px"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">ADMIN</div></div>
@@ -392,24 +411,31 @@ app.addEventListener('click',async e=>{
  if(a=='adminlogin'){
   const email=document.getElementById('adminEmail').value.trim(),password=document.getElementById('adminPassword').value;
   if(!email||!password){drawAdminLogin('Email aur password dono enter karein.');return;}
-  try{await initPublicFirebase();await firebase.auth().signInWithEmailAndPassword(email,password);fbReady=true;liveDb=firebase.database();try{const d=JSON.parse(localStorage.getItem(KEY));if(d){S=d.S;past=d.past||[]}}catch(e){};draw();renderAdminBar();}
+  try{await initPublicFirebase();await firebase.auth().signInWithEmailAndPassword(email,password);fbReady=true;liveDb=firebase.database();drawAdminDashboard();renderAdminBar();}
   catch(err){drawAdminLogin(err.message||'Login failed.');}
   return;
  }
- if(a=='history'){
-  try{await showMatchHistory()}catch(err){msg=err.message;draw()}return;
+ if(a=='dashboard'){drawAdminDashboard();return}
+ if(a=='allmatches'){await drawAllMatches();return}
+ if(a=='management'){drawManagement();return}
+ if(a=='tournament'){drawTournament();return}
+ if(a=='startnew'){S=null;past=[];setup();return}
+ if(a=='editmatch'){
+  try{const snap=await liveDb.ref('matches/'+el.dataset.id).once('value');if(!snap.exists()){msg='Match record not found.';await drawAllMatches();return;}const val=snap.val();S=JSON.parse(JSON.stringify(val.state||val));S.matchId=el.dataset.id;past=[];draw();renderAdminBar();}
+  catch(err){app.innerHTML='<div class="board"><p role="status">'+esc(err.message)+'</p><button data-a="allmatches">Back</button></div>';}return;
  }
- if(a=='backhistory'){draw();renderAdminBar();return}
- if(a=='deletehistory'){
-  const id=v;
-  if(!firebase.auth().currentUser||!fbReady){alert('Admin login required.');return}
-  if(!confirm('Is match ki history aur public live card dono permanently delete karne hain?'))return;
-  try{
-   await Promise.all([liveDb.ref('matches/'+id).remove(),liveDb.ref('liveMatches/'+id).remove()]);
-   if(S&&S.matchId===id){S=null;past=[];try{localStorage.removeItem(KEY)}catch(e){}}
-   await showMatchHistory();
-  }catch(err){alert('Delete failed: '+err.message)}
-  return;
+ if(a=='deletematch'){
+  if(!confirm('Is match ko permanently delete karna hai? Public scoreboard se bhi remove ho jayega.'))return;
+  try{const id=el.dataset.id;await Promise.all([liveDb.ref('matches/'+id).remove(),liveDb.ref('liveMatches/'+id).remove()]);await drawAllMatches();}catch(err){alert('Delete failed: '+err.message)}return;
+ }
+ if(a=='savetournament'){
+  const name=document.getElementById('tourName').value.trim();if(!name){alert('Tournament name enter karo.');return;}
+  try{const ref=liveDb.ref('tournaments').push();await ref.set({name,venue:document.getElementById('tourVenue').value.trim(),startDate:document.getElementById('tourDate').value,format:document.getElementById('tourFormat').value,createdAt:Date.now(),createdBy:firebase.auth().currentUser.uid});alert('Tournament saved!');drawAdminDashboard();}catch(err){alert('Save failed: '+err.message)}return;
+ }
+ if(a=='createmanager'){
+  const email=document.getElementById('managerEmail').value.trim(),password=document.getElementById('managerPass').value;
+  if(!email||password.length<6){alert('Valid email aur minimum 6-character password enter karo.');return;}
+  alert('Manager login creation abhi secure rules update hone tak disabled hai. Current Firebase rules manager ko match scoring write access nahi deti. Pehle rules update karenge, phir account creation enable karenge.');return;
  }
  if(a=='live'){createLiveLink().then(url=>{window._gullyLiveUrl=url;pend='liveurl';draw();const x=document.getElementById('liveurl');x.select();try{document.execCommand('copy')}catch(e){}}).catch(err=>{msg=err.message;draw()});return}
  if(a=='copylive'){const x=document.getElementById('liveurl');x.select();try{document.execCommand('copy');el.textContent='Copied!'}catch(e){el.textContent='Long press link to copy'}return}
@@ -477,7 +503,7 @@ function renderAdminBar(){
 }
 if(publicMode){S=null;document.getElementById('auth').style.display='none';showPublicMatches().catch(err=>{app.innerHTML='<h1>Rajkusum LIVE</h1><p role="status">'+esc(err.message)+'</p>'})}
 else if(spectatorId){S=null;document.getElementById('auth').style.display='none';watchLiveMatch(spectatorId).catch(err=>{app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">'+esc(err.message)+'</p>'})}
-else if(adminMode){document.getElementById('auth').style.display='flex';if(hasFirebaseConfig()&&firebase.apps.length&&firebase.auth().currentUser){fbReady=true;liveDb=firebase.database();draw();renderAdminBar();}else drawAdminLogin(hasFirebaseConfig()?'':'Firebase config missing. Firebase project details add karne ke baad admin login chalega.');}
+else if(adminMode){document.getElementById('auth').style.display='flex';if(hasFirebaseConfig()&&firebase.apps.length&&firebase.auth().currentUser){fbReady=true;liveDb=firebase.database();drawAdminDashboard();renderAdminBar();}else drawAdminLogin(hasFirebaseConfig()?'':'Firebase config missing. Firebase project details add karne ke baad admin login chalega.');}
 else{S=null;document.getElementById('auth').style.display='none';showPublicMatches().catch(err=>{app.innerHTML='<h1>Rajkusum LIVE</h1><p role="status">'+esc(err.message)+'</p>'})}
 </script>
 <script>
