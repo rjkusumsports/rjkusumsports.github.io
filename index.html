@@ -380,12 +380,19 @@ function drawAdminDashboard(){
 async function drawAllMatches(){
  adminPage='matches'; app.innerHTML='<div class="board"><h2>All Matches</h2><p>Loading match history…</p></div>';
  try{
-  const snap=await liveDb.ref('matches').once('value'), rows=[];
-  snap.forEach(ch=>{const v=ch.val()||{};const st=v.state||v;rows.push({id:ch.key,state:st,updatedAt:v.updatedAt||0});});
-  rows.sort((a,b)=>b.updatedAt-a.updatedAt);
-  const cards=(Array.isArray(rows)?rows:[]).map(m=>{const t=m.state.teams||[m.state.team1||'Team 1',m.state.team2||'Team 2'];const sc=(m.state.r??0)+'-'+(m.state.w??0);const status=m.state.done?'Completed':'Saved / Live';return `<div class="match-banner"><b>${esc(t[0]||'Team 1')} vs ${esc(t[1]||'Team 2')}</b><p>${esc(m.state.tn||'Cricket Match')} · ${sc} · ${esc(over(m.state.balls||0))} overs · ${status}</p><div class="grid" style="grid-template-columns:1fr 1fr"><button class="main" data-a="editmatch" data-id="${esc(m.id)}">Edit Match</button><button data-a="deletematch" data-id="${esc(m.id)}" style="background:#a83239;color:white;border:0">Delete</button></div></div>`}).join('');
-  app.innerHTML=`<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">MATCH HISTORY</div></div><div class="board"><button class="sm" data-a="dashboard">← Dashboard</button><h2>All Matches (${rows.length})</h2>${cards||'<p>No saved matches found.</p>'}</div>`;
- }catch(e){app.innerHTML=`<div class="board"><button class="sm" data-a="dashboard">← Dashboard</button><h2>All Matches</h2><p role="status">Could not load history: ${esc(e.message)}</p></div>`}
+  const [ms,ts]=await Promise.all([liveDb.ref('matches').once('value'),liveDb.ref('tournaments').once('value')]), rows=[], tours=[];
+  ms.forEach(ch=>{const v=ch.val()||{};const st=v.state||v;rows.push({id:ch.key,state:st,updatedAt:v.updatedAt||0});});
+  ts.forEach(ch=>tours.push({id:ch.key,...(ch.val()||{})}));
+  rows.sort((a,b)=>b.updatedAt-a.updatedAt);tours.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  const cards=rows.map(m=>{const t=m.state.teams||[m.state.team1||'Team 1',m.state.team2||'Team 2'];const sc=(m.state.r??0)+'-'+(m.state.w??0);const status=m.state.done?'Completed':'Saved / Live';return `<div class="match-banner"><b>${esc(t[0]||'Team 1')} vs ${esc(t[1]||'Team 2')}</b><p>${esc(m.state.tn||'Cricket Match')} · ${sc} · ${esc(over(m.state.balls||0))} overs · ${status}</p><div class="grid" style="grid-template-columns:1fr 1fr"><button class="main" data-a="editmatch" data-id="${esc(m.id)}">Edit Match</button><button data-a="deletematch" data-id="${esc(m.id)}" style="background:#a83239;color:white;border:0">Delete</button></div></div>`}).join('');
+  const tournamentCards=tours.map(t=>`<div class="match-banner"><b>🏆 ${esc(t.name||'Tournament')}</b><p>${esc(t.format||'')} · ${esc(t.venue||'')} · ${esc(t.startDate||'')}</p><p>${Object.keys(t.teams||{}).length} Teams · ${Object.keys(t.fixtures||{}).length} Matches</p><div class="grid" style="grid-template-columns:1fr 1fr"><button class="main" data-a="edittournament" data-id="${esc(t.id)}">Edit Tournament</button><button data-a="deletetournament" data-id="${esc(t.id)}" style="background:#a83239;color:white;border:0">Delete</button></div></div>`).join('');
+  app.innerHTML=`<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">ADMIN MANAGE</div></div><div class="board"><button class="sm" data-a="dashboard">← Dashboard</button><h2>All Matches (${rows.length})</h2>${cards||'<p>No saved matches found.</p>'}<hr><h2>Tournaments (${tours.length})</h2>${tournamentCards||'<p>No tournaments found.</p>'}</div>`;
+ }catch(e){app.innerHTML=`<div class="board"><button class="sm" data-a="dashboard">← Dashboard</button><h2>All Matches</h2><p role="status">Could not load records: ${esc(e.message)}</p></div>`}
+}
+async function editTournamentForm(id){
+ const snap=await liveDb.ref('tournaments/'+id).once('value');if(!snap.exists()){alert('Tournament nahi mila');return}
+ const t=snap.val()||{};activeTournamentId=id;
+ app.innerHTML=`<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">EDIT TOURNAMENT</div></div><div class="board"><button class="sm" data-a="allmatches">← Back</button><h2>Edit Tournament</h2><label>Tournament name<input id="editTourName" value="${esc(t.name||'')}"></label><label>Venue<input id="editTourVenue" value="${esc(t.venue||'')}"></label><label>Start date<input id="editTourDate" type="date" value="${esc(t.startDate||'')}"></label><label>Format<select id="editTourFormat">${['T10','T20','ODI','Test','Other'].map(x=>`<option ${t.format===x?'selected':''}>${x}</option>`).join('')}</select></label><button class="main wide" data-a="updatetournament">Save Changes</button></div>`;
 }
 function drawManagement(){
  adminPage='management';
@@ -504,6 +511,15 @@ app.addEventListener('click',async e=>{
  if(a=='deletematch'){
   if(!confirm('Is match ko permanently delete karna hai? Public scoreboard se bhi remove ho jayega.'))return;
   try{const id=el.dataset.id;await Promise.all([liveDb.ref('matches/'+id).remove(),liveDb.ref('liveMatches/'+id).remove()]);await drawAllMatches();}catch(err){alert('Delete failed: '+err.message)}return;
+ }
+ if(a=='edittournament'){try{await editTournamentForm(el.dataset.id)}catch(err){alert('Open nahi hua: '+err.message)}return}
+ if(a=='updatetournament'){
+  const name=document.getElementById('editTourName').value.trim();if(!name){alert('Tournament name zaroori hai');return}
+  try{await liveDb.ref('tournaments/'+activeTournamentId).update({name,venue:document.getElementById('editTourVenue').value.trim(),startDate:document.getElementById('editTourDate').value,format:document.getElementById('editTourFormat').value,updatedAt:Date.now()});alert('Tournament updated!');await drawAllMatches();}catch(err){alert('Update failed: '+err.message)}return;
+ }
+ if(a=='deletetournament'){
+  if(!confirm('Tournament, uski teams aur fixtures delete ho jayenge. Match history/score records alag se safe rahenge. Continue?'))return;
+  try{await liveDb.ref('tournaments/'+el.dataset.id).remove();alert('Tournament deleted. Match records remain safe.');await drawAllMatches();}catch(err){alert('Delete failed: '+err.message)}return;
  }
  if(a=='savetournament'){
   const name=document.getElementById('tourName').value.trim();if(!name){alert('Tournament name enter karo.');return;}
