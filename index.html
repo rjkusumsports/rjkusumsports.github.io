@@ -338,7 +338,7 @@ let fbReady=false, liveDb=null;
 const params=new URLSearchParams(location.search);
 const spectatorId=params.get("match");
 const publicMode=params.get("live")==="1";
-const scoreMode=params.get("score")==="1";
+let scoreMode=params.get("score")==="1";
 const accountMode=params.get("account")==="1";
 let adminMode=params.get("admin")==="1";
 const makeId=()=>Math.random().toString(36).slice(2,7)+Date.now().toString(36);
@@ -572,13 +572,18 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 let scoreBackGuardReady=false;
 function armScoreBackGuard(){
  if(scoreBackGuardReady)return;
+ scoreMode=true;
  scoreBackGuardReady=true;
  try{history.pushState({rajkusumScoreGuard:true},'',location.pathname+'?score=1')}catch(e){}
 }
 window.addEventListener('popstate',()=>{
  if(S&&S.matchId&&!spectatorId&&!publicMode){
-  try{history.pushState({rajkusumScoreGuard:true},'',location.pathname+'?score=1')}catch(e){}
-  msg='Match scoring active hai. Bahar nikalne ke liye Dashboard ka option use karein.';
+  scoreMode=true;
+  try{
+   history.pushState({rajkusumScoreGuard:true},'',location.pathname+'?score=1');
+   history.pushState({rajkusumScoreGuard:true},'',location.pathname+'?score=1');
+  }catch(e){}
+  msg='Match scoring active hai. Dashboard se hi bahar niklein.';
   draw();
  }
 });
@@ -1010,7 +1015,7 @@ document.addEventListener('click',async e=>{
  else if(a=='start'){
   const g=i=>document.getElementById(i).value.trim();
   S=Object.assign(fresh(),{...toss(g),matchId:makeId(),overs:Math.max(1,parseInt(g('o'))||6),size:Math.max(2,parseInt(g('p'))||11),x:+g('x'),inn:0});if(window._selectedFixture){S.tournamentId=window._selectedFixture.tournamentId;S.fixtureId=window._selectedFixture.fixtureId;window._selectedFixture=null;}past=[];
-  try{history.pushState({rajkusumScore:true},'',location.pathname+'?score=1');scoreBackGuardReady=true}catch(routeErr){}
+  try{history.pushState({rajkusumScore:true},'',location.pathname+'?score=1');scoreMode=true;scoreBackGuardReady=true}catch(routeErr){}
  }else if(a=='name'||a=='pick'){
   const i=document.getElementById('name'),key=k||i.dataset.k,val=(v||i.value).trim();
   if(!val)return;
