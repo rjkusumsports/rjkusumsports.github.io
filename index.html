@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#07130f">
 <meta name="description" content="Rajkusum Sports — private admin scoring and public live cricket scoreboard.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Rajkusum Sports — Live Cricket</title>
+<title>RAJKUSUM SPORTS — Live Cricket</title>
 
 <style>
 
@@ -175,11 +175,13 @@ async function watchLiveMatch(id){
 async function showPublicMatches(){
  await initPublicFirebase();
  app.innerHTML='<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">● LIVE</div></div><p>Loading public matches…</p>';
- const snap=await liveDb.ref("liveMatches").orderByChild("updatedAt").limitToLast(50).once("value");
- const rows=[]; snap.forEach(ch=>rows.push(ch.val()));
- rows.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
- const cards=rows.map(m=>'<div class="match-banner"><small>'+esc(m.tournament||"Cricket Match")+'</small><h2 style="margin:7px 0 3px">'+esc(m.team1||"Team 1")+' vs '+esc(m.team2||"Team 2")+'</h2><div class="score" style="font-size:2.4rem">'+esc(m.score||"0-0")+'</div><p>'+esc(m.overs||"0.0")+' overs · '+(m.status==="completed"?"Completed":"Live")+'</p><a style="color:#0865bd;font-weight:700" href="?match='+encodeURIComponent(m.matchId)+'">View live score →</a></div>').join("");
- app.innerHTML='<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">● LIVE</div></div><main style="padding-top:14px"><p class="score-sub">Public scoreboard · Follow your match live, ball by ball.</p>'+ (cards||'<div class="match-banner">No public matches yet. Start a match and tap “Publish Live Match” in the admin scorer.</div>')+'</main>';
+ const listRef=liveDb.ref("liveMatches").orderByChild("updatedAt").limitToLast(50);
+ listRef.on("value",snap=>{
+  const rows=[]; snap.forEach(ch=>rows.push(ch.val()));
+  rows.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+  const cards=rows.map(m=>'<div class="match-banner"><small>'+esc(m.tournament||"Cricket Match")+'</small><h2 style="margin:7px 0 3px">'+esc(m.team1||"Team 1")+' vs '+esc(m.team2||"Team 2")+'</h2><div class="score" style="font-size:2.4rem">'+esc(m.score||"0-0")+'</div><p>'+esc(m.overs||"0.0")+' overs · '+(m.status==="completed"?"Completed":"Live")+'</p><a style="color:#0865bd;font-weight:700" href="?match='+encodeURIComponent(m.matchId)+'">View live score →</a></div>').join("");
+  app.innerHTML='<div class="brand"><div class="brand-name">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">● LIVE</div></div><main style="padding-top:14px"><p class="score-sub">Public scoreboard · Follow your match live, ball by ball.</p>'+ (cards||'<div class="match-banner">No public matches yet. Start a match in the admin panel.</div>')+'</main>';
+ },err=>{app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">Live matches load nahi hue: '+esc(err.message)+'</p>'});
 }
 </script>
 
@@ -410,7 +412,7 @@ app.addEventListener('click',async e=>{
  else if(a=='undo'){if(past.length)S=JSON.parse(past.pop())}
  else if(a=='start'){
   const g=i=>document.getElementById(i).value.trim();
-  S=Object.assign(fresh(),{...toss(g),overs:Math.max(1,parseInt(g('o'))||6),size:Math.max(2,parseInt(g('p'))||6),x:+g('x'),inn:0});past=[];
+  S=Object.assign(fresh(),{...toss(g),matchId:makeId(),overs:Math.max(1,parseInt(g('o'))||6),size:Math.max(2,parseInt(g('p'))||6),x:+g('x'),inn:0});past=[];
  }else if(a=='name'||a=='pick'){
   const i=document.getElementById('name'),key=k||i.dataset.k,val=(v||i.value).trim();
   if(!val)return;
