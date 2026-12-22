@@ -563,7 +563,7 @@ function drawSpectator(){
 }
 
 let armed='',pend='';
-app.addEventListener('click',async e=>{
+document.addEventListener('click',async e=>{
  const el=e.target.closest('button');if(!el)return;
  const a=el.dataset.a,v=el.dataset.v,k=el.dataset.k;msg='';
  if(a=='menuopen'){openPublicMenu();return}
