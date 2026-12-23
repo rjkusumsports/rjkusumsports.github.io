@@ -589,10 +589,10 @@ async function showPublicMatches(){
     overs:Math.floor((state.balls||0)/6)+'.'+((state.balls||0)%6),
     tournament:state.tn||prev.tournament||'Cricket Match',
     updatedAt:packet.updatedAt||state._savedAt||prev.updatedAt||0,
-    status:state.done?'completed':(prev.status||'live'),
+    status:(state.done===true || String(state.status||packet.status||prev.status||'').toLowerCase()==='completed')?'completed':(prev.status||packet.status||'live'),
     s1:(state.inn?(state.first??0)+(state.card1?'-'+state.card1.w:'')+(state.card1?' ('+Math.floor(state.card1.balls/6)+'.'+state.card1.balls%6+')':''):(state.r??0)+'-'+(state.w??0)+' ('+Math.floor((state.balls||0)/6)+'.'+((state.balls||0)%6)+')'),
     s2:state.inn?(state.r??0)+'-'+(state.w??0)+' ('+Math.floor((state.balls||0)/6)+'.'+((state.balls||0)%6)+')':'',
-    result:state.done?(state.r>=state.target?(teams[1]||'Team 2')+' won by '+(state.size-1-state.w)+' wkts':state.r==state.first?'Match tie':(teams[0]||'Team 1')+' won by '+(state.first-state.r)+' runs')+(state.superOver?' (Super Over)':''):''
+    result:(state.done===true || String(state.status||packet.status||prev.status||'').toLowerCase()==='completed')?(state.r>=state.target?(teams[1]||'Team 2')+' won by '+(state.size-1-state.w)+' wkts':state.r==state.first?'Match tie':(teams[0]||'Team 1')+' won by '+(state.first-state.r)+' runs')+(state.superOver?' (Super Over)':''):(prev.result||'')
    });
   });
   allMatches=Array.from(merged.values()).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
