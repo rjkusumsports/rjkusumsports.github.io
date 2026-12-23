@@ -306,6 +306,42 @@ button:active,.rs-shortcut:active{
 /* Static interface: disable decorative animations and transitions */
 *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 button:active,.rs-shortcut:active{transform:none!important}
+
+/* compact scores-app theme */
+html,body,body{background:#e9ecea!important;color:#222!important}
+.brand,.spectator-header{background:#009270!important;color:#fff!important;border:0!important;border-radius:0!important;min-height:58px;padding:8px 12px;margin:0!important;box-shadow:none!important}
+.brand-name,.brand-name span,.brand-name small,.public-menu-btn{color:#fff!important}
+.brand-name:before{display:none!important}
+.public-menu-btn span{background:#fff!important}
+.cb-tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:grid;grid-template-columns:.6fr 1fr 1.15fr 1.25fr 1.5fr;background:#027b5b}
+.cb-tabs button{padding:10px 0;letter-spacing:0;font-size:.72rem!important;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:#fff;text-transform:uppercase;font-size:.82rem}
+.cb-tabs button.on{border-bottom-color:#fff}
+.cb-tabs.cb-two{position:static;display:flex;justify-content:space-between;gap:8px;background:none;margin:0 0 10px}
+.cb-tabs.cb-two button{width:auto;min-height:32px;padding:4px 14px;border:1px solid #009270;border-radius:16px;background:#fff;color:#009270;text-transform:none}
+.cb-tabs.cb-two button.on{background:#009270;color:#fff;border-color:#009270}
+.cb-card.cb-ball{display:flex;align-items:center;gap:10px}
+.cb-ball small{display:block}
+.rs-section{margin:12px 8px}
+.rs-section h2{font-size:.85rem;text-transform:uppercase;color:#555}
+.cb-card{display:block;background:#fff;border-radius:6px;padding:11px 13px;margin:8px 0;color:#222;text-decoration:none;box-shadow:0 1px 3px #0002}
+.cb-card small{display:flex;justify-content:space-between;color:#777}
+.cb-live{color:#d0021b}
+.cb-row{display:flex;justify-content:space-between;gap:10px;font-weight:700;margin-top:7px;font-variant-numeric:tabular-nums}
+.cb-note{margin-top:8px;font-size:.85rem;color:#1a73b8}
+.cb-note.on{color:#c77700}
+.stats-heading{grid-template-columns:35% repeat(5,13%)!important;gap:0!important;padding-left:0!important;padding-right:0!important}
+.spectator-table{table-layout:fixed}
+.spectator-table td{padding-left:0!important;padding-right:0!important}
+.spectator-table td:first-child{width:35%!important}
+.prev td,.prev td .nm,.prev td:first-child,.spectator-table tr.prev td,.spectator-table tr.prev td:first-child{color:#9aa39e!important}
+.cb-row{align-items:center}
+.cb-row i{width:30px;height:22px;border-radius:4px;background:#009270;color:#fff;font:700 11px/22px system-ui;text-align:center;flex:none}
+.cb-row span{flex:1;min-width:0;overflow-wrap:anywhere}
+.cb-row em{font-style:normal;min-width:42%}
+.cb-row.dim{color:#777}
+.cb-title{display:flex;flex-direction:column;text-align:center;margin:0 0 12px}
+.cb-title b{font-size:1.15rem;text-transform:uppercase}
+.match-banner,.board,.score-panel,.spectator-score-panel,.spectator-match-meta{border-radius:6px!important;box-shadow:0 1px 3px #0002!important}
 </style>
 </head>
 <body>
@@ -313,10 +349,25 @@ button:active,.rs-shortcut:active{transform:none!important}
 <div id="auth"></div>
 <main id="app"></main>
 
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script>
+(()=>{
+const st={tn:"Rajkusum Cup (Demo)",teams:["Sher XI","Tigers"],r:86,w:3,balls:58,inn:0,overs:12,s:"Amit",n:"Rohit",b:"Vikas",toss:"Sher XI ne toss jeeta",done:false,
+bat:{Amit:{r:42,b:27,f:5,x:2},Rohit:{r:18,b:14,f:2,x:0}},bw:{Vikas:{balls:16,m:0,r:21,w:1}},pr0:52,pp:{Amit:22,Rohit:12},log:["1","0","4","W"],hist:[{i:0,o:"9.1",t:"1",s:"Amit",b:"Vikas"},{i:0,o:"9.2",t:"0",s:"Rohit",b:"Vikas"},{i:0,o:"9.3",t:"4",s:"Rohit",b:"Vikas"},{i:0,o:"9.4",t:"W",s:"Rohit",b:"Vikas"}],size:11,overs:12,matchId:"demo1"};
+window.DEMO=st;
+const D={matches:{demo1:{state:st,updatedAt:Date.now()},demo2:{state:{tn:st.tn,teams:["Royals","Warriors"],r:98,w:8,balls:72,inn:1,first:112,target:113,card1:{r:112,w:7,balls:72},size:11,done:true},updatedAt:Date.now()-9e6}},
+liveMatches:{demo1:{matchId:"demo1",tournament:st.tn,team1:"Sher XI",team2:"Tigers",score:"86-3",overs:"9.4",status:"live",updatedAt:Date.now()},
+demo2:{matchId:"demo2",tournament:st.tn,team1:"Royals",team2:"Warriors",score:"112-7",overs:"12.0",status:"completed",updatedAt:Date.now()-9e6}},
+tournaments:{t1:{name:"Rajkusum Cup (Demo)",venue:"School Ground",startDate:"2026-12-27",format:"12 overs",fixtures:{f1:{team1:"Royals",team2:"Tigers",date:"2026-12-27",time:"10:00",status:"scheduled"}}}}};
+const snap=(v,k)=>({key:k,val:()=>v??null,exists:()=>v!=null,forEach:f=>Object.entries(v||{}).forEach(([k,x])=>f(snap(x,k)))});
+const ref=p=>{const get=()=>String(p).split('/').reduce((o,k)=>o?.[k],D);const r={key:'demo',
+on:(e,cb)=>setTimeout(()=>cb(snap(get()))),once:async()=>snap(get()),orderByChild:()=>r,limitToLast:()=>r,
+set:async v=>{const k=String(p).split('/');if(!/^(staffProfiles|managerRoles)$/.test(k[0]))return;let o=D;k.slice(0,-1).forEach(x=>o=o[x]=o[x]||{});o[k.at(-1)]=v},update:async()=>{},remove:async()=>{},push:()=>ref(p+'/demo')};return r};
+const no=async()=>{throw new Error("Demo mode: login band hai")};
+const au={currentUser:null,setPersistence:async()=>{},signOut:async()=>{},signInWithEmailAndPassword:async email=>{au.currentUser={uid:'25ONkzs425SYDinC2ROOUaCm0Xy2',email}},signInWithPopup:no};
+const auth=()=>au;auth.Auth={Persistence:{NONE:0}};auth.GoogleAuthProvider=function(){};
+window.firebase={apps:[1],initializeApp:()=>({auth:()=>({setPersistence:async()=>{},signOut:async()=>{},createUserWithEmailAndPassword:async()=>({user:{uid:'demo'+Date.now(),delete:async()=>{}}})})}),database:()=>({ref}),auth};
+})();
+</script><script>
 document.addEventListener('keydown',e=>{
  if((e.key==='Enter'||e.key===' ')&&e.target?.matches?.('.brand-name[data-a="publichome"]')){
   e.preventDefault();location.href=location.pathname+'?live=1';
@@ -325,14 +376,14 @@ document.addEventListener('keydown',e=>{
 </script>
 <script>
 const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyAWRwW2a5bxBtUJx8m34F21ZbWx072OFrI",
+  apiKey: "demo",
   authDomain: "gully-scorer-pro.firebaseapp.com",
   databaseURL: "https://gully-scorer-pro-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "gully-scorer-pro",
   storageBucket: "gully-scorer-pro.firebasestorage.app",
-  messagingSenderId: "849543680916",
-  appId: "1:849543680916:web:6c5b3dfc546766e1943581",
-  measurementId: "G-5LWBPK6K1M"
+  messagingSenderId: "demo",
+  appId: "demo",
+  measurementId: "demo"
 };
 let fbReady=false, liveDb=null;
 const params=new URLSearchParams(location.search);
@@ -394,6 +445,7 @@ async function createLiveLink(){
  return location.origin+location.pathname+"?match="+encodeURIComponent(S.matchId);
 }
 async function watchLiveMatch(id){
+ window.cbView='';
  await initPublicFirebase();
  liveDb.ref("matches/"+id).on("value",snap=>{
   const packet=snap.val();
@@ -448,20 +500,13 @@ function drawMyAccount(message=''){
  app.innerHTML=`<div class="brand"><button type="button" class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">MY ACCOUNT</div></div>
  <div class="board"><h2>My Account</h2><p>Google se sign in karna optional hai. Bina login ke bhi live scores aur tournament schedule dekh sakte ho.</p>
  <div id="accountStatus" class="match-banner">Checking account…</div>
- <section class="match-banner" style="margin:14px 0">
-  <h3 style="margin-top:0">Your Profile</h3>
-  <p><small>Apna naam, age aur gender select karke save karo. Guest mode mein bhi profile save ho sakti hai.</small></p>
-  <label>Name<input id="profileName" maxlength="50" autocomplete="name" placeholder="Enter your name"></label>
-  <label>Age<input id="profileAge" type="number" min="1" max="120" inputmode="numeric" placeholder="Enter your age"></label>
-  <label>Gender<select id="profileGender"><option value="">Select gender</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option><option value="Prefer not to say">Prefer not to say</option></select></label>
-  <button type="button" class="main wide" data-a="saveprofile">Save Profile</button>
-  <p id="profileSaveStatus" role="status" style="margin-bottom:0"></p>
- </section>
- <button type="button" class="wide" data-a="googlelogin" style="background:#fff;color:#202124;border:1px solid #cbd5ce">🌐 &nbsp; Continue with Google</button>
- <div style="text-align:center;margin:14px 0;color:#68736d">— or staff login —</div>
+ <button type="button" class="main" data-a="publichome" style="display:block;box-sizing:border-box;width:100%;min-height:52px;padding:13px;margin:10px 0;border-radius:12px;text-align:center;font-weight:750;cursor:pointer">👤 &nbsp; Continue with Guest Mode</button>
+ <button type="button" data-a="googlelogin" style="display:block;box-sizing:border-box;width:100%;min-height:52px;padding:13px;margin:10px 0;border-radius:12px;text-align:center;font-weight:750;cursor:pointer;background:#fff;color:#202124;border:1px solid #cbd5ce">🌐 &nbsp; Login with Google</button>
+ <details ${message?'open':''}><summary style="display:block;box-sizing:border-box;width:100%;min-height:52px;padding:13px;margin:10px 0;border-radius:12px;text-align:center;font-weight:750;cursor:pointer;list-style:none;background:#fff;color:#104a35;border:1px solid #104a35">🔐 &nbsp; Staff Login</summary>
  <label>Email<input id="staffEmail" type="email" autocomplete="username" placeholder="Admin / Manager email"></label>
  <label>Password<input id="staffPassword" type="password" autocomplete="current-password" placeholder="Password"></label>
  <button type="button" class="main wide" data-a="stafflogin">Login</button>
+ </details>
  <button type="button" class="wide" data-a="googlelogout" style="display:none;margin-top:10px">Sign out</button>
  ${message?`<p role="status">${esc(message)}</p>`:''}
  <p><small>Google login sirf account identity ke liye hai. Admin aur Manager controls ke liye alag authorization zaroori hai.</small></p></div>`;
@@ -476,10 +521,11 @@ async function resolveSignedInRole(){
  const user=firebase.auth().currentUser;
  if(!user)return 'guest';
  await initPublicFirebase();
- if(user.uid==='25ONkzs425SYDinC2ROOUaCm0Xy2')return 'admin';
+ window.cbRole='user';
+ if(user.uid==='25ONkzs425SYDinC2ROOUaCm0Xy2')return window.cbRole='admin';
  try{
   const snap=await liveDb.ref('managerRoles/'+user.uid).once('value');
-  if(snap.val()===true)return 'manager';
+  if(snap.val()===true)return window.cbRole='manager';
  }catch(e){}
  return 'user';
 }
@@ -493,7 +539,7 @@ async function enterRoleWorkspace(){
 function drawManagerDashboard(){
  adminPage='managerdashboard';setStaffMenuVisible(false);
  app.innerHTML=`<div class="brand"><button type="button" class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span><small style="display:block;font-size:.58em;letter-spacing:.16em;font-weight:600">CRICKET LIVE SCORING</small></div><button type="button" class="public-menu-btn" data-a="myaccount" aria-label="My Account">👤</button></div>
- <div class="rs-admin-head"><div class="rs-admin-icon">👤</div><div style="flex:1"><h2>Welcome, ${esc(currentDisplayName('Manager'))}</h2><p>Match scoring access</p></div><span class="live-pill">Manager</span></div>
+ <div class="rs-admin-head"><div class="rs-admin-icon">👤</div><div style="flex:1"><h2>Welcome, ${esc(currentDisplayName('Staff'))}</h2><p>Match scoring access</p></div><span class="live-pill">Staff</span></div>
  <div class="board" style="margin:8px 12px 18px;padding:10px 0"><div class="rs-admin-grid">
  <button type="button" class="rs-admin-tile green" data-a="startnew"><span>➕</span>Start New Match</button>
  <button type="button" class="rs-admin-tile blue" data-a="menulive"><span>🔴</span>Live Matches</button>
@@ -512,9 +558,15 @@ function closePublicMenu(){
  const shade=document.getElementById('publicMenuShade'),panel=document.getElementById('publicMenuPanel');
  if(panel)panel.classList.remove('open');if(shade)setTimeout(()=>shade.style.display='none',220);
 }
+function showTab(n){
+ window.cbTab=n;
+ const ids={live:'liveMatchesSection',results:'resultsSection',schedule:'scheduleSection',tournament:'tournamentScheduleSection'};
+ for(const k in ids){const s=document.getElementById(ids[k])?.closest('section');if(s)s.hidden=n!=='all'&&k!==n;}
+ document.querySelectorAll('.cb-tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===n));
+}
 async function showPublicMatches(){
  await initPublicFirebase();
- app.innerHTML='<div class="brand"><button type="button" class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span></div></div><p>Loading schedules…</p>';
+ app.innerHTML='<div class="brand"><button type="button" class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span></div></div><p data-home>Loading schedules…</p>';
  let allMatches=[], allTournaments={}, liveRows={}, matchRows={};
  const rebuildMatches=()=>{
   const merged=new Map();
@@ -532,15 +584,24 @@ async function showPublicMatches(){
     overs:Math.floor((state.balls||0)/6)+'.'+((state.balls||0)%6),
     tournament:state.tn||prev.tournament||'Cricket Match',
     updatedAt:packet.updatedAt||state._savedAt||prev.updatedAt||0,
-    status:state.done?'completed':(prev.status||'live')
+    status:state.done?'completed':(prev.status||'live'),
+    s1:(state.inn?(state.first??0)+(state.card1?'-'+state.card1.w:'')+(state.card1?' ('+Math.floor(state.card1.balls/6)+'.'+state.card1.balls%6+')':''):(state.r??0)+'-'+(state.w??0)+' ('+Math.floor((state.balls||0)/6)+'.'+((state.balls||0)%6)+')'),
+    s2:state.inn?(state.r??0)+'-'+(state.w??0)+' ('+Math.floor((state.balls||0)/6)+'.'+((state.balls||0)%6)+')':'',
+    result:state.done?(state.r>=state.target?(teams[1]||'Team 2')+' won by '+(state.size-1-state.w)+' wkts':state.r==state.first?'Match tie':(teams[0]||'Team 1')+' won by '+(state.first-state.r)+' runs')+(state.superOver?' (Super Over)':''):''
    });
   });
   allMatches=Array.from(merged.values()).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
  };
+ const sc=x=>String(x||'').replace('.0)',')');
+ const row=(name,score,dim)=>'<div class="cb-row'+(dim?' dim':'')+'"><i>'+esc(String(name).slice(0,2).toUpperCase())+'</i><span>'+esc(name)+'</span><em>'+esc(sc(score))+'</em></div>';
+ const card=(m,isLive)=>{const t1=m.team1||'Team 1',t2=m.team2||'Team 2',r=m.result||'',won=r.includes(' won by ');return '<a class="cb-card" href="?match='+encodeURIComponent(m.matchId)+'"><small><span>'+esc(m.tournament||'Cricket Match')+'</span>'+(isLive?'<b class="cb-live">LIVE</b>':'')+'</small>'+row(t1,m.s1||(m.score||'0-0')+' ('+(m.overs||'0.0')+')',won&&!r.startsWith(t1+' won'))+row(t2,m.s2||'',won&&!r.startsWith(t2+' won'))+'<div class="cb-note'+(isLive?' on':'')+'">'+esc(isLive?'Match in progress':(r||'Match completed'))+'</div></a>'};
  const render=()=>{
+  if(!app.querySelector('[data-home]'))return;
   const live=allMatches.filter(m=>m.status==="live");
   const completed=allMatches.filter(m=>m.status==="completed");
-  const liveCards=live.map(m=>'<div class="match-banner"><small>'+esc(m.tournament||"Cricket Match")+' · <b style="color:#16833c">● LIVE</b></small><h2 style="margin:7px 0 3px">'+esc(m.team1||"Team 1")+' vs '+esc(m.team2||"Team 2")+'</h2><div class="score" style="font-size:2.4rem">'+esc(m.score||"0-0")+'</div><p>'+esc(m.overs||"0.0")+' overs</p><a style="color:#0865bd;font-weight:700" href="?match='+encodeURIComponent(m.matchId)+'">View live score →</a></div>').join("");
+  const liveCards=live.map(m=>card(m,true)).join("");
+  const upcoming=Object.entries(allTournaments).flatMap(([tid,t])=>Object.entries(t.fixtures||{}).filter(([fid,f])=>(f.status||'scheduled')==='scheduled'&&!allMatches.some(m=>m.matchId===f.matchId||(m.tournamentId===tid&&m.fixtureId===fid))).map(([fid,f])=>({...f,tn:t.name,venue:f.venue||t.venue}))).sort((a,b)=>((a.date||'')+' '+(a.time||'')).localeCompare((b.date||'')+' '+(b.time||'')));
+  const scheduleCards=upcoming.map(f=>'<div class="cb-card"><small>'+esc(f.tn||'Tournament')+'</small><div class="cb-row"><span>'+esc(f.team1||'Team 1')+' vs '+esc(f.team2||'Team 2')+'</span></div><div class="cb-note">'+esc(f.date||'Date to be announced')+' '+esc(f.time||'')+' · '+esc(f.venue||'Venue TBA')+'</div></div>').join('');
   const tournamentCards=Object.entries(allTournaments).map(([tid,t])=>{
    const fixtures=Object.entries(t.fixtures||{}).sort((a,b)=>((a[1].date||"")+" "+(a[1].time||"")).localeCompare((b[1].date||"")+" "+(b[1].time||"")));
    const fixtureCards=fixtures.map(([fid,f])=>{
@@ -553,8 +614,9 @@ async function showPublicMatches(){
    }).join("");
    return '<section style="margin:18px 0"><div class="match-banner"><small>TOURNAMENT SCHEDULE · '+esc(t.format||"")+'</small><h2>'+esc(t.name||"Tournament")+'</h2><p>'+esc(t.venue||"")+' · '+esc(t.startDate||"")+'</p>'+ (fixtureCards||'<p>Schedule will be announced soon.</p>')+'</div></section>';
   }).join("");
-  const completedCards=completed.map(m=>'<div class="match-banner"><small>COMPLETED · '+esc(m.tournament||"Cricket Match")+'</small><h3>'+esc(m.team1||"Team 1")+' vs '+esc(m.team2||"Team 2")+'</h3><b>'+esc(m.score||"")+'</b><p>'+esc(m.overs||"")+' overs</p><a href="?match='+encodeURIComponent(m.matchId)+'">Scorecard →</a></div>').join("");
-  app.innerHTML='<div class="brand"><button type="button" class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span><small style="display:block;font-size:.58em;letter-spacing:.16em;font-weight:600">CRICKET LIVE SCORING</small></div><button type="button" class="public-menu-btn" data-a="myaccount" aria-label="My Account">👤</button></div><section class="rs-hero"><div class="rs-hero-copy"><p class="rs-tagline">Where Every Run<br><strong>Matters.</strong></p><span class="rs-hero-sub">LIVE THE GAME</span></div><div class="rs-cricket-art" aria-hidden="true"><span class="rs-bat"></span><span class="rs-ball"></span><span class="rs-stumps">▏▏▏</span></div></section><div class="rs-shortcuts"><button type="button" class="rs-shortcut live" data-a="menulive"><span>🔴</span>Live Matches</button><button type="button" class="rs-shortcut tour" data-a="menuschedule"><span>🏆</span>Tournament Schedule</button><button type="button" class="rs-shortcut points" data-a="menulive"><span>📊</span>Points Table</button><button type="button" class="rs-shortcut teams" data-a="menuschedule"><span>👥</span>Teams</button></div><section class="rs-section"><h2>🌟 Ongoing / Upcoming</h2><div id="liveMatchesSection" style="scroll-margin-top:20px"><h2>🔴 Live Matches</h2>'+(liveCards||'<div class="match-banner">No live matches right now.</div>')+'</div></section><section class="rs-section" id="tournamentScheduleSection" style="scroll-margin-top:20px"><h2>🏆 Tournament Schedule</h2>'+(tournamentCards||'<div class="match-banner">No tournaments announced yet.</div>')+'</section><section class="rs-section"><h2>Recent Results</h2>'+(completedCards||'<div class="match-banner">No completed matches yet.</div>')+'</section>';
+  const completedCards=completed.map(m=>card(m,false)).join("");
+  app.innerHTML='<div class="brand"><button type="button" class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span><small style="display:block;font-size:.58em;letter-spacing:.16em;font-weight:600">CRICKET LIVE SCORING</small></div><button type="button" class="public-menu-btn" data-a="myaccount" aria-label="My Account">👤</button></div><nav class="cb-tabs" data-home><button type="button" data-t="all" onclick="event.stopPropagation();showTab(this.dataset.t)">All</button><button type="button" data-t="live" onclick="event.stopPropagation();showTab(this.dataset.t)">Live</button><button type="button" data-t="results" onclick="event.stopPropagation();showTab(this.dataset.t)">Results</button><button type="button" data-t="schedule" onclick="event.stopPropagation();showTab(this.dataset.t)">Schedule</button><button type="button" data-t="tournament" onclick="event.stopPropagation();showTab(this.dataset.t)">Tournament</button></nav><section class="rs-section"><div id="liveMatchesSection" style="scroll-margin-top:20px"><h2>🔴 Live Matches</h2>'+(liveCards||'<div class="match-banner">No live matches right now.</div>')+'</div></section><section class="rs-section" id="resultsSection" style="scroll-margin-top:52px"><h2>🏁 Match Results</h2>'+(completedCards||'<div class="match-banner">No completed matches yet.</div>')+'</section><section class="rs-section" id="scheduleSection" style="scroll-margin-top:52px"><h2>📅 Schedule</h2>'+(scheduleCards||'<div class="match-banner">No upcoming matches.</div>')+'</section><section class="rs-section" id="tournamentScheduleSection" style="scroll-margin-top:20px"><h2>🏆 Tournaments</h2>'+(tournamentCards||'<div class="match-banner">No tournaments announced yet.</div>')+'</section>';
+  showTab(window.cbTab||(location.hash==='#tournamentScheduleSection'?'tournament':'live'));
   if(location.hash==='#liveMatchesSection'||location.hash==='#tournamentScheduleSection'){setTimeout(()=>document.querySelector(location.hash)?.scrollIntoView({behavior:'smooth'}),100);}
 
  };
@@ -675,16 +737,44 @@ function shareText(){
  }
  return L.join('\n');
 }
+function fullCards(){
+ const T=S.teams||['Team 1','Team 2'],M=S.main;
+ const old=M?'<p><b>Main match (tie)</b></p>'+card(M.c1,M.teams[0])+card(M.c2,M.teams[1])+'<p><b>Super Over</b></p>':'';
+ return old+(S.card1?card(S.card1,T[0]):'')+card(S,T[S.inn]||T[0]);
+}
+function startSuperOver(){
+ if(!S||!S.done||S.r!=S.first)return;
+ keep();
+ const pick=d=>JSON.parse(JSON.stringify({r:d.r,w:d.w,balls:d.balls,bat:d.bat||{},bw:d.bw||{},out:d.out||[],ret:d.ret||[],fell:d.fell||[]}));
+ const main=S.main||{teams:[S.teams[0],S.teams[1]],c1:pick(S.card1||{r:S.first,w:0,balls:0}),c2:pick(S)};
+ const teams=[S.teams[1],S.teams[0]],n=(S.superOver||0)+1;
+ S=Object.assign({},S,fresh(),{inn:0,done:false,overs:1,size:3,teams,main,superOver:n,hist:[],toss:'Super Over'+(n>1?' '+n:'')+': '+teams[0]+' bats first'});
+ delete S.card1;delete S.target;delete S.first;
+ pend='';msg='';window.cbScorer='';save();draw();
+}
+function ballList(){
+ const T=S.teams||['Team 1','Team 2'];
+ return (S.hist||[]).slice().reverse().map(x=>'<div class="cb-card cb-ball"><b>'+esc(x.o)+'</b>'+chip(esc(x.t))+'<span>'+esc(x.b?x.b+' to ':'')+esc(x.s||'')+'<small>'+esc(T[x.i]||'')+'</small></span></div>').join('')||'<div class="cb-card">No balls recorded yet.</div>';
+}
 function draw(){
+ drawMain();
+ if(window.cbRole!=='admin')app.querySelector('[data-a="delete"]')?.remove();
+ if(!S||/^(ren:|liveurl|share|card)/.test(pend))return;
+ const T=S.teams,v=window.cbScorer||'';
+ const tab=(k,l)=>'<button type="button" class="'+(v===k?'on':'')+'" onclick="event.stopPropagation();window.cbScorer=window.cbScorer===\''+k+'\'?\'\':\''+k+'\';draw()">'+l+'</button>';
+ const body=v==='balls'?ballList():v==='score'?fullCards():'';
+ app.insertAdjacentHTML('afterbegin','<nav class="cb-tabs cb-two">'+tab('balls','Ball by Ball')+tab('score','Full Scoreboard')+'</nav>'+body);
+}
+function drawMain(){
  if(!S)return setup();
  const T=S.teams;
  if(pend.startsWith('ren:')){const [k,...r]=pend.slice(4).split(':'),o=esc(r.join(':'));app.innerHTML=`<label>Correct the name<input id="nn" value="${o}"></label><p role="status">${msg}</p><div class="grid"><button type="button" class="main wide" data-a="saveren" data-k="${k}" data-v="${o}">Save name</button><button type="button" class="wide" data-a="cancel">Cancel</button></div>`;return}
  if(pend=='liveurl'){app.innerHTML='<h1>Live match link</h1><p>Link ready. WhatsApp group mein share karein. Public match list: '+esc(location.origin+location.pathname)+'?live=1</p><textarea id="liveurl" rows="3" readonly></textarea><div class="grid"><button type="button" class="main wide" data-a="copylive">Copy live link</button><button type="button" class="wide" data-a="cancel">Back</button></div>';const x=document.getElementById('liveurl');x.value=window._gullyLiveUrl||'';return}
  if(pend=='share'){app.innerHTML=`<label>Score message<textarea id="sh" rows="14" readonly style="width:100%;font:inherit;color:var(--fg);background:var(--card)">${esc(shareText())}</textarea></label><div class="grid"><button type="button" class="main wide" data-a="copy">Copy</button><button type="button" class="wide" data-a="cancel">Back</button></div>`;return}
- if(pend=='card'){app.innerHTML=info()+(S.card1?card(S.card1,T[0]):'')+card(S,T[S.inn])+'<button type="button" data-a="cancel">Back</button>';return}
+ if(pend=='card'){app.innerHTML=info()+fullCards()+'<button type="button" data-a="cancel">Back</button>';return}
  if(S.done){
   const res=S.r>=S.target?`${esc(T[1])} won by ${S.size-1-S.w} wickets`:S.r==S.first?'Match tie':`${esc(T[0])} won by ${S.first-S.r} runs`;
-  app.innerHTML=info()+`<div class="board"><h1>${res}</h1><p>${esc(T[0])}: ${S.first}<br>${esc(T[1])}: ${S.r}/${S.w} (${over(S.balls)})</p></div><div class="grid"><button type="button" data-a="undo">Undo</button><button type="button" data-a="new">New match</button><button type="button" data-a="delete" style="background:#a83239;color:#fff;border:0">Delete match</button></div>`;
+  app.innerHTML=info()+`<div class="board"><h1>${res}</h1><p>${esc(T[0])}: ${S.first}<br>${esc(T[1])}: ${S.r}/${S.w} (${over(S.balls)})</p></div><div class="grid">${S.r==S.first?'<button type="button" class="main wide" onclick="event.stopPropagation();startSuperOver()">⚡ Super Over</button>':''}<button type="button" data-a="undo">Undo</button><button type="button" data-a="new">New match</button><button type="button" data-a="delete" style="background:#a83239;color:#fff;border:0">Delete match</button></div>`;
   return;
  }
  const need=!S.s?['s','Striker name']:!S.n?['n','Non-striker name']:!S.b?['b','Bowler name']:null;
@@ -728,7 +818,7 @@ function draw(){
   <button type="button" class="wide" data-a="menu" data-v="pen">Penalty run</button>
   <button type="button" class="wide" data-a="swap">Swap strike</button></div>`;
  }
- h+=`<div class="grid"><button type="button" class="main wide" data-a="live">Publish Live Match</button><a class="wide" style="display:block;text-align:center;padding:12px;color:#b8f34a" href="${location.pathname}?live=1">View Public Scoreboard</a><button type="button" data-a="undo">Undo</button><button type="button" data-a="endinn">End innings</button><button type="button" data-a="new">New match</button><button type="button" data-a="delete" style="background:#a83239;color:#fff;border:0">Delete match</button></div>`;
+ h+=`<div class="grid"><button type="button" class="wide" onclick="event.stopPropagation();pend='share';msg='';draw()">Share score</button><button type="button" class="main wide" data-a="live">Publish Live Match</button><a class="wide" style="display:block;text-align:center;padding:12px;color:#b8f34a" href="${location.pathname}?live=1">View Public Scoreboard</a><button type="button" data-a="undo">Undo</button><button type="button" data-a="endinn">End innings</button><button type="button" data-a="new">New match</button><button type="button" data-a="delete" style="background:#a83239;color:#fff;border:0">Delete match</button></div>`;
  app.innerHTML=h;
 }
 const swap=()=>[S.s,S.n]=[S.n,S.s];
@@ -739,8 +829,9 @@ function credit(runs,faced,given,legal,wkt){
  p.r+=runs;p.b+=faced;if(runs==4)p.f++;if(runs==6)p.x++;
  q.r+=given;q.or+=given;q.balls+=legal;q.ob+=legal;q.w+=wkt;S.pb=(S.pb||0)+legal;
 }
+function note(t){(S.hist=S.hist||[]).push({i:S.inn,o:over(S.balls),t:String(t),s:window.cbStriker||'',b:S.b||''})}
 function ball(t){
- S.balls++;S.log.push(t);
+ S.balls++;S.log.push(t);note(t);
  if(S.balls%6==0){S.prevo=Object.keys(S.bw||{}).filter(m=>S.bw[m].ob>0);Object.values(S.bw||{}).forEach(q=>{if(q.ob==6&&!q.or)q.m++;q.ob=q.or=0});swap();S.lastb=S.b;S.b='';S.log=[]}
 }
 
@@ -753,9 +844,8 @@ function drawAdminDashboard(){
  <button type="button" class="rs-admin-tile green" data-a="startnew"><span>➕</span>Create Match</button>
  <button type="button" class="rs-admin-tile blue" data-a="allmatches"><span>☷</span>Manage Matches</button>
  <button type="button" class="rs-admin-tile purple" data-a="tournament"><span>🏆</span>Manage Tournament</button>
- <button type="button" class="rs-admin-tile gold" data-a="management"><span>👥</span>Manage Teams / Staff</button>
+ <button type="button" class="rs-admin-tile gold" data-a="management"><span>👥</span>Hire Staff</button>
  <button type="button" class="rs-admin-tile red" data-a="allmatches"><span>▥</span>Points Table</button>
- <button type="button" class="rs-admin-tile cyan" data-a="management"><span>⚙️</span>Settings</button>
  </div></div>
  <section class="rs-quick"><h3>⚡ Quick Actions</h3><button type="button" class="wide" data-a="menulive">🔴 &nbsp; Go to Live Matches　›</button><button type="button" class="wide" data-a="menuschedule">▦ &nbsp; Go to Tournament Schedule　›</button><button type="button" class="wide" data-a="stafflogout" style="color:#b22">↪ &nbsp; Logout</button></section>`;
 }
@@ -776,9 +866,44 @@ async function editTournamentForm(id){
  const t=snap.val()||{};activeTournamentId=id;
  app.innerHTML=`<div class="brand"><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">EDIT TOURNAMENT</div></div><div class="board"><button type="button" class="sm" data-a="allmatches">← Back</button><h2>Edit Tournament</h2><label>Tournament name<input id="editTourName" value="${esc(t.name||'')}"></label><label>Venue<input id="editTourVenue" value="${esc(t.venue||'')}"></label><label>Start date<input id="editTourDate" type="date" value="${esc(t.startDate||'')}"></label><label>Format<select id="editTourFormat">${['T10','T20','ODI','Test','Other'].map(x=>`<option ${t.format===x?'selected':''}>${x}</option>`).join('')}</select></label><button type="button" class="main wide" data-a="updatetournament">Save Changes</button></div>`;
 }
-function drawManagement(){
+async function drawManagement(note=''){
+ if(await resolveSignedInRole()!=='admin')return;
  adminPage='management';
- app.innerHTML=`<div class="brand"><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">MANAGEMENT</div></div><div class="board"><button type="button" class="sm" data-a="dashboard">← Dashboard</button><h2>Add Management</h2><p>Manager accounts require a Firebase permission-rules update before they can safely score matches. The current database rules allow only the main admin to write match data.</p><label>Manager email<input id="managerEmail" type="email" placeholder="manager@example.com"></label><label>Temporary password<input id="managerPass" type="password" minlength="6" placeholder="At least 6 characters"></label><button type="button" class="main wide" data-a="createmanager">Create Manager Login</button><p id="managerNote" role="status">Do not share your own admin password.</p></div>`;
+ app.innerHTML=`<div class="brand"><div class="brand-name" data-a="publichome" role="link" tabindex="0">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">HIRE STAFF</div></div><div class="board"><button type="button" class="sm" data-a="dashboard">← Dashboard</button><h2>Hire Staff</h2><p>Staff sirf naya match bana kar score kar sakta hai.</p>
+ <label>Name<input id="staffName" maxlength="50"></label><label>Email<input id="managerEmail" type="email" autocomplete="off"></label><label>Password (kam se kam 6)<input id="managerPass" type="password" autocomplete="new-password"></label>
+ <button type="button" class="main" data-a="createmanager">Hire Staff</button><p role="status">${esc(note)}</p><h3>Your staff</h3><div id="staffList">Loading…</div></div>`;
+ try{
+  const snap=await liveDb.ref('staffProfiles').once('value'),rows=Object.entries(snap.val()||{});
+  const list=document.getElementById('staffList');if(!list)return;
+  list.innerHTML=rows.map(([id,p])=>`<div class="match-banner"><b>${esc(p.name||p.email)}</b><p>${esc(p.email)} · ${p.active?'Active':'Removed'}</p><button type="button" class="sm" data-staff="${esc(id)}" data-on="${p.active?0:1}" onclick="event.stopPropagation();setStaff(this)">${p.active?'Remove access':'Give access again'}</button></div>`).join('')||'<p>Abhi koi staff nahi hai.</p>';
+ }catch(e){const list=document.getElementById('staffList');if(list)list.textContent='Staff list load nahi hui: '+e.message;}
+}
+async function setStaff(btn){
+ if(await resolveSignedInRole()!=='admin')return;
+ if(btn.dataset.on==='0'&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Sure? Tap again';return;}
+ const id=btn.dataset.staff,on=btn.dataset.on==='1';
+ try{await liveDb.ref('managerRoles/'+id).set(on?true:null);await liveDb.ref('staffProfiles/'+id+'/active').set(on);drawManagement(on?'Access wapas de diya.':'Access hata diya.');}
+ catch(e){drawManagement('Nahi hua: '+e.message);}
+}
+async function hireStaff(){
+ if(await resolveSignedInRole()!=='admin')return;
+ const val=id=>document.getElementById(id).value.trim();
+ const name=val('staffName'),email=val('managerEmail'),password=document.getElementById('managerPass').value;
+ if(!name||!email||password.length<6){drawManagement('Name, sahi email aur kam se kam 6 akshar ka password daalo.');return;}
+ let user=null,helper=null;
+ try{
+  // second app instance, so the admin stays signed in
+  helper=window._hireApp||(window._hireApp=firebase.initializeApp(FIREBASE_CONFIG,'hire'));
+  await helper.auth().setPersistence(firebase.auth.Auth.Persistence.NONE);
+  user=(await helper.auth().createUserWithEmailAndPassword(email,password)).user;
+  await liveDb.ref('staffProfiles/'+user.uid).set({name,email,active:true,createdAt:Date.now()});
+  await liveDb.ref('managerRoles/'+user.uid).set(true);
+  await helper.auth().signOut();
+  drawManagement(name+' ko hire kar liya.');
+ }catch(e){
+  if(user){try{await user.delete()}catch(x){}}
+  drawManagement('Hire nahi hua: '+e.message);
+ }
 }
 let activeTournamentId='';
 function drawTournament(){
@@ -828,6 +953,29 @@ function drawAdminLogin(error=''){
  ${error?`<p role="status">${esc(error)}</p>`:''}
  <p><small>Public scoreboard dekhne ke liye <a style="color:#b8f34a" href="${location.pathname}">Public page</a> open karein.</small></p></div>`;
 }
+function matchView(){
+ const T=S.teams||['Team 1','Team 2'],v=window.cbView||'';
+ const main=document.querySelector('.spectator-main'),meta=main.querySelector('.spectator-match-meta');
+ const tab=(k,l)=>'<button type="button" class="'+(v===k?'on':'')+'" onclick="event.stopPropagation();window.cbView=window.cbView===\''+k+'\'?\'\':\''+k+'\';drawSpectator()">'+l+'</button>';
+ meta.insertAdjacentHTML('afterend','<nav class="cb-tabs cb-two">'+tab('balls','Ball by Ball')+tab('score','Full Scoreboard')+'</nav>');
+ const nav=main.querySelector('.cb-two');
+ main.querySelector('.previous-innings')?.remove();
+ const N=S.names||T;
+ meta.className='cb-title';
+ meta.innerHTML='<b>'+esc(S.tn||'RAJKUSUM CRICKET')+'</b><span>'+esc(N[0])+' vs '+esc(N[1])+'</span><small>'+esc(S.toss||'')+'</small>';
+ main.querySelector('.spectator-toss')?.remove();
+ const ovs=main.querySelector('.spectator-overs');ovs.textContent=ovs.textContent.replace('.0)',')');
+ if(!(S.pp&&(S.pp[S.s]||S.pp[S.n]))){const e=main.querySelector('.partnership');if(e)e.lastElementChild.textContent='0%';}
+ main.prepend(nav);
+ if(!v)return;
+ const panel=main.querySelector('.spectator-score-panel');
+ if(v==='score'){
+  const full=fullCards();
+  main.querySelector('.spectator-footer').insertAdjacentHTML('beforebegin',full);
+  return;
+ }
+ panel.insertAdjacentHTML('afterend',ballList());
+}
 function drawSpectator(){
  if(!S)return;
  document.body.classList.add('spectator-view');
@@ -835,16 +983,16 @@ function drawSpectator(){
  const ov=b=>Math.floor((b||0)/6)+'.'+((b||0)%6);
  const crr=S.balls?(S.r*6/S.balls).toFixed(2):'0.00';
  const target=S.inn?'<p class="score-sub target-line">Target: <b>'+S.target+'</b> · Need '+Math.max(0,S.target-S.r)+' from '+Math.max(0,S.overs*6-S.balls)+' balls</p>':'';
- const batting=[S.s,S.n].filter(Boolean);
- const bat=(Array.isArray(batting)?batting:[]).map((m,i)=>{
+ const batting=[S.s,S.n].map(x=>({m:x||S.gone,here:!!x})).filter(x=>x.m);
+ const bat=batting.map(({m,here},i)=>{
    const p=(S.bat||{})[m]||{r:0,b:0,f:0,x:0};
-   return '<tr><td>'+esc(m)+(i===0?' ★':'')+'</td><td>'+p.r+'</td><td>'+p.b+'</td><td>'+(p.f||0)+'</td><td>'+(p.x||0)+'</td><td>'+(p.b?(p.r*100/p.b).toFixed(2):'0.00')+'</td></tr>';
+   return '<tr'+(here?'':' class="prev"')+'><td>'+esc(m)+(i===0&&here?' ★':'')+'</td><td>'+p.r+'</td><td>'+p.b+'</td><td>'+(p.f||0)+'</td><td>'+(p.x||0)+'</td><td>'+(p.b?(p.r*100/p.b).toFixed(2):'0.00')+'</td></tr>';
  }).join('');
  const bowlName=S.b||S.lastb;
  let bowl='<tr><td colspan="6" class="empty-row">Bowler details will appear when an over starts.</td></tr>';
  if(bowlName){
    const p=(S.bw||{})[bowlName]||{};
-   bowl='<tr><td>'+esc(bowlName)+' ★</td><td>'+ov(p.balls)+'</td><td>'+(p.m||0)+'</td><td>'+(p.r||0)+'</td><td><b>'+(p.w||0)+'</b></td><td>'+(p.balls?(p.r*6/p.balls).toFixed(2):'0.00')+'</td></tr>';
+   bowl='<tr'+(S.b?'':' class="prev"')+'><td>'+esc(bowlName)+(S.b?' ★':'')+'</td><td>'+ov(p.balls)+'</td><td>'+(p.m||0)+'</td><td>'+(p.r||0)+'</td><td><b>'+(p.w||0)+'</b></td><td>'+(p.balls?(p.r*6/p.balls).toFixed(2):'0.00')+'</td></tr>';
  }
  const partRuns=Math.max(0,S.r-(S.pr0||0));
  const pp=S.pp||{},p1=S.s?(pp[S.s]||0):0,p2=S.n?(pp[S.n]||0):0,partTotal=p1+p2;
@@ -868,6 +1016,7 @@ function drawSpectator(){
  '</section>'+
  (S.card1?'<section class="previous-innings"><b>1st innings:</b> '+S.card1.r+'-'+S.card1.w+' ('+ov(S.card1.balls)+' overs)</section>':'')+
  '<p class="spectator-footer">Live updates · Rajkusum Sports</p></main>';
+ matchView();
 }
 
 let armed='',pend='';
@@ -875,7 +1024,7 @@ document.addEventListener('submit',e=>{e.preventDefault();},true);
 document.addEventListener('click',async e=>{
  const el=e.target.closest('button');if(!el)return;
  e.preventDefault();if(!el.hasAttribute('type'))el.type='button';
- const a=el.dataset.a,v=el.dataset.v,k=el.dataset.k;msg='';
+ const a=el.dataset.a,v=el.dataset.v,k=el.dataset.k;msg='';window.cbStriker=S?.s;
  if(a=='menuopen'){openPublicMenu();return}
  if(a=='menuclose'){closePublicMenu();return}
  if(a=='myaccount'){drawMyAccount();return}
@@ -888,8 +1037,8 @@ document.addEventListener('click',async e=>{
   return;
  }
 
- if(a=='menulive'){closePublicMenu();if(!document.getElementById('liveMatchesSection')){location.href=location.pathname+'#liveMatchesSection';return;}document.getElementById('liveMatchesSection').scrollIntoView({behavior:'smooth'});return}
- if(a=='menuschedule'){closePublicMenu();if(!document.getElementById('tournamentScheduleSection')){location.href=location.pathname+'#tournamentScheduleSection';return;}document.getElementById('tournamentScheduleSection').scrollIntoView({behavior:'smooth'});return}
+ if(a=='menulive'){closePublicMenu();if(!document.getElementById('liveMatchesSection')){location.href=location.pathname+'#liveMatchesSection';return;}showTab('live');return}
+ if(a=='menuschedule'){closePublicMenu();if(!document.getElementById('tournamentScheduleSection')){location.href=location.pathname+'#tournamentScheduleSection';return;}showTab('tournament');return}
 
  if(a=='publichome'){location.href=location.pathname+'?live=1';return}
  if(a=='saveprofile'){
@@ -935,7 +1084,7 @@ document.addEventListener('click',async e=>{
   catch(err){drawAdminLogin(err.message||'Login failed.');}
   return;
  }
- if(a=='dashboard'){drawAdminDashboard();return}
+ if(a=='dashboard'){const r=await resolveSignedInRole();if(r==='admin')drawAdminDashboard();else if(r==='manager')drawManagerDashboard();else drawMyAccount();return}
  if(a=='allmatches'){if(await resolveSignedInRole()!=='admin'){alert('Sirf Admin access kar sakta hai.');return;}await drawAllMatches();return}
  if(a=='management'){if(await resolveSignedInRole()!=='admin'){alert('Sirf Admin access kar sakta hai.');return;}drawManagement();return}
  if(a=='tournament'){if(await resolveSignedInRole()!=='admin'){alert('Sirf Admin access kar sakta hai.');return;}drawTournament();return}
@@ -979,11 +1128,7 @@ document.addEventListener('click',async e=>{
  if(a=='startfixture'){
   try{const snap=await liveDb.ref('tournaments/'+activeTournamentId+'/fixtures/'+el.dataset.id).once('value'),f=snap.val();if(!f)throw new Error('Fixture nahi mila');window._selectedFixture={tournamentId:activeTournamentId,fixtureId:el.dataset.id,team1:f.team1,team2:f.team2};S=null;past=[];setup();document.getElementById('tn').value=(await liveDb.ref('tournaments/'+activeTournamentId+'/name').once('value')).val()||'Tournament';document.getElementById('a').value=f.team1;document.getElementById('c').value=f.team2;}catch(err){alert('Match start nahi hua: '+err.message)}return;
  }
- if(a=='createmanager'){
-  const email=document.getElementById('managerEmail').value.trim(),password=document.getElementById('managerPass').value;
-  if(!email||password.length<6){alert('Valid email aur minimum 6-character password enter karo.');return;}
-  alert('Manager login creation abhi secure rules update hone tak disabled hai. Current Firebase rules manager ko match scoring write access nahi deti. Pehle rules update karenge, phir account creation enable karenge.');return;
- }
+ if(a=='createmanager'){await hireStaff();return}
  if(a=='live'){createLiveLink().then(url=>{window._gullyLiveUrl=url;pend='liveurl';draw();const x=document.getElementById('liveurl');x.select();try{document.execCommand('copy')}catch(e){}}).catch(err=>{msg=err.message;draw()});return}
  if(a=='copylive'){const x=document.getElementById('liveurl');x.select();try{document.execCommand('copy');el.textContent='Copied!'}catch(e){el.textContent='Long press link to copy'}return}
  if(a=='copy'){document.getElementById('sh').select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}el.textContent=ok?'Copied. Paste it in your group':'Long press the text to copy';return}
@@ -1028,13 +1173,13 @@ document.addEventListener('click',async e=>{
   if(a=='add'){const n=+v;
    if(p=='Bye'||p=='LB')credit(0,1,0,1,0);else credit(p=='Nb'?n:0,p=='Nb'?1:0,S.x+n,0,0);
    if(n%2)swap();
-   if(p=='Bye'||p=='LB'){S.r+=n;ball((p=='LB'?'LB':'B')+n)}else{S.r+=S.x+n;S.log.push(p+(n?'+'+n:''))}}
+   if(p=='Bye'||p=='LB'){S.r+=n;ball((p=='LB'?'LB':'B')+n)}else{S.r+=S.x+n;S.log.push(p+(n?'+'+n:''));note(p+(n?'+'+n:''))}}
   if(a=='wk'){const n=+el.dataset.n||0,wd=k.includes('Wd');credit(wd?0:n,wd?0:1,wd?S.x+n:n,wd?0:1,k.startsWith('Run out')?0:1);S.w++;S.out.push(S[v]);(S.fell=S.fell||[]).push(S[v]+' ('+k+')');S.gone=S[v];S[v]='';
    S.r+=n+(wd?S.x:0);S.pr0=S.r;S.pb=0;S.pp={};if(n%2)swap();
-   if(wd)S.log.push('Wd/Nb'+(n?'+'+n:'')+' W');else ball(n?n+'+W':'W')}
+   if(wd){S.log.push('Wd/Nb'+(n?'+'+n:'')+' W');note('Wd/Nb'+(n?'+'+n:'')+' W')}else ball(n?n+'+W':'W')}
   if(a=='hurt'){S.pr0=S.r;S.pb=0;S.pp={};S.ret.push(S[v]);S.gone=S[v];S[v]=''}
   if(a=='bhurt'){S.hurt.push(S.b);S.lastb=S.b;S.b=''}
-  if(a=='pen'){const n=Math.floor(+document.getElementById('pr').value);if(n>0){S.r+=n;S.log.push('P+'+n)}else{past.pop();msg='Enter 1 or more runs.';pend='pen'}}
+  if(a=='pen'){const n=Math.floor(+document.getElementById('pr').value);if(n>0){S.r+=n;S.log.push('P+'+n);note('P+'+n)}else{past.pop();msg='Enter 1 or more runs.';pend='pen'}}
   if(a=='saveinfo')Object.assign(S,toss(i=>document.getElementById(i).value.trim()));
   if(a=='saveren'){const n=document.getElementById('nn').value.trim();
    if(n&&n!=v&&!Object.hasOwn(S[k]||{},n))rename(k,v,n);else{past.pop();if(n!=v){msg='Enter a name that is not already used.';pend='ren:'+k+':'+v}}}
@@ -1074,5 +1219,12 @@ else{
 <script>
 // Admin-only navigation is rendered after successful Firebase email/password login.
 </script>
+<div style="position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:10000;display:flex;gap:6px">
+<button class="sm" onclick="location.reload()">Home</button>
+<button class="sm" onclick="document.body.classList.remove('spectator-view');S=normalizeMatchState(JSON.parse(JSON.stringify(DEMO)));past=[];draw()">Scorer</button></div>
+<script>window.addEventListener('click',e=>{const l=e.target.closest('a[href^="?match="]');if(l){e.preventDefault();watchLiveMatch(new URLSearchParams(l.getAttribute('href')).get('match'));return}
+const a=e.target.closest('[data-a]')?.dataset.a;
+if(a!=='publichome'&&a!=='myaccount')return;e.stopImmediatePropagation();e.preventDefault();closePublicMenu();
+document.body.classList.remove('spectator-view');S=null;a==='myaccount'?drawMyAccount():showPublicMatches();},true);</script>
 </body>
 </html>
