@@ -582,14 +582,17 @@ async function showPublicMatches(){
    const teams=state.teams||[];
    merged.set(id,{
     ...prev,
-    matchId:state.matchId||prev.matchId||id,
+    // Firebase child key is the canonical unique ID for each saved match.
+    matchId:id,
     team1:state.team1||teams[0]||prev.team1||'Team 1',
     team2:state.team2||teams[1]||prev.team2||'Team 2',
     score:(state.r??0)+'-'+(state.w??0),
     overs:Math.floor((state.balls||0)/6)+'.'+((state.balls||0)%6),
     tournament:state.tn||prev.tournament||'Cricket Match',
     updatedAt:packet.updatedAt||state._savedAt||prev.updatedAt||0,
-    status:state.done?'completed':(prev.status||'live'),
+    // The full match state is authoritative. Do not let a stale compact
+    // liveMatches status hide an active match from the Live tab.
+    status:state.done?'completed':'live',
     s1:(state.inn?(state.first??0)+(state.card1?'-'+state.card1.w:'')+(state.card1?' ('+Math.floor(state.card1.balls/6)+'.'+state.card1.balls%6+')':''):(state.r??0)+'-'+(state.w??0)+' ('+Math.floor((state.balls||0)/6)+'.'+((state.balls||0)%6)+')'),
     s2:state.inn?(state.r??0)+'-'+(state.w??0)+' ('+Math.floor((state.balls||0)/6)+'.'+((state.balls||0)%6)+')':'',
     result:state.done?(state.r>=state.target?(teams[1]||'Team 2')+' won by '+(state.size-1-state.w)+' wkts':state.r==state.first?'Match tie':(teams[0]||'Team 1')+' won by '+(state.first-state.r)+' runs')+(state.superOver?' (Super Over)':''):''
