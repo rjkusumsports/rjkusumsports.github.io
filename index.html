@@ -603,7 +603,7 @@ async function showPublicMatches(){
  const render=()=>{
   if(!app.querySelector('[data-home]'))return;
   const live=allMatches.filter(m=>m.status==="live");
-  const completed=allMatches.filter(m=>m.status==="completed");
+  const completed=allMatches.filter(m=>m.status==="completed").sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
   const liveCards=live.map(m=>card(m,true)).join("");
   const upcoming=Object.entries(allTournaments).flatMap(([tid,t])=>Object.entries(t.fixtures||{}).filter(([fid,f])=>(f.status||'scheduled')==='scheduled'&&!allMatches.some(m=>m.matchId===f.matchId||(m.tournamentId===tid&&m.fixtureId===fid))).map(([fid,f])=>({...f,tn:t.name,venue:f.venue||t.venue}))).sort((a,b)=>((a.date||'')+' '+(a.time||'')).localeCompare((b.date||'')+' '+(b.time||'')));
   const scheduleCards=upcoming.map(f=>'<div class="cb-card"><small>'+esc(f.tn||'Tournament')+'</small><div class="cb-row"><span>'+esc(f.team1||'Team 1')+' vs '+esc(f.team2||'Team 2')+'</span></div><div class="cb-note">'+esc(f.date||'Date to be announced')+' '+esc(f.time||'')+' · '+esc(f.venue||'Venue TBA')+'</div></div>').join('');
@@ -625,7 +625,7 @@ async function showPublicMatches(){
   if(location.hash==='#liveMatchesSection'||location.hash==='#tournamentScheduleSection'){setTimeout(()=>document.querySelector(location.hash)?.scrollIntoView({behavior:'smooth'}),100);}
 
  };
- liveDb.ref("liveMatches").orderByChild("updatedAt").limitToLast(100).on("value",snap=>{
+ liveDb.ref("liveMatches").on("value",snap=>{
   liveRows={};snap.forEach(ch=>liveRows[ch.key]=ch.val()||{});rebuildMatches();render();
  },err=>{app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">Live matches load nahi hue: '+esc(err.message)+'</p>'});
  liveDb.ref("matches").on("value",snap=>{
