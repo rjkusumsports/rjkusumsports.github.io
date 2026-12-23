@@ -349,25 +349,9 @@ html,body,body{background:#e9ecea!important;color:#222!important}
 <div id="auth"></div>
 <main id="app"></main>
 
-<script>
-(()=>{
-const st={tn:"Rajkusum Cup (Demo)",teams:["Sher XI","Tigers"],r:86,w:3,balls:58,inn:0,overs:12,s:"Amit",n:"Rohit",b:"Vikas",toss:"Sher XI ne toss jeeta",done:false,
-bat:{Amit:{r:42,b:27,f:5,x:2},Rohit:{r:18,b:14,f:2,x:0}},bw:{Vikas:{balls:16,m:0,r:21,w:1}},pr0:52,pp:{Amit:22,Rohit:12},log:["1","0","4","W"],hist:[{i:0,o:"9.1",t:"1",s:"Amit",b:"Vikas"},{i:0,o:"9.2",t:"0",s:"Rohit",b:"Vikas"},{i:0,o:"9.3",t:"4",s:"Rohit",b:"Vikas"},{i:0,o:"9.4",t:"W",s:"Rohit",b:"Vikas"}],size:11,overs:12,matchId:"demo1"};
-window.DEMO=st;
-const D={matches:{demo1:{state:st,updatedAt:Date.now()},demo2:{state:{tn:st.tn,teams:["Royals","Warriors"],r:98,w:8,balls:72,inn:1,first:112,target:113,card1:{r:112,w:7,balls:72},size:11,done:true},updatedAt:Date.now()-9e6}},
-liveMatches:{demo1:{matchId:"demo1",tournament:st.tn,team1:"Sher XI",team2:"Tigers",score:"86-3",overs:"9.4",status:"live",updatedAt:Date.now()},
-demo2:{matchId:"demo2",tournament:st.tn,team1:"Royals",team2:"Warriors",score:"112-7",overs:"12.0",status:"completed",updatedAt:Date.now()-9e6}},
-tournaments:{t1:{name:"Rajkusum Cup (Demo)",venue:"School Ground",startDate:"2026-12-27",format:"12 overs",fixtures:{f1:{team1:"Royals",team2:"Tigers",date:"2026-12-27",time:"10:00",status:"scheduled"}}}}};
-const snap=(v,k)=>({key:k,val:()=>v??null,exists:()=>v!=null,forEach:f=>Object.entries(v||{}).forEach(([k,x])=>f(snap(x,k)))});
-const ref=p=>{const get=()=>String(p).split('/').reduce((o,k)=>o?.[k],D);const r={key:'demo',
-on:(e,cb)=>setTimeout(()=>cb(snap(get()))),once:async()=>snap(get()),orderByChild:()=>r,limitToLast:()=>r,
-set:async v=>{const k=String(p).split('/');if(!/^(staffProfiles|managerRoles)$/.test(k[0]))return;let o=D;k.slice(0,-1).forEach(x=>o=o[x]=o[x]||{});o[k.at(-1)]=v},update:async()=>{},remove:async()=>{},push:()=>ref(p+'/demo')};return r};
-const no=async()=>{throw new Error("Demo mode: login band hai")};
-const au={currentUser:null,setPersistence:async()=>{},signOut:async()=>{},signInWithEmailAndPassword:async email=>{au.currentUser={uid:'25ONkzs425SYDinC2ROOUaCm0Xy2',email}},signInWithPopup:no};
-const auth=()=>au;auth.Auth={Persistence:{NONE:0}};auth.GoogleAuthProvider=function(){};
-window.firebase={apps:[1],initializeApp:()=>({auth:()=>({setPersistence:async()=>{},signOut:async()=>{},createUserWithEmailAndPassword:async()=>({user:{uid:'demo'+Date.now(),delete:async()=>{}}})})}),database:()=>({ref}),auth};
-})();
-</script><script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script><script>
 document.addEventListener('keydown',e=>{
  if((e.key==='Enter'||e.key===' ')&&e.target?.matches?.('.brand-name[data-a="publichome"]')){
   e.preventDefault();location.href=location.pathname+'?live=1';
@@ -376,14 +360,14 @@ document.addEventListener('keydown',e=>{
 </script>
 <script>
 const FIREBASE_CONFIG = {
-  apiKey: "demo",
+  apiKey: "AIzaSyAWRwW2a5bxBtUJx8m34F21ZbWx072OFrI",
   authDomain: "gully-scorer-pro.firebaseapp.com",
   databaseURL: "https://gully-scorer-pro-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "gully-scorer-pro",
   storageBucket: "gully-scorer-pro.firebasestorage.app",
-  messagingSenderId: "demo",
-  appId: "demo",
-  measurementId: "demo"
+  messagingSenderId: "849543680916",
+  appId: "1:849543680916:web:6c5b3dfc546766e1943581",
+  measurementId: "G-5LWBPK6K1M"
 };
 let fbReady=false, liveDb=null;
 const params=new URLSearchParams(location.search);
@@ -913,6 +897,7 @@ async function hireStaff(){
   await helper.auth().setPersistence(firebase.auth.Auth.Persistence.NONE);
   user=(await helper.auth().createUserWithEmailAndPassword(email,password)).user;
   await liveDb.ref('staffProfiles/'+user.uid).set({name,email,role:'scorer',active:true,createdAt:Date.now()});
+  await liveDb.ref('managerRoles/'+user.uid).set(true);
   await helper.auth().signOut();
   drawManagement(name+' ko hire kar liya.');
  }catch(e){
