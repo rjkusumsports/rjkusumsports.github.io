@@ -462,6 +462,8 @@ async function openPublicMenu(){
   const role=await resolveSignedInRole();
   if(role==='admin'||role==='manager'){
    staffItems.innerHTML='<button type="button" class="public-menu-item" data-a="staffdashboard">⚙️ &nbsp; Dashboard</button><button type="button" class="public-menu-item" data-a="stafflogout">↪ &nbsp; Logout</button>';
+  }else if(role==='scorer'){
+   staffItems.innerHTML='<button type="button" class="public-menu-item" data-a="staffdashboard">🏏 &nbsp; Scorer – Add Match</button><button type="button" class="public-menu-item" data-a="googlelogout">↪ &nbsp; Logout</button>';
   }else if(firebase.auth().currentUser){
    staffItems.innerHTML='<button type="button" class="public-menu-item" data-a="googlelogout">↪ &nbsp; Sign out</button>';
   }
@@ -1035,6 +1037,7 @@ document.addEventListener('click',async e=>{
   const role=await resolveSignedInRole();
   if(role==='admin'){adminMode=true;setStaffMenuVisible(true);drawAdminDashboard();renderAdminBar();}
   else if(role==='manager'){setStaffMenuVisible(true);drawManagerDashboard();}
+  else if(role==='scorer'){setStaffMenuVisible(true);drawScorerDashboard();}
   else{setStaffMenuVisible(false);drawMyAccount('Staff access is not assigned to this account.');}
   return;
  }
