@@ -524,6 +524,10 @@ async function resolveSignedInRole(){
  window.cbRole='user';
  if(user.uid==='25ONkzs425SYDinC2ROOUaCm0Xy2')return window.cbRole='admin';
  try{
+  const profileSnap=await liveDb.ref('staffProfiles/'+user.uid).once('value');
+  const profile=profileSnap.val()||{};
+  if(profile.active===false)return window.cbRole='user';
+  if(profile.role==='scorer')return window.cbRole='scorer';
   const snap=await liveDb.ref('managerRoles/'+user.uid).once('value');
   if(snap.val()===true)return window.cbRole='manager';
  }catch(e){}
@@ -533,8 +537,20 @@ async function enterRoleWorkspace(){
  const role=await resolveSignedInRole();
  if(role==='admin'){adminMode=true;setStaffMenuVisible(true);drawAdminDashboard();renderAdminBar();return;}
  if(role==='manager'){setStaffMenuVisible(true);drawManagerDashboard();return;}
+ if(role==='scorer'){setStaffMenuVisible(true);drawScorerDashboard();return;}
  setStaffMenuVisible(false);
  drawMyAccount('Signed in as a public user. Staff permissions are not assigned to this account.');
+}
+function drawScorerDashboard(){
+ adminPage='scorerdashboard';setStaffMenuVisible(false);
+ app.innerHTML=`<div class="brand"><button type="button" class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name" data-a="publichome" role="link" tabindex="0">RAJKUSUM <span>SPORTS</span></div><button type="button" class="public-menu-btn" data-a="myaccount" aria-label="My Account">👤</button></div>
+ <div class="rs-admin-head"><div class="rs-admin-icon">🏏</div><div style="flex:1"><h2>Welcome, ${esc(currentDisplayName('Scorer'))}</h2><p>Scorer access</p></div><span class="live-pill">Scorer</span></div>
+ <div class="board" style="margin:8px 12px 18px;padding:10px 0"><div class="rs-admin-grid">
+ <button type="button" class="rs-admin-tile green" data-a="startnew"><span>➕</span>Start New Match</button>
+ <button type="button" class="rs-admin-tile blue" data-a="menulive"><span>🔴</span>Live Matches</button>
+ <button type="button" class="rs-admin-tile purple" data-a="menuschedule"><span>🏆</span>Tournament Schedule</button>
+ <button type="button" class="rs-admin-tile cyan" data-a="stafflogout"><span>↪</span>Logout</button>
+ </div></div>`;
 }
 function drawManagerDashboard(){
  adminPage='managerdashboard';setStaffMenuVisible(false);
@@ -551,7 +567,7 @@ function updateAccountStatus(){
  const box=document.getElementById('accountStatus'),out=document.querySelector('[data-a="googlelogout"]');
  if(!box)return;
  const user=firebase.auth().currentUser;
- if(user){box.innerHTML='<b>Signed in</b><p>'+esc(user.displayName||user.email||'Google user')+'</p><p>Checking staff access…</p>';if(out)out.style.display='block';resolveSignedInRole().then(role=>{if(document.getElementById('accountStatus'))box.innerHTML='<b>Signed in</b><p>'+esc(user.displayName||user.email||'Google user')+'</p><p>Account type: '+(role==='admin'?'Admin':role==='manager'?'Manager':'Public user')+'</p>';});}
+ if(user){box.innerHTML='<b>Signed in</b><p>'+esc(user.displayName||user.email||'Google user')+'</p><p>Checking staff access…</p>';if(out)out.style.display='block';resolveSignedInRole().then(role=>{if(document.getElementById('accountStatus'))box.innerHTML='<b>Signed in</b><p>'+esc(user.displayName||user.email||'Google user')+'</p><p>Account type: '+(role==='admin'?'Admin':role==='scorer'?'Scorer':role==='manager'?'Manager':'Public user')+'</p>';});}
  else{box.innerHTML='<b>Guest mode</b><p>You are browsing without signing in.</p>';if(out)out.style.display='none';}
 }
 function closePublicMenu(){
@@ -869,13 +885,13 @@ async function editTournamentForm(id){
 async function drawManagement(note=''){
  if(await resolveSignedInRole()!=='admin')return;
  adminPage='management';
- app.innerHTML=`<div class="brand"><div class="brand-name" data-a="publichome" role="link" tabindex="0">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">HIRE STAFF</div></div><div class="board"><button type="button" class="sm" data-a="dashboard">← Dashboard</button><h2>Hire Staff</h2><p>Staff sirf naya match bana kar score kar sakta hai.</p>
- <label>Name<input id="staffName" maxlength="50"></label><label>Email<input id="managerEmail" type="email" autocomplete="off"></label><label>Password (kam se kam 6)<input id="managerPass" type="password" autocomplete="new-password"></label>
+ app.innerHTML=`<div class="brand"><div class="brand-name" data-a="publichome" role="link" tabindex="0">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">HIRE STAFF</div></div><div class="board"><button type="button" class="sm" data-a="dashboard">← Dashboard</button><h2>Hire Staff</h2><p>New staff ko Scorer role milega: sirf naya match banana aur scoring karna.</p>
+ <label>Name<input id="staffName" maxlength="50"></label><label>Email<input id="managerEmail" type="email" autocomplete="off"></label><label>Role<select id="staffRole" disabled><option value="scorer" selected>Scorer — New Match + Scoring</option></select></label><label>Password (kam se kam 6)<input id="managerPass" type="password" autocomplete="new-password"></label>
  <button type="button" class="main" data-a="createmanager">Hire Staff</button><p role="status">${esc(note)}</p><h3>Your staff</h3><div id="staffList">Loading…</div></div>`;
  try{
   const snap=await liveDb.ref('staffProfiles').once('value'),rows=Object.entries(snap.val()||{});
   const list=document.getElementById('staffList');if(!list)return;
-  list.innerHTML=rows.map(([id,p])=>`<div class="match-banner"><b>${esc(p.name||p.email)}</b><p>${esc(p.email)} · ${p.active?'Active':'Removed'}</p><button type="button" class="sm" data-staff="${esc(id)}" data-on="${p.active?0:1}" onclick="event.stopPropagation();setStaff(this)">${p.active?'Remove access':'Give access again'}</button></div>`).join('')||'<p>Abhi koi staff nahi hai.</p>';
+  list.innerHTML=rows.map(([id,p])=>`<div class="match-banner"><b>${esc(p.name||p.email)}</b><p>${esc(p.email)} · ${esc(p.role||'Manager')} · ${p.active?'Active':'Removed'}</p><button type="button" class="sm" data-staff="${esc(id)}" data-on="${p.active?0:1}" onclick="event.stopPropagation();setStaff(this)">${p.active?'Remove access':'Give access again'}</button></div>`).join('')||'<p>Abhi koi staff nahi hai.</p>';
  }catch(e){const list=document.getElementById('staffList');if(list)list.textContent='Staff list load nahi hui: '+e.message;}
 }
 async function setStaff(btn){
@@ -896,8 +912,7 @@ async function hireStaff(){
   helper=window._hireApp||(window._hireApp=firebase.initializeApp(FIREBASE_CONFIG,'hire'));
   await helper.auth().setPersistence(firebase.auth.Auth.Persistence.NONE);
   user=(await helper.auth().createUserWithEmailAndPassword(email,password)).user;
-  await liveDb.ref('staffProfiles/'+user.uid).set({name,email,active:true,createdAt:Date.now()});
-  await liveDb.ref('managerRoles/'+user.uid).set(true);
+  await liveDb.ref('staffProfiles/'+user.uid).set({name,email,role:'scorer',active:true,createdAt:Date.now()});
   await helper.auth().signOut();
   drawManagement(name+' ko hire kar liya.');
  }catch(e){
@@ -1084,11 +1099,11 @@ document.addEventListener('click',async e=>{
   catch(err){drawAdminLogin(err.message||'Login failed.');}
   return;
  }
- if(a=='dashboard'){const r=await resolveSignedInRole();if(r==='admin')drawAdminDashboard();else if(r==='manager')drawManagerDashboard();else drawMyAccount();return}
+ if(a=='dashboard'){const r=await resolveSignedInRole();if(r==='admin')drawAdminDashboard();else if(r==='manager')drawManagerDashboard();else if(r==='scorer')drawScorerDashboard();else drawMyAccount();return}
  if(a=='allmatches'){if(await resolveSignedInRole()!=='admin'){alert('Sirf Admin access kar sakta hai.');return;}await drawAllMatches();return}
  if(a=='management'){if(await resolveSignedInRole()!=='admin'){alert('Sirf Admin access kar sakta hai.');return;}drawManagement();return}
  if(a=='tournament'){if(await resolveSignedInRole()!=='admin'){alert('Sirf Admin access kar sakta hai.');return;}drawTournament();return}
- if(a=='startnew'){S=null;past=[];try{history.replaceState({rajkusumScore:false},'',location.pathname+'?account=1')}catch(routeErr){}setup();return}
+ if(a=='startnew'){const role=await resolveSignedInRole();if(!['admin','manager','scorer'].includes(role)){drawMyAccount('Match create karne ke liye staff login zaroori hai.');return;}S=null;past=[];try{history.replaceState({rajkusumScore:false},'',location.pathname+'?account=1')}catch(routeErr){}setup();return}
  if(a=='editmatch'){
   try{const snap=await liveDb.ref('matches/'+el.dataset.id).once('value');if(!snap.exists()){msg='Match record not found.';await drawAllMatches();return;}const val=snap.val();S=normalizeMatchState(JSON.parse(JSON.stringify(val.state||val)));S.matchId=el.dataset.id;S=normalizeMatchState(S);past=[];draw();renderAdminBar();}
   catch(err){app.innerHTML='<div class="board"><p role="status">'+esc(err.message)+'</p><button type="button" data-a="allmatches">Back</button></div>';}return;
@@ -1204,7 +1219,7 @@ else if(scoreMode){
  armScoreBackGuard();
  initPublicFirebase().then(async()=>{
   const role=await resolveSignedInRole();
-  if((role==='admin'||role==='manager')&&S){adminMode=role==='admin';draw();if(adminMode)renderAdminBar();}
+  if((role==='admin'||role==='manager'||role==='scorer')&&S){adminMode=role==='admin';draw();if(adminMode)renderAdminBar();}
   else{S=null;drawMyAccount('Scoring resume karne ke liye Admin ya Manager login karein.');}
  }).catch(err=>{S=null;drawMyAccount('Scoring resume nahi hua: '+err.message);});
 }
