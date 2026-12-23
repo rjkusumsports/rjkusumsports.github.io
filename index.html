@@ -351,28 +351,35 @@ async function initFirebase(){
  if(!hasFirebaseConfig()) throw new Error("Firebase config abhi add nahi hua. Setup guide follow karo.");
  if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
  liveDb=firebase.database(); fbReady=true;
- await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+ await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.NONE);
  if(!firebase.auth().currentUser) throw new Error("Login required.");
 }
 async function initPublicFirebase(){
  if(!hasFirebaseConfig()) throw new Error("Firebase configuration abhi add nahi hua. Admin ko Firebase setup complete karna hoga.");
  if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
  liveDb=firebase.database(); fbReady=true;
- await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+ await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.NONE);
 }
 async function publishLive(){
  if(!fbReady || !firebase.auth().currentUser || !S || !S.matchId || spectatorId) return;
  const updatedAt=Date.now();
- await liveDb.ref("matches/"+S.matchId).set({state:S,updatedAt,ownerUid:firebase.auth().currentUser.uid});
+ const uid=firebase.auth().currentUser.uid;
  const teams=S.teams||["Team 1","Team 2"];
+ const score=(S.r||0)+"-"+(S.w||0);
+ const overs=Math.floor((S.balls||0)/6)+"."+((S.balls||0)%6);
+ const matchPacket={state:S,updatedAt,ownerUid:uid};
  const liveRecord={
   matchId:S.matchId,tournament:S.tn||"Cricket Match",
-  team1:teams[0],team2:teams[1],score:(S.r||0)+"-"+(S.w||0),
-  overs:Math.floor((S.balls||0)/6)+"."+(S.balls||0)%6,
-  innings:S.inn||0,status:S.done?"completed":"live",updatedAt,ownerUid:firebase.auth().currentUser.uid,
+  team1:teams[0],team2:teams[1],score,
+  overs,innings:S.inn||0,status:S.done?"completed":"live",updatedAt,ownerUid:uid,
   tournamentId:S.tournamentId||null,fixtureId:S.fixtureId||null
  };
- await liveDb.ref("liveMatches/"+S.matchId).set(liveRecord);
+ // Publish the full score state and compact public scoreboard snapshot together.
+ await Promise.all([
+  liveDb.ref("matches/"+S.matchId).set(matchPacket),
+  liveDb.ref("liveMatches/"+S.matchId).set(liveRecord)
+ ]);
+ return;
  if(S.tournamentId && S.fixtureId){
   await liveDb.ref("tournaments/"+S.tournamentId+"/fixtures/"+S.fixtureId).update({
    status:S.done?"completed":"live",matchId:S.matchId,score:liveRecord.score,overs:liveRecord.overs,updatedAt
