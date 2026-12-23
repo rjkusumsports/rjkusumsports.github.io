@@ -486,25 +486,22 @@ function currentDisplayName(fallback=''){
 
 function drawMyAccount(message=''){
  setStaffMenuVisible(false);closePublicMenu();
+ const signedIn=!!firebase.auth().currentUser;
  app.innerHTML=`<div class="brand"><button type="button" class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">MY ACCOUNT</div></div>
- <div class="board"><h2>My Account</h2><p>Google se sign in karna optional hai. Bina login ke bhi live scores aur tournament schedule dekh sakte ho.</p>
- <div id="accountStatus" class="match-banner">Checking account…</div>
- <button type="button" class="main" data-a="publichome" style="display:block;box-sizing:border-box;width:100%;min-height:52px;padding:13px;margin:10px 0;border-radius:12px;text-align:center;font-weight:750;cursor:pointer">👤 &nbsp; Continue with Guest Mode</button>
+ <div class="board"><h2>My Account</h2>
+ ${signedIn?`
+ <button type="button" class="wide" data-a="googlelogout" style="display:block;margin-top:10px">Sign out</button>
+ `:`
+ <p>Login karke apna account access karein. Bina login ke bhi live scores aur tournament schedule dekh sakte hain.</p>
  <button type="button" data-a="googlelogin" style="display:block;box-sizing:border-box;width:100%;min-height:52px;padding:13px;margin:10px 0;border-radius:12px;text-align:center;font-weight:750;cursor:pointer;background:#fff;color:#202124;border:1px solid #cbd5ce">🌐 &nbsp; Login with Google</button>
  <details ${message?'open':''}><summary style="display:block;box-sizing:border-box;width:100%;min-height:52px;padding:13px;margin:10px 0;border-radius:12px;text-align:center;font-weight:750;cursor:pointer;list-style:none;background:#fff;color:#104a35;border:1px solid #104a35">🔐 &nbsp; Staff Login</summary>
- <label>Email<input id="staffEmail" type="email" autocomplete="username" placeholder="Admin / Manager email"></label>
+ <label>Email<input id="staffEmail" type="email" autocomplete="username" placeholder="Staff email"></label>
  <label>Password<input id="staffPassword" type="password" autocomplete="current-password" placeholder="Password"></label>
  <button type="button" class="main wide" data-a="stafflogin">Login</button>
  </details>
- <button type="button" class="wide" data-a="googlelogout" style="display:none;margin-top:10px">Sign out</button>
+ `}
  ${message?`<p role="status">${esc(message)}</p>`:''}
- <p><small>Google login sirf account identity ke liye hai. Admin aur Manager controls ke liye alag authorization zaroori hai.</small></p></div>`;
- const saved=getSavedProfile();
- const pn=document.getElementById('profileName'),pa=document.getElementById('profileAge'),pg=document.getElementById('profileGender');
- if(pn)pn.value=saved.name||firebase.auth().currentUser?.displayName||'';
- if(pa)pa.value=saved.age||'';
- if(pg)pg.value=saved.gender||'';
- updateAccountStatus();
+ </div>`;
 }
 async function resolveSignedInRole(){
  const user=firebase.auth().currentUser;
