@@ -593,7 +593,12 @@ window.addEventListener('pageshow',()=>{
 const save=()=>{
  try{
   if(S&&S.matchId&& !spectatorId && !publicMode){
-   if(!scoreMode)history.replaceState({rajkusumScore:true},'',location.pathname+'?score=1');
+   // Any scorer action (player/bowler add, runs, wicket, etc.) must keep
+   // the app in scoring mode. Never let a stale route flag send it Home.
+   scoreMode=true;
+   if(new URLSearchParams(location.search).get('score')!=='1'){
+    history.replaceState({rajkusumScore:true},'',location.pathname+'?score=1');
+   }
   }
   if(S)S._savedAt=Date.now();
   localStorage.setItem(KEY,JSON.stringify({S,past}));
@@ -1047,6 +1052,7 @@ document.addEventListener('click',async e=>{
   if(a=='swap')swap();
   if(a=='endinn')end();else check();
  }
+ if(S&&S.matchId&&!spectatorId&&!publicMode){scoreMode=true;scoreBackGuardReady=true;}
  save();draw();
 });
 function renderAdminBar(){
