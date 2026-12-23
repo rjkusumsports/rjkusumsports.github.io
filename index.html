@@ -309,7 +309,7 @@ button:active,.rs-shortcut:active{transform:none!important}
 </style>
 </head>
 <body>
-<button id="staffMenuLauncher" data-a="menuopen" aria-label="Open side menu">☰</button>
+<button type="button" id="staffMenuLauncher" data-a="menuopen" aria-label="Open side menu">☰</button>
 <div id="auth"></div>
 <main id="app"></main>
 
@@ -375,11 +375,10 @@ async function publishLive(){
   tournamentId:S.tournamentId||null,fixtureId:S.fixtureId||null
  };
  // Publish the full score state and compact public scoreboard snapshot together.
- await Promise.all([
+  await Promise.all([
   liveDb.ref("matches/"+S.matchId).set(matchPacket),
   liveDb.ref("liveMatches/"+S.matchId).set(liveRecord)
  ]);
- return;
  if(S.tournamentId && S.fixtureId){
   await liveDb.ref("tournaments/"+S.tournamentId+"/fixtures/"+S.fixtureId).update({
    status:S.done?"completed":"live",matchId:S.matchId,score:liveRecord.score,overs:liveRecord.overs,updatedAt
@@ -412,7 +411,7 @@ function setStaffMenuVisible(show){
 async function openPublicMenu(){
  let shade=document.getElementById('publicMenuShade'),panel=document.getElementById('publicMenuPanel');
  if(!shade){
-  document.body.insertAdjacentHTML('beforeend',`<div class="public-menu-shade" id="publicMenuShade"></div><aside class="public-menu-panel" id="publicMenuPanel" aria-label="Main menu"><div class="public-menu-head">MENU</div><button class="public-menu-item" data-a="publichome">🏠 &nbsp; Home</button><button class="public-menu-item" data-a="myaccount">👤 &nbsp; My Account</button><button class="public-menu-item" data-a="menulive">🔴 &nbsp; Live Matches</button><button class="public-menu-item" data-a="menuschedule">🏆 &nbsp; Tournament Schedule</button><div id="staffOnlyMenuItems"></div></aside>`);
+  document.body.insertAdjacentHTML('beforeend',`<div class="public-menu-shade" id="publicMenuShade"></div><aside class="public-menu-panel" id="publicMenuPanel" aria-label="Main menu"><div class="public-menu-head">MENU</div><button type="button" class="public-menu-item" data-a="publichome">🏠 &nbsp; Home</button><button type="button" class="public-menu-item" data-a="myaccount">👤 &nbsp; My Account</button><button type="button" class="public-menu-item" data-a="menulive">🔴 &nbsp; Live Matches</button><button type="button" class="public-menu-item" data-a="menuschedule">🏆 &nbsp; Tournament Schedule</button><div id="staffOnlyMenuItems"></div></aside>`);
   shade=document.getElementById('publicMenuShade');panel=document.getElementById('publicMenuPanel');
   shade.addEventListener('click',closePublicMenu);
  }
@@ -421,9 +420,9 @@ async function openPublicMenu(){
   staffItems.innerHTML='';
   const role=await resolveSignedInRole();
   if(role==='admin'||role==='manager'){
-   staffItems.innerHTML='<button class="public-menu-item" data-a="staffdashboard">⚙️ &nbsp; Dashboard</button><button class="public-menu-item" data-a="stafflogout">↪ &nbsp; Logout</button>';
+   staffItems.innerHTML='<button type="button" class="public-menu-item" data-a="staffdashboard">⚙️ &nbsp; Dashboard</button><button type="button" class="public-menu-item" data-a="stafflogout">↪ &nbsp; Logout</button>';
   }else if(firebase.auth().currentUser){
-   staffItems.innerHTML='<button class="public-menu-item" data-a="googlelogout">↪ &nbsp; Sign out</button>';
+   staffItems.innerHTML='<button type="button" class="public-menu-item" data-a="googlelogout">↪ &nbsp; Sign out</button>';
   }
  }
  shade.style.display='block';panel.classList.add('open');
@@ -446,7 +445,7 @@ function currentDisplayName(fallback=''){
 
 function drawMyAccount(message=''){
  setStaffMenuVisible(false);closePublicMenu();
- app.innerHTML=`<div class="brand"><button class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">MY ACCOUNT</div></div>
+ app.innerHTML=`<div class="brand"><button type="button" class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">MY ACCOUNT</div></div>
  <div class="board"><h2>My Account</h2><p>Google se sign in karna optional hai. Bina login ke bhi live scores aur tournament schedule dekh sakte ho.</p>
  <div id="accountStatus" class="match-banner">Checking account…</div>
  <section class="match-banner" style="margin:14px 0">
@@ -455,15 +454,15 @@ function drawMyAccount(message=''){
   <label>Name<input id="profileName" maxlength="50" autocomplete="name" placeholder="Enter your name"></label>
   <label>Age<input id="profileAge" type="number" min="1" max="120" inputmode="numeric" placeholder="Enter your age"></label>
   <label>Gender<select id="profileGender"><option value="">Select gender</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option><option value="Prefer not to say">Prefer not to say</option></select></label>
-  <button class="main wide" data-a="saveprofile">Save Profile</button>
+  <button type="button" class="main wide" data-a="saveprofile">Save Profile</button>
   <p id="profileSaveStatus" role="status" style="margin-bottom:0"></p>
  </section>
- <button class="wide" data-a="googlelogin" style="background:#fff;color:#202124;border:1px solid #cbd5ce">🌐 &nbsp; Continue with Google</button>
+ <button type="button" class="wide" data-a="googlelogin" style="background:#fff;color:#202124;border:1px solid #cbd5ce">🌐 &nbsp; Continue with Google</button>
  <div style="text-align:center;margin:14px 0;color:#68736d">— or staff login —</div>
  <label>Email<input id="staffEmail" type="email" autocomplete="username" placeholder="Admin / Manager email"></label>
  <label>Password<input id="staffPassword" type="password" autocomplete="current-password" placeholder="Password"></label>
- <button class="main wide" data-a="stafflogin">Login</button>
- <button class="wide" data-a="googlelogout" style="display:none;margin-top:10px">Sign out</button>
+ <button type="button" class="main wide" data-a="stafflogin">Login</button>
+ <button type="button" class="wide" data-a="googlelogout" style="display:none;margin-top:10px">Sign out</button>
  ${message?`<p role="status">${esc(message)}</p>`:''}
  <p><small>Google login sirf account identity ke liye hai. Admin aur Manager controls ke liye alag authorization zaroori hai.</small></p></div>`;
  const saved=getSavedProfile();
@@ -493,13 +492,13 @@ async function enterRoleWorkspace(){
 }
 function drawManagerDashboard(){
  adminPage='managerdashboard';setStaffMenuVisible(false);
- app.innerHTML=`<div class="brand"><button class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span><small style="display:block;font-size:.58em;letter-spacing:.16em;font-weight:600">CRICKET LIVE SCORING</small></div><button class="public-menu-btn" data-a="myaccount" aria-label="My Account">👤</button></div>
+ app.innerHTML=`<div class="brand"><button type="button" class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span><small style="display:block;font-size:.58em;letter-spacing:.16em;font-weight:600">CRICKET LIVE SCORING</small></div><button type="button" class="public-menu-btn" data-a="myaccount" aria-label="My Account">👤</button></div>
  <div class="rs-admin-head"><div class="rs-admin-icon">👤</div><div style="flex:1"><h2>Welcome, ${esc(currentDisplayName('Manager'))}</h2><p>Match scoring access</p></div><span class="live-pill">Manager</span></div>
  <div class="board" style="margin:8px 12px 18px;padding:10px 0"><div class="rs-admin-grid">
- <button class="rs-admin-tile green" data-a="startnew"><span>➕</span>Start New Match</button>
- <button class="rs-admin-tile blue" data-a="menulive"><span>🔴</span>Live Matches</button>
- <button class="rs-admin-tile purple" data-a="menuschedule"><span>🏆</span>Tournament Schedule</button>
- <button class="rs-admin-tile cyan" data-a="stafflogout"><span>↪</span>Logout</button>
+ <button type="button" class="rs-admin-tile green" data-a="startnew"><span>➕</span>Start New Match</button>
+ <button type="button" class="rs-admin-tile blue" data-a="menulive"><span>🔴</span>Live Matches</button>
+ <button type="button" class="rs-admin-tile purple" data-a="menuschedule"><span>🏆</span>Tournament Schedule</button>
+ <button type="button" class="rs-admin-tile cyan" data-a="stafflogout"><span>↪</span>Logout</button>
  </div></div>`;
 }
 function updateAccountStatus(){
@@ -515,7 +514,7 @@ function closePublicMenu(){
 }
 async function showPublicMatches(){
  await initPublicFirebase();
- app.innerHTML='<div class="brand"><button class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span></div></div><p>Loading schedules…</p>';
+ app.innerHTML='<div class="brand"><button type="button" class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span></div></div><p>Loading schedules…</p>';
  let allMatches=[], allTournaments={}, liveRows={}, matchRows={};
  const rebuildMatches=()=>{
   const merged=new Map();
@@ -555,7 +554,7 @@ async function showPublicMatches(){
    return '<section style="margin:18px 0"><div class="match-banner"><small>TOURNAMENT SCHEDULE · '+esc(t.format||"")+'</small><h2>'+esc(t.name||"Tournament")+'</h2><p>'+esc(t.venue||"")+' · '+esc(t.startDate||"")+'</p>'+ (fixtureCards||'<p>Schedule will be announced soon.</p>')+'</div></section>';
   }).join("");
   const completedCards=completed.map(m=>'<div class="match-banner"><small>COMPLETED · '+esc(m.tournament||"Cricket Match")+'</small><h3>'+esc(m.team1||"Team 1")+' vs '+esc(m.team2||"Team 2")+'</h3><b>'+esc(m.score||"")+'</b><p>'+esc(m.overs||"")+' overs</p><a href="?match='+encodeURIComponent(m.matchId)+'">Scorecard →</a></div>').join("");
-  app.innerHTML='<div class="brand"><button class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span><small style="display:block;font-size:.58em;letter-spacing:.16em;font-weight:600">CRICKET LIVE SCORING</small></div><button class="public-menu-btn" data-a="myaccount" aria-label="My Account">👤</button></div><section class="rs-hero"><div class="rs-hero-copy"><p class="rs-tagline">Where Every Run<br><strong>Matters.</strong></p><span class="rs-hero-sub">LIVE THE GAME</span></div><div class="rs-cricket-art" aria-hidden="true"><span class="rs-bat"></span><span class="rs-ball"></span><span class="rs-stumps">▏▏▏</span></div></section><div class="rs-shortcuts"><button class="rs-shortcut live" data-a="menulive"><span>🔴</span>Live Matches</button><button class="rs-shortcut tour" data-a="menuschedule"><span>🏆</span>Tournament Schedule</button><button class="rs-shortcut points" data-a="menulive"><span>📊</span>Points Table</button><button class="rs-shortcut teams" data-a="menuschedule"><span>👥</span>Teams</button></div><section class="rs-section"><h2>🌟 Ongoing / Upcoming</h2><div id="liveMatchesSection" style="scroll-margin-top:20px"><h2>🔴 Live Matches</h2>'+(liveCards||'<div class="match-banner">No live matches right now.</div>')+'</div></section><section class="rs-section" id="tournamentScheduleSection" style="scroll-margin-top:20px"><h2>🏆 Tournament Schedule</h2>'+(tournamentCards||'<div class="match-banner">No tournaments announced yet.</div>')+'</section><section class="rs-section"><h2>Recent Results</h2>'+(completedCards||'<div class="match-banner">No completed matches yet.</div>')+'</section>';
+  app.innerHTML='<div class="brand"><button type="button" class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span><small style="display:block;font-size:.58em;letter-spacing:.16em;font-weight:600">CRICKET LIVE SCORING</small></div><button type="button" class="public-menu-btn" data-a="myaccount" aria-label="My Account">👤</button></div><section class="rs-hero"><div class="rs-hero-copy"><p class="rs-tagline">Where Every Run<br><strong>Matters.</strong></p><span class="rs-hero-sub">LIVE THE GAME</span></div><div class="rs-cricket-art" aria-hidden="true"><span class="rs-bat"></span><span class="rs-ball"></span><span class="rs-stumps">▏▏▏</span></div></section><div class="rs-shortcuts"><button type="button" class="rs-shortcut live" data-a="menulive"><span>🔴</span>Live Matches</button><button type="button" class="rs-shortcut tour" data-a="menuschedule"><span>🏆</span>Tournament Schedule</button><button type="button" class="rs-shortcut points" data-a="menulive"><span>📊</span>Points Table</button><button type="button" class="rs-shortcut teams" data-a="menuschedule"><span>👥</span>Teams</button></div><section class="rs-section"><h2>🌟 Ongoing / Upcoming</h2><div id="liveMatchesSection" style="scroll-margin-top:20px"><h2>🔴 Live Matches</h2>'+(liveCards||'<div class="match-banner">No live matches right now.</div>')+'</div></section><section class="rs-section" id="tournamentScheduleSection" style="scroll-margin-top:20px"><h2>🏆 Tournament Schedule</h2>'+(tournamentCards||'<div class="match-banner">No tournaments announced yet.</div>')+'</section><section class="rs-section"><h2>Recent Results</h2>'+(completedCards||'<div class="match-banner">No completed matches yet.</div>')+'</section>';
   if(location.hash==='#liveMatchesSection'||location.hash==='#tournamentScheduleSection'){setTimeout(()=>document.querySelector(location.hash)?.scrollIntoView({behavior:'smooth'}),100);}
 
  };
@@ -576,36 +575,19 @@ const KEY='gully1', app=document.getElementById('app');
 let S=null, past=[], msg='';
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d){S=d.S;past=d.past||[]}}catch(e){}
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Scoring navigation stays on this page. No synthetic history stack or
+// popstate redraw while entering players, bowlers, teams or score values.
 let scoreBackGuardReady=false;
 function armScoreBackGuard(){
  if(!(S&&S.matchId)||spectatorId||publicMode)return;
  scoreMode=true;
  scoreBackGuardReady=true;
- // Keep several same-page history entries so an Android edge-swipe cannot
- // immediately leave the active scoring screen.
- try{for(let i=0;i<12;i++)history.pushState({rajkusumScoreGuard:true},'',location.pathname+'?score=1')}catch(e){}
 }
-window.addEventListener('popstate',()=>{
- if(S&&S.matchId&&!spectatorId&&!publicMode){
-  scoreMode=true;
-  scoreBackGuardReady=false;
-  armScoreBackGuard();
-  msg='Match scoring active hai. Dashboard se hi bahar niklein.';
-  draw();
- }
-});
-window.addEventListener('pageshow',()=>{
- if(S&&S.matchId&&!spectatorId&&!publicMode&&!scoreBackGuardReady)armScoreBackGuard();
-});
 const save=()=>{
  try{
-  if(S&&S.matchId&& !spectatorId && !publicMode){
-   // Any scorer action (player/bowler add, runs, wicket, etc.) must keep
-   // the app in scoring mode. Never let a stale route flag send it Home.
+  if(S&&S.matchId&&!spectatorId&&!publicMode){
+   // Keep scorer state active without changing URL or browser history.
    scoreMode=true;
-   if(new URLSearchParams(location.search).get('score')!=='1'){
-    history.replaceState({rajkusumScore:true},'',location.pathname+'?score=1');
-   }
   }
   if(S)S._savedAt=Date.now();
   localStorage.setItem(KEY,JSON.stringify({S,past}));
@@ -620,7 +602,7 @@ const over=b=>Math.floor(b/6)+'.'+b%6;
 
 function setup(){
 app.innerHTML=`<div class="brand" style="margin:0 -18px 18px;border-radius:0 0 18px 18px"><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">ADMIN</div></div>
-<button class="sm" data-a="dashboard">← Dashboard</button><label>Tournament name<input id="tn" value="RAJKUSUM PREMIER LEAGUE"></label>
+<button type="button" class="sm" data-a="dashboard">← Dashboard</button><label>Tournament name<input id="tn" value="RAJKUSUM PREMIER LEAGUE"></label>
 <label>Team 1<input id="a" value="Team A"></label>
 <label>Team 2<input id="c" value="Team B"></label>
 <label>Toss won by<select id="tw"><option value="0">Team 1</option><option value="1">Team 2</option></select></label>
@@ -628,7 +610,7 @@ app.innerHTML=`<div class="brand" style="margin:0 -18px 18px;border-radius:0 0 1
 <label>Overs<input id="o" type="number" min="1" value="6"></label>
 <label>Players per team<input id="p" type="number" min="2" value="11"></label>
 <label>Run for Wide / No ball<select id="x"><option value="1">1 run</option><option value="0">No run</option></select></label>
-<p><button class="main" data-a="start">Start match</button></p>`;
+<p><button type="button" class="main" data-a="start">Start match</button></p>`;
 }
 function end(){
  if(S.inn==0){S.card1=JSON.parse(JSON.stringify({r:S.r,w:S.w,balls:S.balls,bat:S.bat,bw:S.bw,out:S.out,ret:S.ret,fell:S.fell}));S.target=S.r+1;S.first=S.r;Object.assign(S,fresh(),{inn:1})}
@@ -696,13 +678,13 @@ function shareText(){
 function draw(){
  if(!S)return setup();
  const T=S.teams;
- if(pend.startsWith('ren:')){const [k,...r]=pend.slice(4).split(':'),o=esc(r.join(':'));app.innerHTML=`<label>Correct the name<input id="nn" value="${o}"></label><p role="status">${msg}</p><div class="grid"><button class="main wide" data-a="saveren" data-k="${k}" data-v="${o}">Save name</button><button class="wide" data-a="cancel">Cancel</button></div>`;return}
- if(pend=='liveurl'){app.innerHTML='<h1>Live match link</h1><p>Link ready. WhatsApp group mein share karein. Public match list: '+esc(location.origin+location.pathname)+'?live=1</p><textarea id="liveurl" rows="3" readonly></textarea><div class="grid"><button class="main wide" data-a="copylive">Copy live link</button><button class="wide" data-a="cancel">Back</button></div>';const x=document.getElementById('liveurl');x.value=window._gullyLiveUrl||'';return}
- if(pend=='share'){app.innerHTML=`<label>Score message<textarea id="sh" rows="14" readonly style="width:100%;font:inherit;color:var(--fg);background:var(--card)">${esc(shareText())}</textarea></label><div class="grid"><button class="main wide" data-a="copy">Copy</button><button class="wide" data-a="cancel">Back</button></div>`;return}
- if(pend=='card'){app.innerHTML=info()+(S.card1?card(S.card1,T[0]):'')+card(S,T[S.inn])+'<button data-a="cancel">Back</button>';return}
+ if(pend.startsWith('ren:')){const [k,...r]=pend.slice(4).split(':'),o=esc(r.join(':'));app.innerHTML=`<label>Correct the name<input id="nn" value="${o}"></label><p role="status">${msg}</p><div class="grid"><button type="button" class="main wide" data-a="saveren" data-k="${k}" data-v="${o}">Save name</button><button type="button" class="wide" data-a="cancel">Cancel</button></div>`;return}
+ if(pend=='liveurl'){app.innerHTML='<h1>Live match link</h1><p>Link ready. WhatsApp group mein share karein. Public match list: '+esc(location.origin+location.pathname)+'?live=1</p><textarea id="liveurl" rows="3" readonly></textarea><div class="grid"><button type="button" class="main wide" data-a="copylive">Copy live link</button><button type="button" class="wide" data-a="cancel">Back</button></div>';const x=document.getElementById('liveurl');x.value=window._gullyLiveUrl||'';return}
+ if(pend=='share'){app.innerHTML=`<label>Score message<textarea id="sh" rows="14" readonly style="width:100%;font:inherit;color:var(--fg);background:var(--card)">${esc(shareText())}</textarea></label><div class="grid"><button type="button" class="main wide" data-a="copy">Copy</button><button type="button" class="wide" data-a="cancel">Back</button></div>`;return}
+ if(pend=='card'){app.innerHTML=info()+(S.card1?card(S.card1,T[0]):'')+card(S,T[S.inn])+'<button type="button" data-a="cancel">Back</button>';return}
  if(S.done){
   const res=S.r>=S.target?`${esc(T[1])} won by ${S.size-1-S.w} wickets`:S.r==S.first?'Match tie':`${esc(T[0])} won by ${S.first-S.r} runs`;
-  app.innerHTML=info()+`<div class="board"><h1>${res}</h1><p>${esc(T[0])}: ${S.first}<br>${esc(T[1])}: ${S.r}/${S.w} (${over(S.balls)})</p></div><div class="grid"><button data-a="undo">Undo</button><button data-a="new">New match</button><button data-a="delete" style="background:#a83239;color:#fff;border:0">Delete match</button></div>`;
+  app.innerHTML=info()+`<div class="board"><h1>${res}</h1><p>${esc(T[0])}: ${S.first}<br>${esc(T[1])}: ${S.r}/${S.w} (${over(S.balls)})</p></div><div class="grid"><button type="button" data-a="undo">Undo</button><button type="button" data-a="new">New match</button><button type="button" data-a="delete" style="background:#a83239;color:#fff;border:0">Delete match</button></div>`;
   return;
  }
  const need=!S.s?['s','Striker name']:!S.n?['n','Non-striker name']:!S.b?['b','Bowler name']:null;
@@ -710,26 +692,26 @@ function draw(){
  <div style="border-top:1px solid #ccc;margin-top:20px;padding-top:8px;display:flex;align-items:center;gap:8px"><span>Partnership <b>${S.r-(S.pr0||0)}(${S.pb||0})</b></span>
  ${S.s&&S.n?(()=>{const P=S.pp||{},a=P[S.s]||0,c=P[S.n]||0,t=a+c,x=t?Math.round(a*100/t):0,y=t?100-x:0;return `<b>${x}%</b><div style="display:flex;flex:1;height:10px;background:#ddd;border-radius:5px;overflow:hidden"><i style="width:${x}%;background:#e91e63"></i><i style="width:${y}%;background:#1565c0"></i></div><b>${y}%</b>`})():''}</div>
  
- <table><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>${[S.s,S.n].map((x,i)=>{const m=x||S.gone;if(!m)return '';const p=B(m);return `<tr${x?'':' class="prev"'}><td><button class="nm" data-a="ren" data-k="bat" data-v="${esc(m)}">${esc(m)}${i||!x?'':' *'}</button></td><td><b>${p.r}</b></td><td>${p.b}</td><td>${p.f}</td><td>${p.x}</td><td>${p.b?(p.r*100/p.b).toFixed(2):'0.00'}</td></tr>`}).join('')}</table>
- <table><tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>ECO</th></tr>${(S.b||S.lastb)?(p=>`<tr${S.b?'':' class="prev"'}><td><button class="nm" data-a="ren" data-k="bw" data-v="${esc(S.b||S.lastb)}">${esc(S.b||S.lastb)}${S.b?' *':''}</button></td><td>${p.balls%6?over(p.balls):p.balls/6}</td><td>${p.m}</td><td>${p.r}</td><td><b>${p.w}</b></td><td>${p.balls?(p.r*6/p.balls).toFixed(2):'0.00'}</td></tr>`)(W(S.b||S.lastb)):''}</table>
+ <table><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>${[S.s,S.n].map((x,i)=>{const m=x||S.gone;if(!m)return '';const p=B(m);return `<tr${x?'':' class="prev"'}><td><button type="button" class="nm" data-a="ren" data-k="bat" data-v="${esc(m)}">${esc(m)}${i||!x?'':' *'}</button></td><td><b>${p.r}</b></td><td>${p.b}</td><td>${p.f}</td><td>${p.x}</td><td>${p.b?(p.r*100/p.b).toFixed(2):'0.00'}</td></tr>`}).join('')}</table>
+ <table><tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>ECO</th></tr>${(S.b||S.lastb)?(p=>`<tr${S.b?'':' class="prev"'}><td><button type="button" class="nm" data-a="ren" data-k="bw" data-v="${esc(S.b||S.lastb)}">${esc(S.b||S.lastb)}${S.b?' *':''}</button></td><td>${p.balls%6?over(p.balls):p.balls/6}</td><td>${p.m}</td><td>${p.r}</td><td><b>${p.w}</b></td><td>${p.balls?(p.r*6/p.balls).toFixed(2):'0.00'}</td></tr>`)(W(S.b||S.lastb)):''}</table>
  <div style="border-top:1px solid #ccc;margin-top:20px;padding-top:8px">This over: ${(Array.isArray(S.log)?S.log:[]).map(chip).join(' ')||'-'}</div></div><p role="status">${msg}</p>`;
  if(need){
   const list=need[0]=='b'?S.bowlers.filter(x=>!S.hurt.includes(x)&&!(S.prevo||[]).includes(x)):S.ret;
-  h+=`<label>${need[1]}<input id="name" data-k="${need[0]}"></label><p><button class="main" data-a="name">Add</button></p>`;
-  if(list.length)h+=`<p>${need[0]=='b'?'Previous bowlers':'Retired hurt, bring back'}</p><div class="grid">${(Array.isArray(list)?list:[]).map(x=>`<button data-a="pick" data-k="${need[0]}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
-  if(need[0]=='b'&&S.hurt.length)h+=`<p>Injured bowlers (tap if fit again)</p><div class="grid">${(Array.isArray(S.hurt)?S.hurt:[]).map(x=>`<button data-a="pick" data-k="b" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+  h+=`<label>${need[1]}<input id="name" data-k="${need[0]}"></label><p><button type="button" class="main" data-a="name">Add</button></p>`;
+  if(list.length)h+=`<p>${need[0]=='b'?'Previous bowlers':'Retired hurt, bring back'}</p><div class="grid">${(Array.isArray(list)?list:[]).map(x=>`<button type="button" data-a="pick" data-k="${need[0]}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+  if(need[0]=='b'&&S.hurt.length)h+=`<p>Injured bowlers (tap if fit again)</p><div class="grid">${(Array.isArray(S.hurt)?S.hurt:[]).map(x=>`<button type="button" data-a="pick" data-k="b" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
  }else if(pend=='info'){
   const N=S.names||S.teams,w=S.toss&&S.toss.startsWith(N[1]+' won')?1:0,bowl=S.toss&&S.toss.endsWith('bowl');
-  h+=`<label>Tournament name<input id="tn" value="${esc(S.tn||'RAJKUSUM PREMIER LEAGUE')}"></label><label>Team 1<input id="a" value="${esc(N[0])}"></label><label>Team 2<input id="c" value="${esc(N[1])}"></label><label>Toss won by<select id="tw"><option value="0">Team 1</option><option value="1"${w?' selected':''}>Team 2</option></select></label><label>They chose to<select id="td"><option value="bat">Bat</option><option value="bowl"${bowl?' selected':''}>Bowl</option></select></label><div class="grid"><button class="main wide" data-a="saveinfo">Save details</button><button class="wide" data-a="cancel">Cancel</button></div>`;
+  h+=`<label>Tournament name<input id="tn" value="${esc(S.tn||'RAJKUSUM PREMIER LEAGUE')}"></label><label>Team 1<input id="a" value="${esc(N[0])}"></label><label>Team 2<input id="c" value="${esc(N[1])}"></label><label>Toss won by<select id="tw"><option value="0">Team 1</option><option value="1"${w?' selected':''}>Team 2</option></select></label><label>They chose to<select id="td"><option value="bat">Bat</option><option value="bowl"${bowl?' selected':''}>Bowl</option></select></label><div class="grid"><button type="button" class="main wide" data-a="saveinfo">Save details</button><button type="button" class="wide" data-a="cancel">Cancel</button></div>`;
  }else if(pend=='byes'){
-  h+=`<p>What happened?</p><div class="grid"><button class="wide" data-a="extra" data-v="Bye">Bye</button><button class="wide" data-a="extra" data-v="LB">Leg bye</button><button class="wide" data-a="cancel">Cancel</button></div>`;
+  h+=`<p>What happened?</p><div class="grid"><button type="button" class="wide" data-a="extra" data-v="Bye">Bye</button><button type="button" class="wide" data-a="extra" data-v="LB">Leg bye</button><button type="button" class="wide" data-a="cancel">Cancel</button></div>`;
  }else if(pend=='pen'){
-  h+=`<label>Penalty runs<input id="pr" type="number" inputmode="numeric" min="1" step="1"></label><div class="grid"><button class="main wide" data-a="pen">Add runs</button><button class="wide" data-a="cancel">Cancel</button></div>`;
+  h+=`<label>Penalty runs<input id="pr" type="number" inputmode="numeric" min="1" step="1"></label><div class="grid"><button type="button" class="main wide" data-a="pen">Add runs</button><button type="button" class="wide" data-a="cancel">Cancel</button></div>`;
  }else if(pend.startsWith('runs:')){
   const [v,k]=pend.slice(5).split('|');
-  h+=`<p>How many runs were completed before the run out?${k.includes('Wd')?' (The Wide / No ball run is added automatically)':''}</p><div class="grid">${[0,1,2,3,4,5,6].map(n=>`<button class="main" data-a="wk" data-v="${v}" data-k="${k}" data-n="${n}">${n}</button>`).join('')}<button class="wide" data-a="cancel">Cancel</button></div>`;
+  h+=`<p>How many runs were completed before the run out?${k.includes('Wd')?' (The Wide / No ball run is added automatically)':''}</p><div class="grid">${[0,1,2,3,4,5,6].map(n=>`<button type="button" class="main" data-a="wk" data-v="${v}" data-k="${k}" data-n="${n}">${n}</button>`).join('')}<button type="button" class="wide" data-a="cancel">Cancel</button></div>`;
  }else if(pend=='out'||pend=='hurt'||pend.startsWith('who:')){
-  const btn=(a,v,t,k='')=>`<button class="wide" data-a="${a}" data-v="${v}" data-k="${k}">${t}</button>`;
+  const btn=(a,v,t,k='')=>`<button type="button" class="wide" data-a="${a}" data-v="${v}" data-k="${k}">${t}</button>`;
   const t=pend.slice(4),who=[['s',S.s],['n',S.n]];
   h+=`<p>${pend=='out'?'How out?':pend=='hurt'?'Who is retired hurt?':'Who is out?'}</p><div class="grid">`;
   if(pend=='out')h+=['Bowled','Catch','LBW','Stumped','Hit wicket','Other rule'].map(x=>btn('wk','s',x,x)).join('')+btn('type','Run out','Run out')+btn('type','Run out (Wd/Nb)','Run out (on Wide / No ball)');
@@ -737,16 +719,16 @@ function draw(){
   else h+=(Array.isArray(who)?who:[]).map(x=>btn('who2',x[0],esc(x[1]),t)).join('');
   h+=btn('cancel','','Cancel')+'</div>';
  }else if(pend){
-  h+=`<p>${pend=='Wd'?'Wide':pend=='Nb'?'No ball':pend=='LB'?'Leg bye':'Bye'}: how many ${pend=='Bye'||pend=='LB'?'':'extra '}runs?</p><div class="grid">${(pend=='Bye'||pend=='LB'?[1,2,3,4]:[0,1,2,3,4,6]).map(n=>`<button class="main" data-a="add" data-v="${n}">${n}</button>`).join('')}<button class="wide" data-a="cancel">Cancel</button></div>`;
+  h+=`<p>${pend=='Wd'?'Wide':pend=='Nb'?'No ball':pend=='LB'?'Leg bye':'Bye'}: how many ${pend=='Bye'||pend=='LB'?'':'extra '}runs?</p><div class="grid">${(pend=='Bye'||pend=='LB'?[1,2,3,4]:[0,1,2,3,4,6]).map(n=>`<button type="button" class="main" data-a="add" data-v="${n}">${n}</button>`).join('')}<button type="button" class="wide" data-a="cancel">Cancel</button></div>`;
  }else{
-  h+=`<div class="grid">${[0,1,2,3,4,6].map(n=>`<button class="main" data-a="run" data-v="${n}">${n}</button>`).join('')}
-  <button data-a="extra" data-v="Wd">Wide</button><button data-a="extra" data-v="Nb">No ball</button><button data-a="menu" data-v="out">Out</button>
-  <button class="wide" data-a="menu" data-v="byes">Bye / Leg bye</button>
-  <button class="wide" data-a="menu" data-v="hurt">Retired hurt</button>
-  <button class="wide" data-a="menu" data-v="pen">Penalty run</button>
-  <button class="wide" data-a="swap">Swap strike</button></div>`;
+  h+=`<div class="grid">${[0,1,2,3,4,6].map(n=>`<button type="button" class="main" data-a="run" data-v="${n}">${n}</button>`).join('')}
+  <button type="button" data-a="extra" data-v="Wd">Wide</button><button type="button" data-a="extra" data-v="Nb">No ball</button><button type="button" data-a="menu" data-v="out">Out</button>
+  <button type="button" class="wide" data-a="menu" data-v="byes">Bye / Leg bye</button>
+  <button type="button" class="wide" data-a="menu" data-v="hurt">Retired hurt</button>
+  <button type="button" class="wide" data-a="menu" data-v="pen">Penalty run</button>
+  <button type="button" class="wide" data-a="swap">Swap strike</button></div>`;
  }
- h+=`<div class="grid"><button class="main wide" data-a="live">Publish Live Match</button><a class="wide" style="display:block;text-align:center;padding:12px;color:#b8f34a" href="${location.pathname}?live=1">View Public Scoreboard</a><button data-a="undo">Undo</button><button data-a="endinn">End innings</button><button data-a="new">New match</button><button data-a="delete" style="background:#a83239;color:#fff;border:0">Delete match</button></div>`;
+ h+=`<div class="grid"><button type="button" class="main wide" data-a="live">Publish Live Match</button><a class="wide" style="display:block;text-align:center;padding:12px;color:#b8f34a" href="${location.pathname}?live=1">View Public Scoreboard</a><button type="button" data-a="undo">Undo</button><button type="button" data-a="endinn">End innings</button><button type="button" data-a="new">New match</button><button type="button" data-a="delete" style="background:#a83239;color:#fff;border:0">Delete match</button></div>`;
  app.innerHTML=h;
 }
 const swap=()=>[S.s,S.n]=[S.n,S.s];
@@ -765,17 +747,17 @@ function ball(t){
 let adminPage='dashboard';
 function drawAdminDashboard(){
  adminPage='dashboard';setStaffMenuVisible(false);
- app.innerHTML=`<div class="brand"><button class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span><small style="display:block;font-size:.58em;letter-spacing:.16em;font-weight:600">CRICKET LIVE SCORING</small></div><button class="public-menu-btn" data-a="myaccount" aria-label="My Account">👤</button></div>
+ app.innerHTML=`<div class="brand"><button type="button" class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span><small style="display:block;font-size:.58em;letter-spacing:.16em;font-weight:600">CRICKET LIVE SCORING</small></div><button type="button" class="public-menu-btn" data-a="myaccount" aria-label="My Account">👤</button></div>
  <div class="rs-admin-head"><div class="rs-admin-icon">♛</div><div style="flex:1"><h2>Welcome, ${esc(currentDisplayName('Admin'))}</h2><p>${esc(firebase.auth().currentUser?.email||'Admin account')}</p></div><span class="live-pill">Admin</span></div>
  <div class="board" style="margin:8px 12px 18px;padding:10px 0"><div class="rs-admin-grid">
- <button class="rs-admin-tile green" data-a="startnew"><span>➕</span>Create Match</button>
- <button class="rs-admin-tile blue" data-a="allmatches"><span>☷</span>Manage Matches</button>
- <button class="rs-admin-tile purple" data-a="tournament"><span>🏆</span>Manage Tournament</button>
- <button class="rs-admin-tile gold" data-a="management"><span>👥</span>Manage Teams / Staff</button>
- <button class="rs-admin-tile red" data-a="allmatches"><span>▥</span>Points Table</button>
- <button class="rs-admin-tile cyan" data-a="management"><span>⚙️</span>Settings</button>
+ <button type="button" class="rs-admin-tile green" data-a="startnew"><span>➕</span>Create Match</button>
+ <button type="button" class="rs-admin-tile blue" data-a="allmatches"><span>☷</span>Manage Matches</button>
+ <button type="button" class="rs-admin-tile purple" data-a="tournament"><span>🏆</span>Manage Tournament</button>
+ <button type="button" class="rs-admin-tile gold" data-a="management"><span>👥</span>Manage Teams / Staff</button>
+ <button type="button" class="rs-admin-tile red" data-a="allmatches"><span>▥</span>Points Table</button>
+ <button type="button" class="rs-admin-tile cyan" data-a="management"><span>⚙️</span>Settings</button>
  </div></div>
- <section class="rs-quick"><h3>⚡ Quick Actions</h3><button class="wide" data-a="menulive">🔴 &nbsp; Go to Live Matches　›</button><button class="wide" data-a="menuschedule">▦ &nbsp; Go to Tournament Schedule　›</button><button class="wide" data-a="stafflogout" style="color:#b22">↪ &nbsp; Logout</button></section>`;
+ <section class="rs-quick"><h3>⚡ Quick Actions</h3><button type="button" class="wide" data-a="menulive">🔴 &nbsp; Go to Live Matches　›</button><button type="button" class="wide" data-a="menuschedule">▦ &nbsp; Go to Tournament Schedule　›</button><button type="button" class="wide" data-a="stafflogout" style="color:#b22">↪ &nbsp; Logout</button></section>`;
 }
 async function drawAllMatches(){
  adminPage='matches'; app.innerHTML='<div class="board"><h2>All Matches</h2><p>Loading match history…</p></div>';
@@ -784,27 +766,27 @@ async function drawAllMatches(){
   ms.forEach(ch=>{const v=ch.val()||{};const st=v.state||v;rows.push({id:ch.key,state:st,updatedAt:v.updatedAt||0});});
   ts.forEach(ch=>tours.push({id:ch.key,...(ch.val()||{})}));
   rows.sort((a,b)=>b.updatedAt-a.updatedAt);tours.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-  const cards=rows.map(m=>{const t=m.state.teams||[m.state.team1||'Team 1',m.state.team2||'Team 2'];const sc=(m.state.r??0)+'-'+(m.state.w??0);const status=m.state.done?'Completed':'Saved / Live';return `<div class="match-banner"><b>${esc(t[0]||'Team 1')} vs ${esc(t[1]||'Team 2')}</b><p>${esc(m.state.tn||'Cricket Match')} · ${sc} · ${esc(over(m.state.balls||0))} overs · ${status}</p><div class="grid" style="grid-template-columns:1fr 1fr"><button class="main" data-a="editmatch" data-id="${esc(m.id)}">Edit Match</button><button data-a="deletematch" data-id="${esc(m.id)}" style="background:#a83239;color:white;border:0">Delete</button></div></div>`}).join('');
-  const tournamentCards=tours.map(t=>`<div class="match-banner"><b>🏆 ${esc(t.name||'Tournament')}</b><p>${esc(t.format||'')} · ${esc(t.venue||'')} · ${esc(t.startDate||'')}</p><p>${Object.keys(t.teams||{}).length} Teams · ${Object.keys(t.fixtures||{}).length} Matches</p><div class="grid" style="grid-template-columns:1fr 1fr"><button class="main" data-a="edittournament" data-id="${esc(t.id)}">Edit Tournament</button><button data-a="deletetournament" data-id="${esc(t.id)}" style="background:#a83239;color:white;border:0">Delete</button></div></div>`).join('');
-  app.innerHTML=`<div class="brand"><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">ADMIN MANAGE</div></div><div class="board"><button class="sm" data-a="dashboard">← Dashboard</button><h2>All Matches (${rows.length})</h2>${cards||'<p>No saved matches found.</p>'}<hr><h2>Tournaments (${tours.length})</h2>${tournamentCards||'<p>No tournaments found.</p>'}</div>`;
- }catch(e){app.innerHTML=`<div class="board"><button class="sm" data-a="dashboard">← Dashboard</button><h2>All Matches</h2><p role="status">Could not load records: ${esc(e.message)}</p></div>`}
+  const cards=rows.map(m=>{const t=m.state.teams||[m.state.team1||'Team 1',m.state.team2||'Team 2'];const sc=(m.state.r??0)+'-'+(m.state.w??0);const status=m.state.done?'Completed':'Saved / Live';return `<div class="match-banner"><b>${esc(t[0]||'Team 1')} vs ${esc(t[1]||'Team 2')}</b><p>${esc(m.state.tn||'Cricket Match')} · ${sc} · ${esc(over(m.state.balls||0))} overs · ${status}</p><div class="grid" style="grid-template-columns:1fr 1fr"><button type="button" class="main" data-a="editmatch" data-id="${esc(m.id)}">Edit Match</button><button type="button" data-a="deletematch" data-id="${esc(m.id)}" style="background:#a83239;color:white;border:0">Delete</button></div></div>`}).join('');
+  const tournamentCards=tours.map(t=>`<div class="match-banner"><b>🏆 ${esc(t.name||'Tournament')}</b><p>${esc(t.format||'')} · ${esc(t.venue||'')} · ${esc(t.startDate||'')}</p><p>${Object.keys(t.teams||{}).length} Teams · ${Object.keys(t.fixtures||{}).length} Matches</p><div class="grid" style="grid-template-columns:1fr 1fr"><button type="button" class="main" data-a="edittournament" data-id="${esc(t.id)}">Edit Tournament</button><button type="button" data-a="deletetournament" data-id="${esc(t.id)}" style="background:#a83239;color:white;border:0">Delete</button></div></div>`).join('');
+  app.innerHTML=`<div class="brand"><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">ADMIN MANAGE</div></div><div class="board"><button type="button" class="sm" data-a="dashboard">← Dashboard</button><h2>All Matches (${rows.length})</h2>${cards||'<p>No saved matches found.</p>'}<hr><h2>Tournaments (${tours.length})</h2>${tournamentCards||'<p>No tournaments found.</p>'}</div>`;
+ }catch(e){app.innerHTML=`<div class="board"><button type="button" class="sm" data-a="dashboard">← Dashboard</button><h2>All Matches</h2><p role="status">Could not load records: ${esc(e.message)}</p></div>`}
 }
 async function editTournamentForm(id){
  const snap=await liveDb.ref('tournaments/'+id).once('value');if(!snap.exists()){alert('Tournament nahi mila');return}
  const t=snap.val()||{};activeTournamentId=id;
- app.innerHTML=`<div class="brand"><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">EDIT TOURNAMENT</div></div><div class="board"><button class="sm" data-a="allmatches">← Back</button><h2>Edit Tournament</h2><label>Tournament name<input id="editTourName" value="${esc(t.name||'')}"></label><label>Venue<input id="editTourVenue" value="${esc(t.venue||'')}"></label><label>Start date<input id="editTourDate" type="date" value="${esc(t.startDate||'')}"></label><label>Format<select id="editTourFormat">${['T10','T20','ODI','Test','Other'].map(x=>`<option ${t.format===x?'selected':''}>${x}</option>`).join('')}</select></label><button class="main wide" data-a="updatetournament">Save Changes</button></div>`;
+ app.innerHTML=`<div class="brand"><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">EDIT TOURNAMENT</div></div><div class="board"><button type="button" class="sm" data-a="allmatches">← Back</button><h2>Edit Tournament</h2><label>Tournament name<input id="editTourName" value="${esc(t.name||'')}"></label><label>Venue<input id="editTourVenue" value="${esc(t.venue||'')}"></label><label>Start date<input id="editTourDate" type="date" value="${esc(t.startDate||'')}"></label><label>Format<select id="editTourFormat">${['T10','T20','ODI','Test','Other'].map(x=>`<option ${t.format===x?'selected':''}>${x}</option>`).join('')}</select></label><button type="button" class="main wide" data-a="updatetournament">Save Changes</button></div>`;
 }
 function drawManagement(){
  adminPage='management';
- app.innerHTML=`<div class="brand"><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">MANAGEMENT</div></div><div class="board"><button class="sm" data-a="dashboard">← Dashboard</button><h2>Add Management</h2><p>Manager accounts require a Firebase permission-rules update before they can safely score matches. The current database rules allow only the main admin to write match data.</p><label>Manager email<input id="managerEmail" type="email" placeholder="manager@example.com"></label><label>Temporary password<input id="managerPass" type="password" minlength="6" placeholder="At least 6 characters"></label><button class="main wide" data-a="createmanager">Create Manager Login</button><p id="managerNote" role="status">Do not share your own admin password.</p></div>`;
+ app.innerHTML=`<div class="brand"><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">MANAGEMENT</div></div><div class="board"><button type="button" class="sm" data-a="dashboard">← Dashboard</button><h2>Add Management</h2><p>Manager accounts require a Firebase permission-rules update before they can safely score matches. The current database rules allow only the main admin to write match data.</p><label>Manager email<input id="managerEmail" type="email" placeholder="manager@example.com"></label><label>Temporary password<input id="managerPass" type="password" minlength="6" placeholder="At least 6 characters"></label><button type="button" class="main wide" data-a="createmanager">Create Manager Login</button><p id="managerNote" role="status">Do not share your own admin password.</p></div>`;
 }
 let activeTournamentId='';
 function drawTournament(){
  adminPage='tournament';
  app.innerHTML=`<div class="brand"><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">TOURNAMENTS</div></div>
- <div class="board"><button class="sm" data-a="dashboard">← Dashboard</button><h2>Tournaments</h2>
+ <div class="board"><button type="button" class="sm" data-a="dashboard">← Dashboard</button><h2>Tournaments</h2>
  <p>Create a tournament, add teams and prepare IPL-style fixtures.</p>
- <button class="main wide" data-a="newtournament">＋ Create Tournament</button>
+ <button type="button" class="main wide" data-a="newtournament">＋ Create Tournament</button>
  <div id="tournamentList"><p>Loading tournaments…</p></div></div>`;
  loadTournamentList();
 }
@@ -814,12 +796,12 @@ async function loadTournamentList(){
   const snap=await liveDb.ref('tournaments').once('value'), rows=[];
   snap.forEach(ch=>rows.push({id:ch.key,...(ch.val()||{})}));
   rows.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-  host.innerHTML=rows.length?rows.map(t=>`<div class="match-banner"><b>${esc(t.name||'Tournament')}</b><p>${esc(t.format||'')} · ${esc(t.venue||'')} · ${esc(t.startDate||'')}</p><button class="main wide" data-a="opentournament" data-id="${esc(t.id)}">Open Tournament</button></div>`).join(''):'<p>No tournaments yet. Create your first tournament.</p>';
+  host.innerHTML=rows.length?rows.map(t=>`<div class="match-banner"><b>${esc(t.name||'Tournament')}</b><p>${esc(t.format||'')} · ${esc(t.venue||'')} · ${esc(t.startDate||'')}</p><button type="button" class="main wide" data-a="opentournament" data-id="${esc(t.id)}">Open Tournament</button></div>`).join(''):'<p>No tournaments yet. Create your first tournament.</p>';
  }catch(e){host.innerHTML='<p role="status">Could not load tournaments: '+esc(e.message)+'</p>'}
 }
 function drawNewTournament(){
  adminPage='tournament';
- app.innerHTML=`<div class="brand"><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">NEW TOURNAMENT</div></div><div class="board"><button class="sm" data-a="tournament">← Tournaments</button><h2>Create Tournament</h2><label>Tournament name<input id="tourName" placeholder="e.g. Rajkusum Premier League"></label><label>Venue<input id="tourVenue" placeholder="Ground / city"></label><label>Start date<input id="tourDate" type="date"></label><label>Format<select id="tourFormat"><option>T10</option><option selected>T20</option><option>ODI</option><option>Test</option><option>Other</option></select></label><button class="main wide" data-a="savetournament">Save Tournament</button></div>`;
+ app.innerHTML=`<div class="brand"><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">NEW TOURNAMENT</div></div><div class="board"><button type="button" class="sm" data-a="tournament">← Tournaments</button><h2>Create Tournament</h2><label>Tournament name<input id="tourName" placeholder="e.g. Rajkusum Premier League"></label><label>Venue<input id="tourVenue" placeholder="Ground / city"></label><label>Start date<input id="tourDate" type="date"></label><label>Format<select id="tourFormat"><option>T10</option><option selected>T20</option><option>ODI</option><option>Test</option><option>Other</option></select></label><button type="button" class="main wide" data-a="savetournament">Save Tournament</button></div>`;
 }
 async function openTournament(id){
  activeTournamentId=id; adminPage='tournamentdetail';
@@ -827,14 +809,14 @@ async function openTournament(id){
  try{
   const snap=await liveDb.ref('tournaments/'+id).once('value'); if(!snap.exists()){drawTournament();return}
   const t=snap.val()||{}, teams=t.teams||{}, fixtures=t.fixtures||{};
-  const teamRows=Object.entries(teams).map(([key,v])=>`<div class="match-banner">${esc(v.name||'Team')} <button class="sm" data-a="removeteam" data-id="${esc(key)}">Remove</button></div>`).join('');
-  const fixtureRows=Object.entries(fixtures).sort((a,b)=>(a[1].date||'').localeCompare(b[1].date||'')).map(([key,f])=>`<div class="match-banner"><b>${esc(f.team1||'')} vs ${esc(f.team2||'')}</b><p>${esc(f.date||'Date TBD')} · ${esc(f.time||'')} · ${esc(f.venue||t.venue||'')}</p><span class="badge">${esc(f.status||'Upcoming')}</span><button class="main wide" data-a="startfixture" data-id="${esc(key)}">Start Scoring</button></div>`).join('');
+  const teamRows=Object.entries(teams).map(([key,v])=>`<div class="match-banner">${esc(v.name||'Team')} <button type="button" class="sm" data-a="removeteam" data-id="${esc(key)}">Remove</button></div>`).join('');
+  const fixtureRows=Object.entries(fixtures).sort((a,b)=>(a[1].date||'').localeCompare(b[1].date||'')).map(([key,f])=>`<div class="match-banner"><b>${esc(f.team1||'')} vs ${esc(f.team2||'')}</b><p>${esc(f.date||'Date TBD')} · ${esc(f.time||'')} · ${esc(f.venue||t.venue||'')}</p><span class="badge">${esc(f.status||'Upcoming')}</span><button type="button" class="main wide" data-a="startfixture" data-id="${esc(key)}">Start Scoring</button></div>`).join('');
   const standings=Object.values(teams).map(x=>({name:x.name||'',played:0,won:0,lost:0,points:0})).map(x=>`<tr><td>${esc(x.name)}</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>`).join('');
-  app.innerHTML=`<div class="brand"><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">TOURNAMENT</div></div><div class="board"><button class="sm" data-a="tournament">← All Tournaments</button><h2>${esc(t.name||'Tournament')}</h2><p>${esc(t.format||'')} · ${esc(t.venue||'')} · ${esc(t.startDate||'')}</p>
-  <h3>Teams (${Object.keys(teams).length})</h3><label>Team name<input id="newTeamName" placeholder="Enter team name"></label><button class="main wide" data-a="addteam">＋ Add Team</button>${teamRows||'<p>No teams added yet.</p>'}
-  <hr><h3>Match Schedule</h3><label>Team 1<select id="fixtureTeam1"><option value="">Select team</option>${Object.entries(teams).map(([k,v])=>`<option value="${esc(k)}">${esc(v.name||'Team')}</option>`).join('')}</select></label><label>Team 2<select id="fixtureTeam2"><option value="">Select team</option>${Object.entries(teams).map(([k,v])=>`<option value="${esc(k)}">${esc(v.name||'Team')}</option>`).join('')}</select></label><label>Match date<input id="fixtureDate" type="date"></label><label>Match time<input id="fixtureTime" type="time"></label><label>Venue<input id="fixtureVenue" placeholder="${esc(t.venue||'Match venue')}"></label><button class="main wide" data-a="addfixture">＋ Add Match Fixture</button>${fixtureRows||'<p>No fixtures scheduled yet.</p>'}
+  app.innerHTML=`<div class="brand"><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">TOURNAMENT</div></div><div class="board"><button type="button" class="sm" data-a="tournament">← All Tournaments</button><h2>${esc(t.name||'Tournament')}</h2><p>${esc(t.format||'')} · ${esc(t.venue||'')} · ${esc(t.startDate||'')}</p>
+  <h3>Teams (${Object.keys(teams).length})</h3><label>Team name<input id="newTeamName" placeholder="Enter team name"></label><button type="button" class="main wide" data-a="addteam">＋ Add Team</button>${teamRows||'<p>No teams added yet.</p>'}
+  <hr><h3>Match Schedule</h3><label>Team 1<select id="fixtureTeam1"><option value="">Select team</option>${Object.entries(teams).map(([k,v])=>`<option value="${esc(k)}">${esc(v.name||'Team')}</option>`).join('')}</select></label><label>Team 2<select id="fixtureTeam2"><option value="">Select team</option>${Object.entries(teams).map(([k,v])=>`<option value="${esc(k)}">${esc(v.name||'Team')}</option>`).join('')}</select></label><label>Match date<input id="fixtureDate" type="date"></label><label>Match time<input id="fixtureTime" type="time"></label><label>Venue<input id="fixtureVenue" placeholder="${esc(t.venue||'Match venue')}"></label><button type="button" class="main wide" data-a="addfixture">＋ Add Match Fixture</button>${fixtureRows||'<p>No fixtures scheduled yet.</p>'}
   <hr><h3>Points Table</h3><p>Standings will update as tournament match results are recorded.</p><table><tr><th>Team</th><th>Played</th><th>Won</th><th>Lost</th><th>Pts</th></tr>${standings||'<tr><td colspan="5">Add teams to begin.</td></tr>'}</table></div>`;
- }catch(e){app.innerHTML='<div class="board"><button data-a="tournament">Back</button><p role="status">'+esc(e.message)+'</p></div>'}
+ }catch(e){app.innerHTML='<div class="board"><button type="button" data-a="tournament">Back</button><p role="status">'+esc(e.message)+'</p></div>'}
 }
 function drawAdminLogin(error=''){
  app.innerHTML=`<div class="brand" style="margin:0 -18px 18px;border-radius:0 0 18px 18px"><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">ADMIN</div></div>
@@ -842,7 +824,7 @@ function drawAdminLogin(error=''){
  <p>Scoring controls sirf authorized admin ke liye hain.</p>
  <label>Admin email<input id="adminEmail" type="email" autocomplete="username" placeholder="admin@example.com"></label>
  <label>Password<input id="adminPassword" type="password" autocomplete="current-password" placeholder="Password"></label>
- <button class="main wide" data-a="adminlogin">Login to Admin Panel</button>
+ <button type="button" class="main wide" data-a="adminlogin">Login to Admin Panel</button>
  ${error?`<p role="status">${esc(error)}</p>`:''}
  <p><small>Public scoreboard dekhne ke liye <a style="color:#b8f34a" href="${location.pathname}">Public page</a> open karein.</small></p></div>`;
 }
@@ -960,7 +942,7 @@ document.addEventListener('click',async e=>{
  if(a=='startnew'){S=null;past=[];try{history.replaceState({rajkusumScore:false},'',location.pathname+'?account=1')}catch(routeErr){}setup();return}
  if(a=='editmatch'){
   try{const snap=await liveDb.ref('matches/'+el.dataset.id).once('value');if(!snap.exists()){msg='Match record not found.';await drawAllMatches();return;}const val=snap.val();S=normalizeMatchState(JSON.parse(JSON.stringify(val.state||val)));S.matchId=el.dataset.id;S=normalizeMatchState(S);past=[];draw();renderAdminBar();}
-  catch(err){app.innerHTML='<div class="board"><p role="status">'+esc(err.message)+'</p><button data-a="allmatches">Back</button></div>';}return;
+  catch(err){app.innerHTML='<div class="board"><p role="status">'+esc(err.message)+'</p><button type="button" data-a="allmatches">Back</button></div>';}return;
  }
  if(a=='deletematch'){
   if(!confirm('Is match ko permanently delete karna hai? Public scoreboard se bhi remove ho jayega.'))return;
@@ -1017,7 +999,7 @@ document.addEventListener('click',async e=>{
    const id=S.matchId;
    await Promise.all([liveDb.ref('matches/'+id).remove(),liveDb.ref('liveMatches/'+id).remove()]);
    S=null;past=[];pend='';try{localStorage.removeItem(KEY)}catch(e){}
-   app.innerHTML='<div class="board"><h2>Match deleted</h2><p>Match public scoreboard se bhi remove ho gaya.</p><button class="main wide" data-a="new">Create new match</button></div>';return;
+   app.innerHTML='<div class="board"><h2>Match deleted</h2><p>Match public scoreboard se bhi remove ho gaya.</p><button type="button" class="main wide" data-a="new">Create new match</button></div>';return;
   }
  }
  else if(a=='extra')pend=v;
@@ -1030,7 +1012,7 @@ document.addEventListener('click',async e=>{
  else if(a=='start'){
   const g=i=>document.getElementById(i).value.trim();
   S=Object.assign(fresh(),{...toss(g),matchId:makeId(),overs:Math.max(1,parseInt(g('o'))||6),size:Math.max(2,parseInt(g('p'))||11),x:+g('x'),inn:0});if(window._selectedFixture){S.tournamentId=window._selectedFixture.tournamentId;S.fixtureId=window._selectedFixture.fixtureId;window._selectedFixture=null;}past=[];
-  try{scoreMode=true;scoreBackGuardReady=false;armScoreBackGuard()}catch(routeErr){}
+  scoreMode=true;scoreBackGuardReady=true;
  }else if(a=='name'||a=='pick'){
   const i=document.getElementById('name'),key=k||i.dataset.k,val=(v||i.value).trim();
   if(!val)return;
@@ -1065,7 +1047,7 @@ document.addEventListener('click',async e=>{
 function renderAdminBar(){
  const box=document.getElementById('auth');
  if(!adminMode||!firebase.auth||!firebase.auth().currentUser){box.innerHTML='';return;}
- box.innerHTML='<div style="display:flex;justify-content:flex-end;gap:8px"><span style="color:#9bb0a2;font-size:.8rem;align-self:center">Admin: '+esc(firebase.auth().currentUser.email||'Signed in')+'</span><button class="sm" data-x="logout">Logout</button></div>';
+ box.innerHTML='<div style="display:flex;justify-content:flex-end;gap:8px"><span style="color:#9bb0a2;font-size:.8rem;align-self:center">Admin: '+esc(firebase.auth().currentUser.email||'Signed in')+'</span><button type="button" class="sm" data-x="logout">Logout</button></div>';
  box.onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x==='logout'){await firebase.auth().signOut();S=null;box.innerHTML='';drawAdminLogin();}};
 }
 if(accountMode){S=null;document.getElementById('auth').style.display='none';initPublicFirebase().then(()=>drawMyAccount()).catch(err=>{app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">'+esc(err.message)+'</p>'});}
