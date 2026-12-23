@@ -378,11 +378,12 @@ const accountMode=params.get("account")==="1";
 let adminMode=params.get("admin")==="1";
 const makeId=()=>Math.random().toString(36).slice(2,7)+Date.now().toString(36);
 function hasFirebaseConfig(){
- return FIREBASE_CONFIG.apiKey!=="PASTE_API_KEY" &&
-        FIREBASE_CONFIG.projectId!=="PASTE_PROJECT_ID" &&
-        FIREBASE_CONFIG.appId!=="PASTE_APP_ID";
+ return !!FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey!=="demo" &&
+        !!FIREBASE_CONFIG.projectId && FIREBASE_CONFIG.projectId!=="PASTE_PROJECT_ID" &&
+        !!FIREBASE_CONFIG.appId && FIREBASE_CONFIG.appId!=="demo";
 }
 async function initFirebase(){
+ if(!window.firebase || !firebase.auth || !firebase.database) throw new Error('Firebase SDK load nahi hua. Internet connection check karein.');
  if(!hasFirebaseConfig()) throw new Error("Firebase config abhi add nahi hua. Setup guide follow karo.");
  if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
  liveDb=firebase.database(); fbReady=true;
@@ -390,6 +391,7 @@ async function initFirebase(){
  if(!firebase.auth().currentUser) throw new Error("Login required.");
 }
 async function initPublicFirebase(){
+ if(!window.firebase || !firebase.auth || !firebase.database) throw new Error('Firebase SDK load nahi hua. Internet connection check karke reload karein.');
  if(!hasFirebaseConfig()) throw new Error("Firebase configuration abhi add nahi hua. Admin ko Firebase setup complete karna hoga.");
  if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
  liveDb=firebase.database(); fbReady=true;
@@ -510,8 +512,8 @@ async function resolveSignedInRole(){
  try{
   const profileSnap=await liveDb.ref('staffProfiles/'+user.uid).once('value');
   const profile=profileSnap.val()||{};
+  if(profile.active===true && profile.role==='scorer')return window.cbRole='scorer';
   if(profile.active===false)return window.cbRole='user';
-  if(profile.role==='scorer')return window.cbRole='scorer';
   const snap=await liveDb.ref('managerRoles/'+user.uid).once('value');
   if(snap.val()===true)return window.cbRole='manager';
  }catch(e){}
@@ -882,7 +884,7 @@ async function setStaff(btn){
  if(await resolveSignedInRole()!=='admin')return;
  if(btn.dataset.on==='0'&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Sure? Tap again';return;}
  const id=btn.dataset.staff,on=btn.dataset.on==='1';
- try{await liveDb.ref('managerRoles/'+id).set(on?true:null);await liveDb.ref('staffProfiles/'+id+'/active').set(on);drawManagement(on?'Access wapas de diya.':'Access hata diya.');}
+ try{await liveDb.ref('staffProfiles/'+id+'/active').set(on);drawManagement(on?'Access wapas de diya.':'Access hata diya.');}
  catch(e){drawManagement('Nahi hua: '+e.message);}
 }
 async function hireStaff(){
@@ -897,7 +899,7 @@ async function hireStaff(){
   await helper.auth().setPersistence(firebase.auth.Auth.Persistence.NONE);
   user=(await helper.auth().createUserWithEmailAndPassword(email,password)).user;
   await liveDb.ref('staffProfiles/'+user.uid).set({name,email,role:'scorer',active:true,createdAt:Date.now()});
-  await liveDb.ref('managerRoles/'+user.uid).set(true);
+  // Scorer accounts must never receive managerRoles privileges.
   await helper.auth().signOut();
   drawManagement(name+' ko hire kar liya.');
  }catch(e){
@@ -1219,9 +1221,7 @@ else{
 <script>
 // Admin-only navigation is rendered after successful Firebase email/password login.
 </script>
-<div style="position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:10000;display:flex;gap:6px">
-<button class="sm" onclick="location.reload()">Home</button>
-<button class="sm" onclick="document.body.classList.remove('spectator-view');S=normalizeMatchState(JSON.parse(JSON.stringify(DEMO)));past=[];draw()">Scorer</button></div>
+
 <script>window.addEventListener('click',e=>{const l=e.target.closest('a[href^="?match="]');if(l){e.preventDefault();watchLiveMatch(new URLSearchParams(l.getAttribute('href')).get('match'));return}
 const a=e.target.closest('[data-a]')?.dataset.a;
 if(a!=='publichome'&&a!=='myaccount')return;e.stopImmediatePropagation();e.preventDefault();closePublicMenu();
