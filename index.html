@@ -534,9 +534,10 @@ function drawScorerDashboard(){
  app.innerHTML=`<div class="brand"><button type="button" class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name" data-a="publichome" role="link" tabindex="0">RAJKUSUM <span>SPORTS</span></div><button type="button" class="public-menu-btn" data-a="myaccount" aria-label="My Account">👤</button></div>
  <div class="rs-admin-head"><div class="rs-admin-icon">🏏</div><div style="flex:1"><h2>Welcome, ${esc(currentDisplayName('Scorer'))}</h2><p>Scorer access</p></div><span class="live-pill">Scorer</span></div>
  <div class="board" style="margin:8px 12px 18px;padding:10px 0"><div class="rs-admin-grid">
- <button type="button" class="rs-admin-tile green" data-a="startnew"><span>➕</span>Start New Match</button>
- <button type="button" class="rs-admin-tile blue" data-a="menulive"><span>🔴</span>Live Matches</button>
- <button type="button" class="rs-admin-tile purple" data-a="menuschedule"><span>🏆</span>Tournament Schedule</button>
+ <button type="button" class="rs-admin-tile green" data-a="startnew"><span>➕</span>Create Match</button>
+ <button type="button" class="rs-admin-tile blue" data-a="allmatches"><span>☷</span>Manage Matches</button>
+ <button type="button" class="rs-admin-tile purple" data-a="tournament"><span>🏆</span>Manage Tournament</button>
+ <button type="button" class="rs-admin-tile gold" data-a="menulive"><span>🔴</span>Live Matches</button>
  <button type="button" class="rs-admin-tile cyan" data-a="stafflogout"><span>↪</span>Logout</button>
  </div></div>`;
 }
@@ -762,7 +763,7 @@ function ballList(){
 }
 function draw(){
  drawMain();
- if(window.cbRole!=='admin')app.querySelector('[data-a="delete"]')?.remove();
+ if(!['admin','scorer'].includes(window.cbRole))app.querySelector('[data-a="delete"]')?.remove();
  if(!S||/^(ren:|liveurl|share|card)/.test(pend))return;
  const T=S.teams,v=window.cbScorer||'';
  const tab=(k,l)=>'<button type="button" class="'+(v===k?'on':'')+'" onclick="event.stopPropagation();window.cbScorer=window.cbScorer===\''+k+'\'?\'\':\''+k+'\';draw()">'+l+'</button>';
@@ -1104,9 +1105,9 @@ document.addEventListener('click',async e=>{
   return;
  }
  if(a=='dashboard'){const r=await resolveSignedInRole();if(r==='admin')drawAdminDashboard();else if(r==='manager')drawManagerDashboard();else if(r==='scorer')drawScorerDashboard();else drawMyAccount();return}
- if(a=='allmatches'){if(await resolveSignedInRole()!=='admin'){alert('Sirf Admin access kar sakta hai.');return;}await drawAllMatches();return}
+ if(a=='allmatches'){if(!['admin','scorer'].includes(await resolveSignedInRole())){alert('Staff access zaroori hai.');return;}await drawAllMatches();return}
  if(a=='management'){if(await resolveSignedInRole()!=='admin'){alert('Sirf Admin access kar sakta hai.');return;}drawManagement();return}
- if(a=='tournament'){if(await resolveSignedInRole()!=='admin'){alert('Sirf Admin access kar sakta hai.');return;}drawTournament();return}
+ if(a=='tournament'){if(!['admin','scorer'].includes(await resolveSignedInRole())){alert('Staff access zaroori hai.');return;}drawTournament();return}
  if(a=='startnew'){const role=await resolveSignedInRole();if(!['admin','manager','scorer'].includes(role)){drawMyAccount('Match create karne ke liye staff login zaroori hai.');return;}S=null;past=[];try{history.replaceState({rajkusumScore:false},'',location.pathname+'?account=1')}catch(routeErr){}setup();return}
  if(a=='editmatch'){
   try{const snap=await liveDb.ref('matches/'+el.dataset.id).once('value');if(!snap.exists()){msg='Match record not found.';await drawAllMatches();return;}const val=snap.val();S=normalizeMatchState(JSON.parse(JSON.stringify(val.state||val)));S.matchId=el.dataset.id;S=normalizeMatchState(S);past=[];draw();renderAdminBar();}
