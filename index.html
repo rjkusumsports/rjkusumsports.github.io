@@ -401,9 +401,14 @@ async function initPublicFirebase(){
  await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.NONE);
 }
 async function publishLive(){
- if(!fbReady || !firebase.auth().currentUser || !S || !S.matchId || spectatorId) return;
+ // Do not silently skip a live publish just because the Firebase-ready flag
+ // has not been set yet. Scoring may begin before the auth/init callback.
+ if(!S || !S.matchId || spectatorId || publicMode) return;
+ await initFirebase();
+ const user=firebase.auth().currentUser;
+ if(!user) throw new Error("Login required to publish live score.");
  const updatedAt=Date.now();
- const uid=firebase.auth().currentUser.uid;
+ const uid=user.uid;
  const teams=S.teams||["Team 1","Team 2"];
  const score=(S.r||0)+"-"+(S.w||0);
  const overs=Math.floor((S.balls||0)/6)+"."+((S.balls||0)%6);
@@ -589,10 +594,10 @@ async function showPublicMatches(){
     overs:Math.floor((state.balls||0)/6)+'.'+((state.balls||0)%6),
     tournament:state.tn||prev.tournament||'Cricket Match',
     updatedAt:packet.updatedAt||state._savedAt||prev.updatedAt||0,
-    status:(state.done===true || String(state.status||packet.status||prev.status||'').toLowerCase()==='completed')?'completed':(prev.status||packet.status||'live'),
+    status:state.done?'completed':(prev.status||'live'),
     s1:(state.inn?(state.first??0)+(state.card1?'-'+state.card1.w:'')+(state.card1?' ('+Math.floor(state.card1.balls/6)+'.'+state.card1.balls%6+')':''):(state.r??0)+'-'+(state.w??0)+' ('+Math.floor((state.balls||0)/6)+'.'+((state.balls||0)%6)+')'),
     s2:state.inn?(state.r??0)+'-'+(state.w??0)+' ('+Math.floor((state.balls||0)/6)+'.'+((state.balls||0)%6)+')':'',
-    result:(state.done===true || String(state.status||packet.status||prev.status||'').toLowerCase()==='completed')?(state.r>=state.target?(teams[1]||'Team 2')+' won by '+(state.size-1-state.w)+' wkts':state.r==state.first?'Match tie':(teams[0]||'Team 1')+' won by '+(state.first-state.r)+' runs')+(state.superOver?' (Super Over)':''):(prev.result||'')
+    result:state.done?(state.r>=state.target?(teams[1]||'Team 2')+' won by '+(state.size-1-state.w)+' wkts':state.r==state.first?'Match tie':(teams[0]||'Team 1')+' won by '+(state.first-state.r)+' runs')+(state.superOver?' (Super Over)':''):''
    });
   });
   allMatches=Array.from(merged.values()).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
@@ -659,8 +664,11 @@ const save=()=>{
   if(S)S._savedAt=Date.now();
   localStorage.setItem(KEY,JSON.stringify({S,past}));
  }catch(e){msg='Local save error: '+(e.message||'storage unavailable');}
- if(S&&S.matchId&&fbReady&&!spectatorId){
-  publishLive().catch(e=>{msg='Live sync error: '+e.message;});
+ if(S&&S.matchId&&!spectatorId&&!publicMode){
+  publishLive().catch(e=>{
+   msg='Live sync error: '+e.message;
+   console.error('RAJKUSUM SPORTS live sync failed:',e);
+  });
  }
 };
 const keep=()=>{past.push(JSON.stringify(S));if(past.length>200)past.shift()};
