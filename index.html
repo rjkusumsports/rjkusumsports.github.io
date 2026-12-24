@@ -889,6 +889,28 @@ function ballList(){
  const T=S.teams||['Team 1','Team 2'];
  return (S.hist||[]).slice().reverse().map(x=>'<div class="cb-card cb-ball"><b>'+esc(x.o)+'</b>'+chip(esc(x.t))+'<span>'+esc(x.b?x.b+' to ':'')+esc(x.s||'')+'<small>'+esc(T[x.i]||'')+'</small></span></div>').join('')||'<div class="cb-card">No balls recorded yet.</div>';
 }
+
+function completedResultText(){
+ const T=S.teams||['Team 1','Team 2'];
+ if(S.r>=S.target)return T[1]+' won by '+(S.size-1-S.w)+' wickets';
+ if(S.r==S.first)return 'Match tied';
+ return T[0]+' won by '+(S.first-S.r)+' runs';
+}
+function shareCompletedResult(){
+ const text='🏆 RAJKUSUM SPORTS\n'+(S.tn||'Cricket Match')+'\n'+(S.teams||[]).join(' vs ')+'\n'+
+  (S.teams?.[0]||'Team 1')+': '+(S.card1?S.card1.r+'-'+S.card1.w:'—')+'\n'+
+  (S.teams?.[1]||'Team 2')+': '+S.r+'-'+S.w+' ('+over(S.balls)+')\n'+completedResultText();
+ if(navigator.share){navigator.share({title:'Match Result - RAJKUSUM SPORTS',text}).catch(()=>{});}
+ else if(navigator.clipboard){navigator.clipboard.writeText(text).then(()=>alert('Result copied. WhatsApp par share kar sakte hain.')).catch(()=>alert(text));}
+ else alert(text);
+}
+function downloadCompletedScorecard(){
+ const body=fullCards();
+ const w=window.open('','_blank');
+ if(!w){alert('PDF ke liye browser pop-up allow karein.');return;}
+ w.document.write('<!doctype html><html><head><title>RAJKUSUM SPORTS Scorecard</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:14px Arial,sans-serif;color:#222;padding:20px}h1{color:#e87516}table{width:100%;border-collapse:collapse;margin:10px 0 20px}td,th{border:1px solid #bbb;padding:7px;text-align:left}th{background:#eee}.board{margin-bottom:18px}</style></head><body><h1>RAJKUSUM SPORTS</h1><h2>Match Result</h2><h3>'+completedResultText()+'</h3>'+body+'<script>window.onload=()=>window.print()<\\/script></body></html>');
+ w.document.close();
+}
 function draw(){
  drawMain();
  if(!['admin','scorer'].includes(window.cbRole))app.querySelector('[data-a="delete"]')?.remove();
@@ -906,8 +928,26 @@ function drawMain(){
  if(pend=='share'){app.innerHTML=`<label>Score message<textarea id="sh" rows="14" readonly style="width:100%;font:inherit;color:var(--fg);background:var(--card)">${esc(shareText())}</textarea></label><div class="grid"><button type="button" class="main wide" data-a="copy">Copy</button><button type="button" class="wide" data-a="cancel">Back</button></div>`;return}
  if(pend=='card'){app.innerHTML=info()+fullCards()+'<button type="button" data-a="cancel">Back</button>';return}
  if(S.done){
-  const res=S.r>=S.target?`${esc(T[1])} won by ${S.size-1-S.w} wickets`:S.r==S.first?'Match tie':`${esc(T[0])} won by ${S.first-S.r} runs`;
-  app.innerHTML=info()+`<div class="board"><h1>${res}</h1><p>${esc(T[0])}: ${S.first}<br>${esc(T[1])}: ${S.r}/${S.w} (${over(S.balls)})</p></div><div class="grid">${S.r==S.first?'<button type="button" class="main wide" onclick="event.stopPropagation();startSuperOver()">⚡ Super Over</button>':''}<button type="button" data-a="undo">Undo</button><button type="button" data-a="new">New match</button><button type="button" data-a="delete" style="background:#a83239;color:#fff;border:0">Delete match</button></div>`;
+  if(S.matchId && fbReady && firebase.auth().currentUser && !spectatorId){ publishLive().catch(e=>{msg='Result sync error: '+e.message;}); }
+  const res=esc(completedResultText());
+  const first=S.card1||{r:S.first||0,w:0,balls:0};
+  const second=S;
+  const overs1=over(first.balls||0),overs2=over(second.balls||0);
+  app.innerHTML=info()+`<div class="board" style="text-align:center;padding:22px 16px;border-top:4px solid #e87516">
+   <div style="font-size:42px">🏆</div><div style="font-size:12px;letter-spacing:.18em;color:#e87516;font-weight:800">MATCH COMPLETED</div>
+   <h1 style="margin:8px 0 16px;color:var(--fg)">${res}</h1>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center">
+    <div style="background:var(--bg);border-radius:12px;padding:12px"><b>${esc(T[0])}</b><div style="font-size:25px;font-weight:800">${first.r||0}-${first.w||0}</div><small>${overs1} overs</small></div>
+    <div style="background:var(--bg);border-radius:12px;padding:12px"><b>${esc(T[1])}</b><div style="font-size:25px;font-weight:800">${second.r||0}-${second.w||0}</div><small>${overs2} overs</small></div>
+   </div>
+   <p style="margin:14px 0 0;color:var(--muted)">🏏 ${esc(S.tn||'Cricket Match')}</p>
+  </div>
+  <div class="grid"><button type="button" class="main wide" onclick="event.stopPropagation();window.cbScorer='score';draw()">📋 Full Scorecard</button>
+   <button type="button" class="wide" onclick="event.stopPropagation();shareCompletedResult()">↗ Share Result</button>
+   <button type="button" class="wide" onclick="event.stopPropagation();downloadCompletedScorecard()">⬇ Download PDF</button>
+   ${S.r==S.first?'<button type="button" class="wide" onclick="event.stopPropagation();startSuperOver()">⚡ Super Over</button>':''}
+   <button type="button" data-a="new">New Match</button><button type="button" data-a="delete" style="background:#a83239;color:#fff;border:0">Delete Match</button>
+  </div>`;
   return;
  }
  const need=!S.s?['s','Striker name']:!S.n?['n','Non-striker name']:!S.b?['b','Bowler name']:null;
