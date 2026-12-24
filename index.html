@@ -833,7 +833,25 @@ async function showPublicMatches(){
  };
  const sc=x=>String(x||'').replace('.0)',')');
  const row=(name,score,dim)=>'<div class="cb-row'+(dim?' dim':'')+'"><i>'+esc(String(name).slice(0,2).toUpperCase())+'</i><span>'+esc(name)+'</span><em>'+esc(sc(score))+'</em></div>';
- const publicMatchCard=(m,isLive)=>{const t1=m.team1||'Team 1',t2=m.team2||'Team 2',r=m.result||'',won=r.includes(' won by ');return '<a class="cb-card" href="?match='+encodeURIComponent(m.matchId)+'"><small><span>'+esc(m.tournament||'Cricket Match')+'</span>'+(isLive?'<b class="cb-live">LIVE</b>':'')+'</small>'+row(t1,m.s1||(m.score||'0-0')+' ('+(m.overs||'0.0')+')',won&&!r.startsWith(t1+' won'))+row(t2,m.s2||'',won&&!r.startsWith(t2+' won'))+'<div class="cb-note'+(isLive?' on':'')+'">'+esc(isLive?'Match in progress':(r||'Match completed'))+'</div></a>'};
+ const publicMatchCard=(m,isLive)=>{
+  const t1=m.team1||'Team 1',t2=m.team2||'Team 2',r=m.result||'',won=r.includes(' won by ');
+  const st=m.state||{}, chasing=!!st.inn, target=Number(st.target||0), runsLeft=Math.max(0,target-Number(st.r||0));
+  const ballsLeft=Math.max(0,(Number(st.overs||0)*6)-Number(st.balls||0));
+  const rrr=chasing&&ballsLeft>0?(runsLeft*6/ballsLeft).toFixed(2):'';
+  const need=chasing&&!st.done&&target>0?'<div class="rs-live-need"><span>Need '+runsLeft+' runs from '+ballsLeft+' balls</span><b>RRR: '+rrr+'</b></div>':'';
+  const crr=isLive&&Number(st.balls||0)>0?(Number(st.r||0)*6/Number(st.balls)).toFixed(2):'';
+  const meta=isLive?'<div class="rs-live-meta">'+(crr?'<span>CRR: '+crr+'</span>':'')+(chasing&&target?'<span>Target: '+target+'</span>':'<span>'+(chasing?'Second innings':'First innings')+'</span>')+'</div>':'';
+  const liveTag=isLive?'<b class="cb-live">● LIVE</b>':'';
+  return '<a class="cb-card rs-live-card" href="?match='+encodeURIComponent(m.matchId)+'"><small><span>'+esc(m.tournament||'Cricket Match')+'</span>'+liveTag+'</small>'+
+   '<div class="rs-live-teams">'+
+    '<div class="rs-live-team"><span class="rs-live-team-name">'+esc(t1)+'</span><strong>'+esc(m.s1||(m.score||'0-0')+' ('+(m.overs||'0.0')+')')+'</strong></div>'+
+    '<span class="rs-live-vs">VS</span>'+
+    '<div class="rs-live-team right"><span class="rs-live-team-name">'+esc(t2)+'</span><strong>'+esc(m.s2||(chasing?'Yet to bat':''))+'</strong></div>'+
+   '</div>'+need+meta+
+   '<div class="rs-live-open">'+(isLive?'VIEW LIVE SCORECARD':'VIEW MATCH SCORECARD')+' <span>→</span></div>'+
+   (!isLive?'<div class="cb-note">'+esc(r||'Match completed')+'</div>':'')+
+  '</a>';
+ };
 
  const resultDashboard=(completed)=>{
   if(!completed.length)return '<div class="rs-empty">No completed matches yet.</div>';
@@ -1070,7 +1088,28 @@ function downloadCompletedScorecard(){
  const body=fullCards();
  const w=window.open('','_blank');
  if(!w){alert('PDF ke liye browser pop-up allow karein.');return;}
- w.document.write('<!doctype html><html><head><title>RAJKUSUM SPORTS Scorecard</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:14px Arial,sans-serif;color:#222;padding:20px}h1{color:#e87516}table{width:100%;border-collapse:collapse;margin:10px 0 20px}td,th{border:1px solid #bbb;padding:7px;text-align:left}th{background:#eee}.board{margin-bottom:18px}</style></head><body><h1>RAJKUSUM SPORTS</h1><h2>Match Result</h2><h3>'+completedResultText()+'</h3>'+body+'<script>window.onload=()=>window.print()<\\/script></body></html>');
+ w.document.write('<!doctype html><html><head><title>RAJKUSUM SPORTS Scorecard</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:14px Arial,sans-serif;color:#222;padding:20px}h1{color:#e87516}table{width:100%;border-collapse:collapse;margin:10px 0 20px}td,th{border:1px solid #bbb;padding:7px;text-align:left}th{background:#eee}.board{margin-bottom:18px}</style></head><body><h1>RAJKUSUM SPORTS</h1><h2>Match Result</h2><h3>'+completedResultText()+'</h3>'+body+'<script>window.onload=()=>window.print()<\\/script>
+<style id="rajkusum-live-tab-enhancement">
+/* Live tab cards — Midnight Orange theme */
+.rs-live-card{display:block!important;text-decoration:none!important;color:#202326!important;padding:16px!important;margin:0 0 13px!important;border:1px solid #eadfd3!important;border-radius:18px!important;background:#fff!important;box-shadow:0 5px 16px #33231510!important}
+.rs-live-card>small{display:flex!important;align-items:center;justify-content:space-between;gap:10px;color:#74716c!important;font-size:.72rem!important;font-weight:800;letter-spacing:.035em}
+.rs-live-card .cb-live{color:#b83232!important;background:#fff0ee;padding:5px 9px;border-radius:99px;font-size:.68rem;white-space:nowrap}
+.rs-live-teams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:9px;margin:16px 0 13px}
+.rs-live-team{min-width:0;display:flex;flex-direction:column;gap:5px}
+.rs-live-team.right{text-align:right;align-items:flex-end}
+.rs-live-team-name{font-size:.9rem;font-weight:750;color:#202a3b;overflow-wrap:anywhere}
+.rs-live-team strong{font-size:clamp(1.55rem,7vw,2.05rem);line-height:1.1;letter-spacing:-.04em;color:#e87516;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.rs-live-vs{font-size:.72rem;font-weight:850;color:#a4a09a}
+.rs-live-need{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 12px;border-radius:11px;background:#fff1e3;color:#a94b08;font-size:.78rem;font-weight:750}
+.rs-live-need span{min-width:0}
+.rs-live-need b{white-space:nowrap;color:#d66a16;font-size:.78rem}
+.rs-live-meta{display:flex;justify-content:space-between;gap:10px;padding:10px 1px 2px;color:#74716c;font-size:.75rem;font-weight:650}
+.rs-live-open{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:12px 13px;border-radius:11px;background:#202a3b;color:#fff;font-size:.76rem;font-weight:850;letter-spacing:.035em}
+.rs-live-open span{font-size:1rem}
+@media(max-width:360px){.rs-live-card{padding:13px!important}.rs-live-need{font-size:.7rem}.rs-live-need b{font-size:.7rem}.rs-live-team-name{font-size:.82rem}}
+</style>
+
+</body></html>');
  w.document.close();
 }
 function draw(){
