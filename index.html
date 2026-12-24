@@ -851,7 +851,13 @@ async function showPublicMatches(){
     // A match is completed if either the full scoring state says so OR
     // the compact public record has already been marked completed. Some
     // older/finished records may not have state.done persisted consistently.
-    status:(state.done===true || String(prev.status||'').toLowerCase()==='completed' || String(packet.status||'').toLowerCase()==='completed')?'completed':'live',
+    // The compact liveMatches record is the authoritative public status.
+    // Do not let a stale `state.done` value in /matches hide a match whose
+    // current /liveMatches record is explicitly marked live.
+    status:(String(prev.status||'').toLowerCase()==='live')?'live':
+           (String(prev.status||'').toLowerCase()==='completed' ||
+            String(packet.status||'').toLowerCase()==='completed' ||
+            state.done===true)?'completed':'live',
     s1:(state.inn?(state.first??0)+(state.card1?'-'+state.card1.w:'')+(state.card1?' ('+Math.floor(state.card1.balls/6)+'.'+state.card1.balls%6+')':''):(state.r??0)+'-'+(state.w??0)+' ('+Math.floor((state.balls||0)/6)+'.'+((state.balls||0)%6)+')'),
     s2:state.inn?(state.r??0)+'-'+(state.w??0)+' ('+Math.floor((state.balls||0)/6)+'.'+((state.balls||0)%6)+')':'',
     result:state.done?(state.r>=state.target?(teams[1]||'Team 2')+' won by '+(state.size-1-state.w)+' wkts':state.r==state.first?'Match tie':(teams[0]||'Team 1')+' won by '+(state.first-state.r)+' runs')+(state.superOver?' (Super Over)':''):''
@@ -882,7 +888,11 @@ async function showPublicMatches(){
  };
  const render=()=>{
   if(!app.querySelector('[data-home]'))return;
-  const live=allMatches.filter(m=>m.status==="live");
+  const live=Array.from(new Map(
+   allMatches
+    .filter(m=>String(m.status||'').toLowerCase()==='live' && m.matchId)
+    .map(m=>[String(m.matchId),m])
+  ).values()).sort((a,b)=>(Number(b.updatedAt)||0)-(Number(a.updatedAt)||0));
   const completed=Array.from(new Map(
    allMatches
     .filter(m=>m.status==="completed")
