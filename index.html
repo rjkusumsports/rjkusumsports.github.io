@@ -815,8 +815,13 @@ function closePublicMenu(){
 }
 function showTab(n){
  window.cbTab=n;
+ const dashboard=document.getElementById('allDashboard');
+ if(dashboard) dashboard.hidden=(n!=='all');
  const ids={live:'liveMatchesSection',results:'resultsSection',schedule:'scheduleSection',tournament:'tournamentScheduleSection'};
- for(const k in ids){const s=document.getElementById(ids[k])?.closest('section');if(s)s.hidden=n!=='all'&&k!==n;}
+ for(const k in ids){
+  const section=document.getElementById(ids[k])?.closest('section');
+  if(section) section.hidden=(n==='all'||k!==n);
+ }
  document.querySelectorAll('.cb-tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===n));
 }
 async function showPublicMatches(){
@@ -1671,5 +1676,10 @@ else{
 const a=e.target.closest('[data-a]')?.dataset.a;
 if(a!=='publichome'&&a!=='myaccount')return;e.stopImmediatePropagation();e.preventDefault();closePublicMenu();
 document.body.classList.remove('spectator-view');S=null;a==='myaccount'?drawMyAccount():showPublicMatches();},true);</script>
+
+<style id="rs-all-tab-visibility-fix">
+#allDashboard[hidden]{display:none!important}
+.rs-section[hidden]{display:none!important}
+</style>
 </body>
 </html>
