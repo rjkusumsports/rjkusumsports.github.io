@@ -431,7 +431,7 @@ th,.stats-heading,.score-sub,.spectator-match-meta span{color:var(--rs-muted)!im
 .live-pill,.cb-live{color:#fff!important}
 @media(prefers-color-scheme:dark){html,body{color-scheme:light}}
 
-</style>
+\n/* Use the phone's hardware/gesture Back; hide the in-screen scoreboard arrow. */\n.spectator-header .match-home-btn{display:none!important}\n</style>
 </head>
 <body>
 <button type="button" id="staffMenuLauncher" data-a="menuopen" aria-label="Open side menu">☰</button>
@@ -1185,6 +1185,17 @@ let armed='',pend='';
  window.addEventListener('popstate',function(e){
   const snap=e.state&&e.state.__rajkusumScreen;
   if(!snap)return;
+  // Do not restore the pre-login account form after authentication.
+  const isLoginScreen=typeof snap.html==='string' &&
+   (snap.html.includes('data-a="googlelogin"') || snap.html.includes('id="staffEmail"') || snap.html.includes('Staff Login'));
+  if(isLoginScreen && window.firebase?.auth?.().currentUser){
+   try{
+    Promise.resolve(showPublicMatches()).finally(()=>{
+     try{history.replaceState({__rajkusumInternal:true,__rajkusumScreen:snapshot()},'',location.href);}catch(err){}
+    });
+   }catch(err){console.warn('Authenticated Home restore failed:',err);}
+   return;
+  }
   try{
    app.innerHTML=snap.html;
    S=snap.S?JSON.parse(JSON.stringify(snap.S)):null;
