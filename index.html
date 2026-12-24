@@ -1153,6 +1153,52 @@ function drawSpectator(){
 }
 
 let armed='',pend='';
+// Android hardware Back button and edge-swipe Back support for in-app screens.
+// Save the current screen before internal navigation; popstate restores it.
+(function installPhoneBackNavigation(){
+ const navActions=new Set(['mymatches','newmatch','resumematch','myaccount','staffdashboard','menulive','menuschedule','matchback','dashboard','allmatches','management','tournament','startnew','editmatch','edittournament','newtournament','opentournament','adminlogin','stafflogin','stafflogout','googlelogin','googlelogout']);
+ function snapshot(){
+  return {
+   html:app.innerHTML,
+   S:typeof S==='undefined'||!S?null:JSON.parse(JSON.stringify(S)),
+   past:typeof past==='undefined'?[]:JSON.parse(JSON.stringify(past)),
+   adminPage:typeof adminPage==='undefined'?null:adminPage,
+   adminMode:typeof adminMode==='undefined'?false:adminMode,
+   scoreMode:typeof scoreMode==='undefined'?false:scoreMode,
+   publicMode:typeof publicMode==='undefined'?false:publicMode,
+   bodyClass:document.body.className,
+   cbTab:window.cbTab||'live', cbView:window.cbView||''
+  };
+ }
+ function saveCurrentEntry(){
+  try{const st=history.state&&typeof history.state==='object'?history.state:{};history.replaceState({...st,__rajkusumScreen:snapshot()},'',location.href);}catch(e){}
+ }
+ document.addEventListener('click',function(e){
+  const tab=e.target.closest('[data-t]');
+  const btn=e.target.closest('[data-a]');
+  const action=btn&&btn.dataset.a;
+  if(!(tab||navActions.has(action)))return;
+  // Avoid creating duplicate entries when a menu is only being opened/closed.
+  saveCurrentEntry();
+  try{history.pushState({__rajkusumInternal:true},'',location.href);}catch(err){}
+ },true);
+ window.addEventListener('popstate',function(e){
+  const snap=e.state&&e.state.__rajkusumScreen;
+  if(!snap)return;
+  try{
+   app.innerHTML=snap.html;
+   S=snap.S?JSON.parse(JSON.stringify(snap.S)):null;
+   past=Array.isArray(snap.past)?JSON.parse(JSON.stringify(snap.past)):[];
+   if(snap.adminPage!==null)adminPage=snap.adminPage;
+   adminMode=!!snap.adminMode;scoreMode=!!snap.scoreMode;publicMode=!!snap.publicMode;
+   document.body.className=snap.bodyClass||'';
+   window.cbTab=snap.cbTab||'live';window.cbView=snap.cbView||'';
+   // Keep the local scoring draft synchronized with the restored screen.
+   if(S){try{localStorage.setItem(KEY,JSON.stringify({S,past}));}catch(err){}}
+   window.scrollTo(0,0);
+  }catch(err){console.warn('Back navigation restore failed:',err);}
+ });
+})();
 document.addEventListener('submit',e=>{e.preventDefault();},true);
 document.addEventListener('click',async e=>{
  const el=e.target.closest('button');if(!el)return;
