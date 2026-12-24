@@ -505,6 +505,66 @@ body{background:linear-gradient(145deg,#fff7eb,#f6e8d6)!important}
 @media(max-width:520px){.rs-detail-main{padding:12px}.rs-detail-meta{font-size:13px}.rs-detail-scores strong{font-size:24px}}
 </style>
 
+
+<style id="rajkusum-scoreboard-theme-lock">
+/* Lock the completed scoreboard to the approved Midnight Orange palette */
+html:has(.rs-detail-page),body.spectator-view:has(.rs-detail-page){
+ background:#fff5e8!important;color:#101d35!important;color-scheme:light!important;
+}
+body.spectator-view:has(.rs-detail-page) #app,
+body.spectator-view:has(.rs-detail-page) .rs-detail-page{
+ background:#fff5e8!important;color:#101d35!important;
+}
+body.spectator-view:has(.rs-detail-page) .rs-detail-header{
+ background:#fff8ef!important;border-bottom:2px solid #f3dfca!important;
+}
+body.spectator-view:has(.rs-detail-page) .rs-detail-header .rs-detail-brand{
+ background:transparent!important;color:#101d35!important;
+}
+body.spectator-view:has(.rs-detail-page) .rs-detail-header .rs-detail-brand span{color:#ef7418!important}
+body.spectator-view:has(.rs-detail-page) .rs-detail-meta,
+body.spectator-view:has(.rs-detail-page) .rs-detail-result,
+body.spectator-view:has(.rs-detail-page) .rs-detail-innings .board{
+ background:#fffaf4!important;color:#101d35!important;border-color:#eadbcd!important;
+}
+body.spectator-view:has(.rs-detail-page) .rs-detail-scores>div:first-child{
+ background:#101d35!important;color:#fff!important;border-color:#f47716!important;
+}
+body.spectator-view:has(.rs-detail-page) .rs-detail-scores>div:last-child{
+ background:#f1eeeb!important;color:#101d35!important;border-color:#e4dcd4!important;
+}
+body.spectator-view:has(.rs-detail-page) .rs-detail-result h2{color:#9c2c13!important}
+body.spectator-view:has(.rs-detail-page) .rs-detail-heading{color:#101d35!important;border-left-color:#f47716!important}
+</style>
+
+
+<style id="rajkusum-mobile-scorecard-fix">
+.rs-detail-innings .rs-innings-card{width:100%;min-width:0;overflow:hidden;padding:14px;margin:0 0 16px;background:#fffaf4!important;border:1px solid #eadbcd;border-radius:18px;box-shadow:0 5px 16px #1b24300b}
+.rs-innings-title{background:#101d35;color:#fff;border-radius:12px;padding:11px 13px;margin-bottom:12px;font-size:18px;font-weight:800}
+.rs-innings-title span{font-weight:500;font-size:.88em}
+.rs-detail-innings table.rs-score-table{width:100%;min-width:0!important;table-layout:fixed;border-collapse:collapse;margin:0 0 10px;font-size:14px}
+.rs-detail-innings .rs-score-table col.rs-player-col{width:34%}
+.rs-detail-innings .rs-score-table th,.rs-detail-innings .rs-score-table td{padding:9px 4px;text-align:center;white-space:normal;overflow-wrap:anywhere;border-bottom:1px solid #dfd5ca}
+.rs-detail-innings .rs-score-table thead th{background:#ffd58f;color:#101d35;font-weight:800;font-size:13px}
+.rs-detail-innings .rs-score-table thead th:first-child{text-align:left;padding-left:10px;border-radius:10px 0 0 10px}
+.rs-detail-innings .rs-score-table thead th:last-child{border-radius:0 10px 10px 0}
+.rs-detail-innings .rs-score-table td.rs-player-name{text-align:left;padding-left:10px;color:#a94b08;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.rs-detail-innings .rs-score-table td.rs-player-name small{display:block;color:#737373;font-size:11px;font-weight:500;font-style:italic;margin-top:3px}
+.rs-detail-innings .rs-extras{padding:8px 10px;margin:0 0 10px;border-bottom:1px solid #dfd5ca;color:#666;font-weight:600}
+@media(max-width:520px){
+ .rs-detail-main{padding:10px!important}
+ .rs-detail-innings .rs-innings-card{padding:10px!important;margin-bottom:12px}
+ .rs-innings-title{font-size:16px;padding:10px;margin-bottom:10px}
+ .rs-detail-innings table.rs-score-table{font-size:12px}
+ .rs-detail-innings .rs-score-table th,.rs-detail-innings .rs-score-table td{padding:8px 2px;font-size:11px;letter-spacing:-.15px}
+ .rs-detail-innings .rs-score-table thead th{font-size:11px}
+ .rs-detail-innings .rs-score-table col.rs-player-col{width:31%}
+ .rs-detail-innings .rs-score-table td.rs-player-name{padding-left:5px;font-size:12px}
+ .rs-detail-innings .rs-score-table td.rs-player-name small{font-size:10px}
+ .rs-detail-innings .rs-extras{font-size:12px;padding:7px 5px}
+}
+</style>
+
 </head>
 <body>
 <button type="button" id="staffMenuLauncher" data-a="menuopen" aria-label="Open side menu">☰</button>
@@ -923,7 +983,20 @@ function check(){
 function card(d,team){
  const bat=Object.entries(d.bat||{}),ex=d.r-bat.reduce((t,[,p])=>t+p.r,0),o=b=>b%6?over(b):b/6;
  const how=m=>{if((d.out||[]).includes(m)){const f=(d.fell||[]).find(x=>x.startsWith(m+' ('));return f?esc(f.slice(m.length+2,-1)):'out'}return (d.ret||[]).includes(m)?'retired hurt':'not out'};
- return `<div class="board" style="margin-bottom:12px"><b>${esc(team)}: ${d.r}-${d.w}</b> (${o(d.balls)})<table><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>${(Array.isArray(bat)?bat:[]).map(([m,p])=>`<tr><td>${esc(m)}<br><small style="color:#777;font-weight:400;font-style:italic">${how(m)}</small></td><td><b>${p.r}</b></td><td>${p.b}</td><td>${p.f}</td><td>${p.x}</td><td>${p.b?(p.r*100/p.b).toFixed(0):0}</td></tr>`).join('')}</table><p>Extras: ${ex}</p><table><tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>ECO</th></tr>${Object.entries(d.bw||{}).map(([m,p])=>`<tr><td>${esc(m)}</td><td>${o(p.balls)}</td><td>${p.m}</td><td>${p.r}</td><td><b>${p.w}</b></td><td>${p.balls?(p.r*6/p.balls).toFixed(2):'0.00'}</td></tr>`).join('')}</table></div>`;
+ return `<section class="board rs-innings-card">
+  <div class="rs-innings-title">${esc(team)}: ${d.r}-${d.w} <span>(${o(d.balls)} Overs)</span></div>
+  <table class="rs-score-table rs-batting-table">
+   <colgroup><col class="rs-player-col"><col><col><col><col><col></colgroup>
+   <thead><tr><th>🏏 Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead>
+   <tbody>${bat.map(([m,p])=>`<tr><td class="rs-player-name">${esc(m)}<small>${how(m)}</small></td><td><b>${p.r}</b></td><td>${p.b}</td><td>${p.f}</td><td>${p.x}</td><td>${p.b?(p.r*100/p.b).toFixed(2):'0.00'}</td></tr>`).join('')}</tbody>
+  </table>
+  <div class="rs-extras">Extras: ${ex}</div>
+  <table class="rs-score-table rs-bowling-table">
+   <colgroup><col class="rs-player-col"><col><col><col><col><col></colgroup>
+   <thead><tr><th>🔴 Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>ECO</th></tr></thead>
+   <tbody>${Object.entries(d.bw||{}).map(([m,p])=>`<tr><td class="rs-player-name">${esc(m)}</td><td>${o(p.balls)}</td><td>${p.m}</td><td>${p.r}</td><td><b>${p.w}</b></td><td>${p.balls?(p.r*6/p.balls).toFixed(2):'0.00'}</td></tr>`).join('')}</tbody>
+  </table>
+ </section>`;
 }
 function toss(g){
  const names=[g('a')||'Team A',g('c')||'Team B'],w=+g('tw'),d=g('td'),first=d=='bat'?w:1-w;
