@@ -447,11 +447,11 @@ body{background:linear-gradient(145deg,#fff7eb,#f6e8d6)!important}
 .rs-match-head span{background:#d9f1d4;color:#17652a;padding:7px 14px;border-radius:30px;font-weight:800}
 .rs-winner{text-align:center;padding:16px 12px 8px;color:var(--rs-navy)}
 .rs-cup{font-size:54px;line-height:1.1}.rs-winner h2{border:0!important;padding:0!important;margin:8px 0 4px;font-size:clamp(22px,3vw,34px);color:#9c260e!important}.rs-winner p{margin:0;color:#9b4b16;font-weight:800;font-size:18px}
-.rs-score-pair{display:grid;grid-template-columns:1fr 44px 1fr;gap:8px;align-items:center;padding:12px 18px 18px}
+.rs-score-pair{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:0;align-items:center;padding:12px 18px 18px}
 .rs-team-score{background:#f0ecea;border:2px solid #e8dfd6;border-radius:16px;padding:18px 10px;text-align:center;color:var(--rs-navy);min-width:0}
 .rs-team-score.primary{background:var(--rs-navy);border-color:var(--rs-orange);color:white}
 .rs-team-score b,.rs-team-score small{display:block;overflow-wrap:anywhere}.rs-team-score strong{display:block;font-size:clamp(27px,4vw,42px);line-height:1.35}.rs-team-score small{font-size:14px;opacity:.85}
-.rs-vs{background:#fff;border:1px solid #eee0d3;border-radius:50%;width:44px;height:44px;display:grid;place-items:center;font-weight:900;color:var(--rs-navy);z-index:1;margin:0 -6px}
+.rs-vs{background:#fff;border:1px solid #eee0d3;border-radius:50%;width:40px;height:40px;display:grid;place-items:center;font-weight:900;color:var(--rs-navy);z-index:2;margin:0 auto;flex-shrink:0}
 .rs-meta{display:flex;flex-wrap:wrap;gap:10px;background:#f8f0e8;margin:0 18px;padding:14px;border-radius:12px}
 .rs-meta>div{flex:1;min-width:120px;display:flex;flex-direction:column;gap:5px;color:var(--rs-navy);font-size:13px}.rs-meta span{font-weight:750}
 .rs-score-btn-wrap{padding:18px;display:flex;justify-content:center}
@@ -463,7 +463,7 @@ body{background:linear-gradient(145deg,#fff7eb,#f6e8d6)!important}
 .rs-empty{padding:24px;background:#fffaf4;border-radius:14px;color:#6d6258}
 .rs-full-score .board{background:#fff!important;border:1px solid #e7ddd4!important;border-radius:12px!important;overflow-x:auto}
 .rs-full-score table{min-width:520px}
-@media(max-width:800px){#app{padding:10px!important}.rs-dashboard{grid-template-columns:1fr}.rs-list{position:static;order:2}.rs-score-pair{padding:8px;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:4px}.rs-team-score{padding:14px 5px}.rs-vs{width:34px;height:34px;font-size:12px}.rs-meta{margin:0 10px}.rs-full-score{padding:12px}.rs-winner{padding-top:12px}}
+@media(max-width:800px){#app{padding:10px!important}.rs-dashboard{grid-template-columns:1fr}.rs-list{position:static;order:2}.rs-score-pair{padding:8px;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:0}.rs-team-score{padding:14px 5px}.rs-vs{width:34px;height:34px;font-size:12px;margin:0 auto}.rs-meta{margin:0 10px}.rs-full-score{padding:12px}.rs-winner{padding-top:12px}}
 </style>
 
 
@@ -479,6 +479,30 @@ body{background:linear-gradient(145deg,#fff7eb,#f6e8d6)!important}
 #app .cb-tabs button{color:#243149!important;opacity:1!important}
 #app .cb-tabs button.on{background:#101d35!important;color:#fff!important}
 #app .cb-tabs button:not(.on){background:transparent!important}
+</style>
+
+
+<style id="rajkusum-public-scorecard-transition">
+.rs-opening-shade{position:fixed;inset:0;z-index:99999;background:rgba(10,18,32,.62);backdrop-filter:blur(5px);display:grid;place-items:center;padding:24px}
+.rs-opening-card{width:min(320px,90vw);padding:30px 20px 26px;border-radius:22px;background:#fffaf3;color:#101d35;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:15px;box-shadow:0 18px 60px #0005;font-size:18px}
+.rs-opening-trophy{font-size:62px;line-height:1.1;animation:rsTrophyPop .65s ease both}
+.rs-opening-spinner{width:42px;height:42px;border:5px solid #f5d9bd;border-top-color:#f47716;border-radius:50%;animation:rsSpin .8s linear infinite}
+@keyframes rsSpin{to{transform:rotate(360deg)}}@keyframes rsTrophyPop{0%{transform:scale(.55) rotate(-14deg);opacity:0}70%{transform:scale(1.12) rotate(5deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+.rs-detail-page{min-height:100vh;background:#fff5e8;color:#101d35;padding-bottom:24px}
+.rs-detail-header{height:64px;background:#fffaf3;border-bottom:2px solid #f3dfca;display:flex;align-items:center;gap:16px;padding:0 16px;position:sticky;top:0;z-index:4}
+.rs-detail-header button{border:0;background:transparent;color:#101d35;font-size:30px;padding:4px 10px}.rs-detail-header b{font-size:18px}.rs-detail-header b span{color:#ef7418}
+.rs-detail-main{max-width:900px;margin:0 auto;padding:16px}
+.rs-detail-meta,.rs-detail-result,.rs-detail-innings .board{background:#fffaf5;border:1px solid #eadbcd;border-radius:17px;padding:16px;margin-bottom:14px;box-shadow:0 5px 16px #1b24300b}
+.rs-detail-meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.rs-detail-meta span{flex:1}.rs-detail-meta i{font-style:normal;background:#d9f1d4;color:#17652a;border-radius:20px;padding:7px 12px;font-weight:800;font-size:12px}
+.rs-detail-result h2{text-align:center;color:#9c2c13;margin:2px 0 16px;font-size:20px}
+.rs-detail-scores{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:6px;align-items:center;text-align:center}
+.rs-detail-scores>div{background:#f1eeeb;border:1px solid #e4dcd4;border-radius:13px;padding:12px 5px;min-width:0}
+.rs-detail-scores>div:first-child{background:#101d35;color:white;border:2px solid #f47716}
+.rs-detail-scores strong,.rs-detail-scores small{display:block}.rs-detail-scores strong{font-size:28px}.rs-detail-scores small{font-size:12px}
+.rs-detail-scores label{font-weight:900;background:white;border:1px solid #eadbcd;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;margin:auto}
+.rs-detail-heading{font-size:18px;border-left:5px solid #f47716;padding-left:10px;margin:22px 0 12px}
+.rs-detail-innings .board{overflow-x:auto}.rs-detail-innings table{min-width:520px}
+@media(max-width:520px){.rs-detail-main{padding:12px}.rs-detail-meta{font-size:13px}.rs-detail-scores strong{font-size:24px}}
 </style>
 
 </head>
@@ -568,12 +592,24 @@ async function createLiveLink(){
  save();
  return location.origin+location.pathname+"?match="+encodeURIComponent(S.matchId);
 }
+function drawCompletedPublicScorecard(){
+ if(!S)return;
+ document.body.classList.add('spectator-view');
+ const T=S.teams||['Team 1','Team 2'];
+ const first=S.card1||{r:S.first||0,w:0,balls:0};
+ const result=completedResultText();
+ const overText=b=>Math.floor((b||0)/6)+'.'+((b||0)%6);
+ app.innerHTML='<div class="rs-detail-page"><header class="rs-detail-header"><button type="button" data-a="matchback" aria-label="Back">←</button><b>RAJKUSUM <span>SPORTS</span></b></header>'+
+ '<main class="rs-detail-main"><div class="rs-detail-meta"><b>🏆 '+esc(S.tn||'Cricket Match')+'</b><span>'+esc(T[0])+' vs '+esc(T[1])+'</span><i>COMPLETED</i></div>'+
+ '<div class="rs-detail-result"><h2>'+esc(result.toUpperCase())+'</h2><div class="rs-detail-scores"><div><b>'+esc(T[0])+'</b><strong>'+(first.r||0)+'/'+(first.w||0)+'</strong><small>'+overText(first.balls)+' Overs</small></div><label>VS</label><div><b>'+esc(T[1])+'</b><strong>'+(S.r||0)+'/'+(S.w||0)+'</strong><small>'+overText(S.balls)+' Overs</small></div></div></div>'+
+ '<h2 class="rs-detail-heading">🏏 FULL SCORECARD</h2><div class="rs-detail-innings">'+(S.card1?card(first,T[0]):'<p>First innings scorecard not available.</p>')+card(S,T[1])+'</div></main></div>';
+}
 async function watchLiveMatch(id){
  window.cbView='';
  await initPublicFirebase();
  liveDb.ref("matches/"+id).on("value",snap=>{
   const packet=snap.val();
-  if(packet && packet.state){S=packet.state;drawSpectator();}
+  if(packet && packet.state){S=packet.state;if(S.done){window.cbView='score';drawCompletedPublicScorecard();}else{window.cbView='';drawSpectator();}}
   else app.innerHTML='<h1>RAJKUSUM SPORTS</h1><div class="board">Match link nahi mila. Scorer se naya link mangiye.</div>';
  },err=>{
   app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">Live score error: '+esc(err.message)+'</p>';
@@ -758,8 +794,7 @@ async function showPublicMatches(){
   const winner=(result.match(/^(.*?) won by /)||[])[1]||'';
   const date=selected.date||st.matchDate||'';
   const venue=selected.venue||st.venue||'';
-  const meta=[date?'<div><b>📅 Date</b><span>'+esc(date)+'</span></div>':'',venue?'<div><b>📍 Venue</b><span>'+esc(venue)+'</span></div>':'','<div><b>🏆 Tournament</b><span>'+esc(selected.tournament||'Cricket Match')+'</span></div>'].filter(Boolean).join('');
-  return '<div class="rs-dashboard"><div class="rs-main"><article class="rs-result-card"><div class="rs-match-head"><b>🏆 '+esc(selected.tournament||'Cricket Match')+'</b><span>Completed</span></div><div class="rs-winner"><div class="rs-cup">🏆</div><h2>'+esc(isTie?'MATCH TIED':(winner?winner.toUpperCase()+' WON':'MATCH COMPLETED'))+'</h2><p>'+esc(result)+'</p></div><div class="rs-score-pair"><div class="rs-team-score primary"><b>'+esc(teams[0])+'</b><strong>'+score(first)+'</strong><small>'+overs(first)+' Overs</small></div><div class="rs-vs">VS</div><div class="rs-team-score"><b>'+esc(teams[1])+'</b><strong>'+score(second)+'</strong><small>'+overs(second)+' Overs</small></div></div><div class="rs-meta">'+meta+'</div></article></div></div>';
+  return '<div class="rs-dashboard"><div class="rs-main"><article class="rs-result-card" data-open-match="'+esc(selected.matchId)+'" role="link" tabindex="0" aria-label="Open full scoreboard"><div class="rs-match-head"><b>🏆 '+esc(selected.tournament||'Cricket Match')+'</b><span>Completed</span></div><div class="rs-winner"><div class="rs-cup">🏆</div><h2>'+esc(isTie?'MATCH TIED':(winner?winner.toUpperCase()+' WON':'MATCH COMPLETED'))+'</h2><p>'+esc(result)+'</p></div><div class="rs-score-pair"><div class="rs-team-score primary"><b>'+esc(teams[0])+'</b><strong>'+score(first)+'</strong><small>'+overs(first)+' Overs</small></div><div class="rs-vs">VS</div><div class="rs-team-score"><b>'+esc(teams[1])+'</b><strong>'+score(second)+'</strong><small>'+overs(second)+' Overs</small></div></div></article></div></div>';
  };
  const render=()=>{
   if(!app.querySelector('[data-home]'))return;
@@ -1539,7 +1574,7 @@ else{
 // Admin-only navigation is rendered after successful Firebase email/password login.
 </script>
 
-<script>window.addEventListener('click',e=>{const l=e.target.closest('a[href^="?match="]');if(l){e.preventDefault();watchLiveMatch(new URLSearchParams(l.getAttribute('href')).get('match'));return}
+<script>window.addEventListener('click',e=>{const resultCard=e.target.closest('[data-open-match]');const l=e.target.closest('a[href^="?match="]');if(resultCard||l){e.preventDefault();const id=resultCard?resultCard.dataset.openMatch:new URLSearchParams(l.getAttribute('href')).get('match');document.body.classList.add('spectator-view');app.innerHTML='<div class="rs-opening-shade"><div class="rs-opening-card"><div class="rs-opening-trophy">🏆</div><b>Opening Scoreboard...</b><div class="rs-opening-spinner"></div></div></div>';watchLiveMatch(id).catch(err=>{app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">'+esc(err.message)+'</p>';});return}
 const a=e.target.closest('[data-a]')?.dataset.a;
 if(a!=='publichome'&&a!=='myaccount')return;e.stopImmediatePropagation();e.preventDefault();closePublicMenu();
 document.body.classList.remove('spectator-view');S=null;a==='myaccount'?drawMyAccount():showPublicMatches();},true);</script>
