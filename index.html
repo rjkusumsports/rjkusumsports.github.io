@@ -741,12 +741,13 @@ async function showPublicMatches(){
  };
  const sc=x=>String(x||'').replace('.0)',')');
  const row=(name,score,dim)=>'<div class="cb-row'+(dim?' dim':'')+'"><i>'+esc(String(name).slice(0,2).toUpperCase())+'</i><span>'+esc(name)+'</span><em>'+esc(sc(score))+'</em></div>';
- const card=(m,isLive)=>{const t1=m.team1||'Team 1',t2=m.team2||'Team 2',r=m.result||'',won=r.includes(' won by ');return '<a class="cb-card" href="?match='+encodeURIComponent(m.matchId)+'"><small><span>'+esc(m.tournament||'Cricket Match')+'</span>'+(isLive?'<b class="cb-live">LIVE</b>':'')+'</small>'+row(t1,m.s1||(m.score||'0-0')+' ('+(m.overs||'0.0')+')',won&&!r.startsWith(t1+' won'))+row(t2,m.s2||'',won&&!r.startsWith(t2+' won'))+'<div class="cb-note'+(isLive?' on':'')+'">'+esc(isLive?'Match in progress':(r||'Match completed'))+'</div></a>'};
+ const publicMatchCard=(m,isLive)=>{const t1=m.team1||'Team 1',t2=m.team2||'Team 2',r=m.result||'',won=r.includes(' won by ');return '<a class="cb-card" href="?match='+encodeURIComponent(m.matchId)+'"><small><span>'+esc(m.tournament||'Cricket Match')+'</span>'+(isLive?'<b class="cb-live">LIVE</b>':'')+'</small>'+row(t1,m.s1||(m.score||'0-0')+' ('+(m.overs||'0.0')+')',won&&!r.startsWith(t1+' won'))+row(t2,m.s2||'',won&&!r.startsWith(t2+' won'))+'<div class="cb-note'+(isLive?' on':'')+'">'+esc(isLive?'Match in progress':(r||'Match completed'))+'</div></a>'};
 
  let selectedResultId='';
  const resultDashboard=(completed)=>{
   if(!completed.length)return '<div class="rs-empty">No completed matches yet.</div>';
   const selected=completed.find(m=>m.matchId===selectedResultId)||completed[0];
+  if(selected.status!=='completed')return '<div class="rs-empty">No completed matches yet.</div>';
   selectedResultId=selected.matchId;
   const st=selected.state||{},teams=st.teams||[selected.team1||'Team 1',selected.team2||'Team 2'];
   const first=st.card1||{r:st.first||0,w:0,balls:0,bat:{},bw:{}},second=st;
@@ -773,7 +774,7 @@ async function showPublicMatches(){
     .filter(m=>m.status==="completed")
     .map(m=>[String(m.matchId),m])
   ).values()).sort((a,b)=>(Number(b.updatedAt)||0)-(Number(a.updatedAt)||0));
-  const liveCards=live.map(m=>card(m,true)).join("");
+  const liveCards=live.map(m=>publicMatchCard(m,true)).join("");
   const upcoming=Object.entries(allTournaments).flatMap(([tid,t])=>Object.entries(t.fixtures||{}).filter(([fid,f])=>(f.status||'scheduled')==='scheduled'&&!allMatches.some(m=>m.matchId===f.matchId||(m.tournamentId===tid&&m.fixtureId===fid))).map(([fid,f])=>({...f,tn:t.name,venue:f.venue||t.venue}))).sort((a,b)=>((a.date||'')+' '+(a.time||'')).localeCompare((b.date||'')+' '+(b.time||'')));
   const scheduleCards=upcoming.map(f=>'<div class="cb-card"><small>'+esc(f.tn||'Tournament')+'</small><div class="cb-row"><span>'+esc(f.team1||'Team 1')+' vs '+esc(f.team2||'Team 2')+'</span></div><div class="cb-note">'+esc(f.date||'Date to be announced')+' '+esc(f.time||'')+' · '+esc(f.venue||'Venue TBA')+'</div></div>').join('');
   const tournamentCards=Object.entries(allTournaments).map(([tid,t])=>{
@@ -788,7 +789,7 @@ async function showPublicMatches(){
    }).join("");
    return '<section style="margin:18px 0"><div class="match-banner"><small>TOURNAMENT SCHEDULE · '+esc(t.format||"")+'</small><h2>'+esc(t.name||"Tournament")+'</h2><p>'+esc(t.venue||"")+' · '+esc(t.startDate||"")+'</p>'+ (fixtureCards||'<p>Schedule will be announced soon.</p>')+'</div></section>';
   }).join("");
-  const completedCards=completed.map(m=>card(m,false)).join("");
+  const completedCards=completed.map(m=>publicMatchCard(m,false)).join("");
   app.innerHTML='<div class="brand"><button type="button" class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span><small style="display:block;font-size:.58em;letter-spacing:.16em;font-weight:600">CRICKET LIVE SCORING</small></div><button type="button" class="public-menu-btn" data-a="myaccount" aria-label="My Account">👤</button></div><nav class="cb-tabs" data-home><button type="button" data-t="all" onclick="event.stopPropagation();showTab(this.dataset.t)">All</button><button type="button" data-t="live" onclick="event.stopPropagation();showTab(this.dataset.t)">Live</button><button type="button" data-t="results" onclick="event.stopPropagation();showTab(this.dataset.t)">Results</button><button type="button" data-t="schedule" onclick="event.stopPropagation();showTab(this.dataset.t)">Schedule</button><button type="button" data-t="tournament" onclick="event.stopPropagation();showTab(this.dataset.t)">Tournament</button></nav><section class="rs-section"><div id="liveMatchesSection" style="scroll-margin-top:20px"><h2>🔴 Live Matches</h2>'+(liveCards||'<div class="match-banner">No live matches right now.</div>')+'</div></section><section class="rs-section" id="resultsSection" style="scroll-margin-top:52px"><h2>🏁 Match Results</h2>'+resultDashboard(completed)+'</section><section class="rs-section" id="scheduleSection" style="scroll-margin-top:52px"><h2>📅 Schedule</h2>'+(scheduleCards||'<div class="match-banner">No upcoming matches.</div>')+'</section><section class="rs-section" id="tournamentScheduleSection" style="scroll-margin-top:20px"><h2>🏆 Tournaments</h2>'+(tournamentCards||'<div class="match-banner">No tournaments announced yet.</div>')+'</section>';
   app.querySelectorAll('[data-result-id]').forEach(btn=>btn.addEventListener('click',()=>{selectedResultId=btn.dataset.resultId;render();showTab('results');}));
   app.querySelectorAll('[data-result-score]').forEach(btn=>btn.addEventListener('click',()=>{document.getElementById('publicFullScore')?.scrollIntoView({behavior:'smooth',block:'start'});}));
