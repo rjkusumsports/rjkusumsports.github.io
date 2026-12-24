@@ -488,11 +488,11 @@ body{background:linear-gradient(145deg,#fff7eb,#f6e8d6)!important}
 .rs-opening-trophy{font-size:62px;line-height:1.1;animation:rsTrophyPop .65s ease both}
 .rs-opening-spinner{width:42px;height:42px;border:5px solid #f5d9bd;border-top-color:#f47716;border-radius:50%;animation:rsSpin .8s linear infinite}
 @keyframes rsSpin{to{transform:rotate(360deg)}}@keyframes rsTrophyPop{0%{transform:scale(.55) rotate(-14deg);opacity:0}70%{transform:scale(1.12) rotate(5deg);opacity:1}100%{transform:scale(1) rotate(0)}}
-.rs-detail-page{min-height:100vh;background:#fff5e8;color:#101d35;padding-bottom:24px}
-.rs-detail-header{height:64px;background:#fffaf3;border-bottom:2px solid #f3dfca;display:flex;align-items:center;justify-content:center;padding:0 16px;position:sticky;top:0;z-index:4}
-.rs-detail-header b{font-size:21px;cursor:pointer;user-select:none}.rs-detail-header b span{color:#ef7418}.rs-detail-header b:active{opacity:.72}
+.rs-detail-page{min-height:100vh;background:#fff5e8!important;color:#101d35;padding-bottom:24px}
+.rs-detail-header{height:64px;background:#fff8ef!important;border-bottom:2px solid #f3dfca;display:flex;align-items:center;justify-content:center;padding:0 16px;position:sticky;top:0;z-index:4}
+.rs-detail-header .rs-detail-brand{border:0!important;background:transparent!important;color:#101d35!important;font-size:21px;font-weight:800;cursor:pointer;user-select:none;padding:10px 14px;border-radius:10px}.rs-detail-header .rs-detail-brand span{color:#ef7418}.rs-detail-header .rs-detail-brand:active{opacity:.72}
 .rs-detail-main{max-width:900px;margin:0 auto;padding:16px}
-.rs-detail-meta,.rs-detail-result,.rs-detail-innings .board{background:#fffaf5;border:1px solid #eadbcd;border-radius:17px;padding:16px;margin-bottom:14px;box-shadow:0 5px 16px #1b24300b}
+.rs-detail-meta,.rs-detail-result,.rs-detail-innings .board{background:#fffaf4!important;border:1px solid #eadbcd;border-radius:17px;padding:16px;margin-bottom:14px;box-shadow:0 5px 16px #1b24300b}
 .rs-detail-meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.rs-detail-meta span{flex:1}.rs-detail-meta i{font-style:normal;background:#d9f1d4;color:#17652a;border-radius:20px;padding:7px 12px;font-weight:800;font-size:12px}
 .rs-detail-result h2{text-align:center;color:#9c2c13;margin:2px 0 16px;font-size:20px}
 .rs-detail-scores{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:6px;align-items:center;text-align:center}
@@ -599,7 +599,7 @@ function drawCompletedPublicScorecard(){
  const first=S.card1||{r:S.first||0,w:0,balls:0};
  const result=completedResultText();
  const overText=b=>Math.floor((b||0)/6)+'.'+((b||0)%6);
- app.innerHTML='<div class="rs-detail-page"><header class="rs-detail-header"><b class="rs-detail-brand" data-a="matchback" role="button" tabindex="0" aria-label="Back to Results">RAJKUSUM <span>SPORTS</span></b></header>'+
+ app.innerHTML='<div class="rs-detail-page"><header class="rs-detail-header"><button type="button" class="rs-detail-brand" data-a="matchback" aria-label="Back to Results">RAJKUSUM <span>SPORTS</span></button></header>'+
  '<main class="rs-detail-main"><div class="rs-detail-meta"><b>🏆 '+esc(S.tn||'Cricket Match')+'</b><span>'+esc(T[0])+' vs '+esc(T[1])+'</span><i>COMPLETED</i></div>'+
  '<div class="rs-detail-result"><h2>'+esc(result.toUpperCase())+'</h2><div class="rs-detail-scores"><div><b>'+esc(T[0])+'</b><strong>'+(first.r||0)+'/'+(first.w||0)+'</strong><small>'+overText(first.balls)+' Overs</small></div><label>VS</label><div><b>'+esc(T[1])+'</b><strong>'+(S.r||0)+'/'+(S.w||0)+'</strong><small>'+overText(S.balls)+' Overs</small></div></div></div>'+
  '<h2 class="rs-detail-heading">🏏 FULL SCORECARD</h2><div class="rs-detail-innings">'+(S.card1?card(first,T[0]):'<p>First innings scorecard not available.</p>')+card(S,T[1])+'</div></main></div>';
