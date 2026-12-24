@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="theme-color" content="#07130f">
+<meta name="theme-color" content="#17191b">
 <meta name="description" content="Rajkusum Sports — private admin scoring and public live cricket scoreboard.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RAJKUSUM SPORTS — Live Cricket</title>
@@ -345,6 +345,92 @@ html,body,body{background:#e9ecea!important;color:#222!important}
 .cb-title{display:flex;flex-direction:column;text-align:center;margin:0 0 12px}
 .cb-title b{font-size:1.15rem;text-transform:uppercase}
 .match-banner,.board,.score-panel,.spectator-score-panel,.spectator-match-meta{border-radius:6px!important;box-shadow:0 1px 3px #0002!important}
+
+
+/* APPROVED THEME: Midnight Orange — visual colors only; no layout or behavior changes */
+:root{
+ --rs-midnight:#151719;--rs-midnight-2:#202326;--rs-charcoal:#25282b;
+ --rs-orange:#f07812;--rs-orange-deep:#d95e00;--rs-cream:#f7f3ed;
+ --rs-paper:#fffdfa;--rs-ink:#202326;--rs-muted:#74716c;--rs-border:#e5d8c9;
+ --rs-soft-orange:#ffe2c2;--rs-soft-orange-2:#f7c995;
+ color-scheme:light;
+}
+html,body{background:var(--rs-cream)!important;color:var(--rs-ink)!important}
+body{background:linear-gradient(180deg,#fbf8f4 0%,var(--rs-cream) 100%)!important}
+.brand,.spectator-header{
+ background:linear-gradient(115deg,#111315 0%,#202326 70%,#111315 100%)!important;
+ color:#fff!important;border:0!important;border-radius:0!important;
+ box-shadow:0 3px 12px #0002!important;
+}
+.brand{min-height:100px;position:relative;overflow:hidden}
+.brand:after,.spectator-header:after{
+ content:"";position:absolute;left:-3%;right:-3%;bottom:0;height:5px;
+ background:linear-gradient(90deg,transparent,var(--rs-orange),#ff9a35,transparent);
+ pointer-events:none;
+}
+.brand-name,.brand-name small,.spectator-brand{color:#fff!important}
+.brand-name span,.spectator-brand b{color:var(--rs-orange)!important}
+.brand-name:before{display:none!important;content:none!important}
+.public-menu-btn{color:#fff!important}
+.public-menu-btn span{background:#fff!important}
+.cb-tabs{background:linear-gradient(110deg,#17191b,#25282b)!important;border-bottom:1px solid #3b3e40!important}
+.cb-tabs button{color:#f8f6f2!important;border-bottom-color:transparent!important}
+.cb-tabs button.on{background:linear-gradient(180deg,#a94b08,var(--rs-orange))!important;color:#fff!important;border-bottom-color:#ff9b42!important}
+.cb-tabs.cb-two{background:transparent!important;border:0!important}
+.cb-tabs.cb-two button{background:var(--rs-paper)!important;color:var(--rs-orange-deep)!important;border:1px solid #e7b98f!important}
+.cb-tabs.cb-two button.on{background:var(--rs-orange)!important;color:#fff!important;border-color:var(--rs-orange)!important}
+main,.spectator-main{background:transparent!important}
+.rs-section h2,.rs-admin-head h2,h1{color:var(--rs-ink)!important}
+.rs-section .match-banner,.match-banner,.board,.score-panel,.spectator-score-panel,.spectator-match-meta,.previous-innings,.rs-quick,.cb-card{
+ background:var(--rs-paper)!important;color:var(--rs-ink)!important;
+ border:1px solid var(--rs-border)!important;border-radius:18px!important;
+ box-shadow:0 5px 16px #33231512!important;
+}
+.score,.spectator-score-line .score{color:var(--rs-orange-deep)!important}
+.team-tag{background:var(--rs-orange)!important;color:#fff!important}
+.live-pill{background:#e52b35!important;color:#fff!important}
+button.main,.main,button.primary,.rs-shortcut.live,.rs-shortcut.tour,.rs-shortcut.points,.rs-shortcut.teams{
+ background:linear-gradient(135deg,#f58a24,#df6508)!important;color:#fff!important;border:0!important;
+}
+button:hover{border-color:var(--rs-orange)!important}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--rs-orange)!important;outline-offset:2px}
+.sm{background:#fff4e8!important;color:#9d4b08!important;border:1px solid #efc49d!important}
+[data-a=run][data-v="0"],[data-a=run][data-v="1"],[data-a=run][data-v="2"],[data-a=run][data-v="3"]{background:#fff0df!important;color:#713b12!important;border:1px solid #f0d2b4!important}
+[data-a=run][data-v="4"],[data-a=run][data-v="6"],[data-a=extra]{background:var(--rs-orange)!important;color:#fff!important;border:0!important}
+[data-v=byes],[data-a=swap],[data-a=undo]{background:#34383b!important;color:#fff!important;border:0!important}
+[data-v=out],[data-a=wk]:not(.main),[data-a=type],[data-a=who2]{background:#b83232!important;color:#fff!important;border:0!important}
+[data-v=hurt],[data-a=hurt],[data-a=bhurt]{background:#536d7a!important;color:#fff!important;border:0!important}
+[data-v=pen]{background:#8e496e!important;color:#fff!important;border:0!important}
+td,th,.stats-heading{border-color:#eadfd3!important}
+td:first-child,.spectator-table td:first-child,.nm{color:#bd5b0b!important}
+th,.stats-heading,.score-sub,.spectator-match-meta span{color:var(--rs-muted)!important}
+.partnership-track{background:#f0e5da!important}
+.partnership-track i{background:var(--rs-orange)!important}
+.this-over{background:#fff4e8!important;border-color:#efd7c0!important;color:#493a2e!important}
+#app>div[style*="text-align:center"]{background:#fff1e2!important;border-color:#f0d1b4!important;color:#56391f!important}
+#app>div[style*="text-align:center"] b{color:#a94b08!important}
+.public-menu-panel{background:linear-gradient(180deg,#202326,#141618)!important;color:#fff!important}
+.public-menu-head{background:#17191b!important;color:#fff!important;border-bottom:1px solid #393c3f!important}
+.public-menu-item{background:transparent!important;color:#f7f4ef!important;border-bottom:1px solid #393c3f!important}
+.public-menu-item:active,.public-menu-item:hover{background:#3a2a1e!important;color:#ffad64!important}
+#staffMenuLauncher{background:var(--rs-midnight)!important;color:#fff!important;border:1px solid #4a4d50!important}
+.rs-hero{background:linear-gradient(135deg,#151719 0%,#25282b 72%,#17191b 100%)!important;color:#fff!important;border-bottom:4px solid var(--rs-orange)!important}
+.rs-hero:before{background:linear-gradient(145deg,transparent 0 70%,#f0781222 70.2% 71%,transparent 71.2%)!important}
+.rs-hero .crown,.rs-hero h1 span{color:#ff922f!important}
+.rs-hero h1,.rs-tagline{color:#fff!important}
+.rs-hero-sub,.rs-hero p{color:#e8e2dc!important}
+.rs-shortcut{background:#fffdfa!important;color:var(--rs-ink)!important;border:1px solid var(--rs-border)!important}
+.rs-shortcut.live,.rs-shortcut.tour,.rs-shortcut.points,.rs-shortcut.teams{background:linear-gradient(135deg,#fff0df,#ffe0c0)!important;color:#713b12!important}
+.rs-admin-icon{background:var(--rs-midnight)!important;color:#ff922f!important}
+.rs-admin-tile{background:#fffdfa!important;color:var(--rs-ink)!important;border-color:var(--rs-border)!important}
+.rs-admin-tile.green,.rs-admin-tile.blue,.rs-admin-tile.purple,.rs-admin-tile.gold,.rs-admin-tile.red,.rs-admin-tile.cyan{background:#fff1e3!important}
+.rs-profile-form{background:#fffdfa!important;border-color:var(--rs-border)!important}
+.rs-profile-form input,.rs-profile-form select,input,select,textarea{background:#fffdfa!important;color:var(--rs-ink)!important;border-color:#e5d5c4!important}
+.spectator-view{background:var(--rs-cream)!important;color:var(--rs-ink)!important}
+.spectator-header .match-home-btn,.match-home-btn{background:#fff4e8!important;color:#a94b08!important;border:1px solid #efc49d!important}
+.live-pill,.cb-live{color:#fff!important}
+@media(prefers-color-scheme:dark){html,body{color-scheme:light}}
+
 </style>
 </head>
 <body>
