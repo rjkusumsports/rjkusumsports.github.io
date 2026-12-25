@@ -625,6 +625,31 @@ body.spectator-view:has(.rs-detail-page) .rs-detail-heading{color:#101d35!import
 @media(min-width:650px){.rs-all-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.rs-all-dashboard{padding:22px}}
 @media(max-width:360px){.rs-all-dashboard{padding:13px}.rs-all-stat{padding:11px}.rs-all-stat strong{font-size:1.55rem}.rs-all-heading{align-items:flex-start}.rs-all-live-pill{font-size:.6rem}}
 </style>
+<style id="rs-bottom-nav-layout-fix">
+html,body{min-height:100%;}
+#rsBottomNav{
+ position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;
+ z-index:99999!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+ align-items:stretch!important;justify-content:space-around!important;gap:3px!important;
+ width:100%!important;max-width:760px!important;margin:0 auto!important;
+ padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))!important;
+ background:rgba(255,252,247,.97)!important;border:1px solid #eadfd3!important;border-bottom:0!important;
+ border-radius:24px 24px 0 0!important;box-shadow:0 -5px 22px #33231512!important;
+ backdrop-filter:blur(12px);box-sizing:border-box!important;
+}
+#rsBottomNav>button{
+ display:flex!important;flex:1 1 0!important;flex-direction:column!important;flex-wrap:nowrap!important;
+ align-items:center!important;justify-content:center!important;gap:3px!important;
+ width:auto!important;max-width:none!important;min-width:0!important;min-height:68px!important;
+ margin:0!important;padding:7px 2px 5px!important;border:0!important;border-radius:18px!important;
+ background:transparent!important;color:#17263b!important;font-size:clamp(10px,2.8vw,12px)!important;
+ font-weight:800!important;line-height:1.15!important;text-transform:uppercase!important;white-space:nowrap!important;
+}
+#rsBottomNav>button .rs-nav-icon{display:block!important;font-size:1.55rem!important;line-height:1.2!important}
+#rsBottomNav>button.active{background:linear-gradient(135deg,#ffead3,#ffdfbd)!important;color:#10233e!important}
+body:has(#rsBottomNav){padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))!important}
+@media(min-width:760px){#rsBottomNav{left:50%!important;right:auto!important;transform:translateX(-50%)!important}}
+</style>
 </head>
 <body>
 <button type="button" id="staffMenuLauncher" data-a="menuopen" aria-label="Open side menu">☰</button>
@@ -769,8 +794,9 @@ function renderBottomNav(role='guest',active='home'){
  ];
  const nav=document.createElement('nav');nav.id='rsBottomNav';nav.setAttribute('aria-label','Main navigation');
  nav.innerHTML=items.map(([key,ico,label,action])=>'<button type="button" data-bottom-action="'+action+'" class="'+(key===active?'active':'')+'" aria-label="'+label+'"><span class="rs-nav-icon">'+ico+'</span><span>'+label+'</span></button>').join('');
- app.appendChild(nav);
+ document.body.appendChild(nav);
 }
+
 
 function setStaffMenuVisible(show){
  const b=document.getElementById('staffMenuLauncher');
