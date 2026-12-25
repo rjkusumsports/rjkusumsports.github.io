@@ -686,8 +686,11 @@ function drawCompletedPublicScorecard(){
 async function watchLiveMatch(id){
  window.cbView='';
  await initPublicFirebase();
- liveDb.ref("matches/"+id).on("value",snap=>{
-  const packet=snap.val();
+ liveDb.ref("matches/"+id).on("value",async snap=>{
+  let packet=snap.val();
+  if(!packet||!packet.state){
+   try{packet=(await liveDb.ref("results/"+id).once("value")).val()||packet;}catch(e){console.warn(e.message);}
+  }
   if(packet && packet.state){S=packet.state;if(S.done){window.cbView='score';drawCompletedPublicScorecard();}else{window.cbView='';drawSpectator();}}
   else app.innerHTML='<h1>RAJKUSUM SPORTS</h1><div class="board">Match link nahi mila. Scorer se naya link mangiye.</div>';
  },err=>{
