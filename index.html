@@ -863,14 +863,34 @@ function closePublicMenu(){
 }
 function showTab(n){
  window.cbTab=n;
- const dashboard=document.getElementById('allDashboard');
- if(dashboard) dashboard.hidden=(n!=='all');
+ const home=document.querySelector('.rs-home-shortcuts');
+ const features=[...document.querySelectorAll('.rs-feature')];
+ const homeSections=document.querySelector('.rs-home-sections');
  const ids={live:'liveMatchesSection',results:'resultsSection',schedule:'scheduleSection',tournament:'tournamentScheduleSection'};
- for(const k in ids){
-  const section=document.getElementById(ids[k])?.closest('section');
-  if(section) section.hidden=(n==='all'||k!==n);
+ const allIds=['liveMatchesSection','resultsSection','scheduleSection'];
+ // Home dashboard is shown when no section is selected.
+ const isHome=n==='home';
+ if(home)home.hidden=!isHome;
+ features.forEach(x=>x.hidden=!isHome);
+ if(homeSections)homeSections.hidden=!isHome;
+ for(const key of Object.keys(ids)){
+  const section=document.getElementById(ids[key])?.closest('section');
+  if(section){
+   const visible = n==='matches' ? allIds.includes(ids[key]) : ids[key]===ids[n];
+   section.hidden=!visible;
+  }
  }
- document.querySelectorAll('.cb-tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===n));
+ let ranking=document.getElementById('rankingSection');
+ if(n==='ranking'&&!ranking){
+  ranking=document.createElement('section');
+  ranking.id='rankingSection';
+  ranking.className='rs-section';
+  ranking.innerHTML='<h2>🏅 Ranking</h2><div class="match-banner">Team and player rankings will appear here.</div>';
+  document.querySelector('#app')?.append(ranking);
+ }
+ if(ranking)ranking.hidden=n!=='ranking';
+ document.querySelectorAll('.rs-top-nav button').forEach(x=>x.classList.toggle('on',x.dataset.t===n));
+ window.scrollTo({top:0,behavior:'smooth'});
 }
 async function showPublicMatches(){
  await initPublicFirebase();
@@ -1154,7 +1174,60 @@ function downloadCompletedScorecard(){
  const body=fullCards();
  const w=window.open('','_blank');
  if(!w){alert('PDF ke liye browser pop-up allow karein.');return;}
- w.document.write('<!doctype html><html><head><title>RAJKUSUM SPORTS Scorecard</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:14px Arial,sans-serif;color:#222;padding:20px}h1{color:#e87516}table{width:100%;border-collapse:collapse;margin:10px 0 20px}td,th{border:1px solid #bbb;padding:7px;text-align:left}th{background:#eee}.board{margin-bottom:18px}</style></head><body><h1>RAJKUSUM SPORTS</h1><h2>Match Result</h2><h3>'+completedResultText()+'</h3>'+body+'<script>window.onload=()=>window.print()<\\/script></body></html>');
+ w.document.write('<!doctype html><html><head><title>RAJKUSUM SPORTS Scorecard</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:14px Arial,sans-serif;color:#222;padding:20px}h1{color:#e87516}table{width:100%;border-collapse:collapse;margin:10px 0 20px}td,th{border:1px solid #bbb;padding:7px;text-align:left}th{background:#eee}.board{margin-bottom:18px}</style></head><body><h1>RAJKUSUM SPORTS</h1><h2>Match Result</h2><h3>'+completedResultText()+'</h3>'+body+'<script>window.onload=()=>window.print()<\\/script>
+<style id="rs-top-nav-two-row">
+.rs-top-nav{display:flex;flex-direction:column;gap:12px;margin:18px 4px 22px}
+.rs-top-nav-row{display:grid;gap:10px}
+.rs-top-nav-row.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rs-top-nav-row.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rs-top-nav button{min-height:104px;border:1.5px solid #202a35!important;border-radius:20px!important;background:#fffdf8!important;color:#172536!important;box-shadow:0 4px 10px rgba(25,31,39,.09),inset 0 0 0 1px rgba(255,255,255,.8);font-weight:750;font-size:clamp(.86rem,3.5vw,1rem);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px 6px}
+.rs-top-nav button .ico{font-size:1.65rem;line-height:1.1}
+.rs-top-nav button.on{background:#172536!important;color:#fff!important;border-color:#e87532!important;box-shadow:0 0 0 2px rgba(232,117,50,.16)}
+.rs-top-nav button:active{transform:scale(.98)}
+.rs-home-features{display:flex;flex-direction:column;gap:16px}
+.rs-home-features[hidden],.rs-home-shortcuts[hidden],.rs-section[hidden],.rs-home-sections[hidden]{display:none!important}
+@media(min-width:620px){.rs-top-nav button{min-height:118px}}
+</style>
+
+
+<style id="rs-bottom-nav-fixed-position">
+html,body{min-height:100%;overscroll-behavior-y:contain}
+.rs-bottom-nav{
+  position:fixed!important;
+  top:auto!important;
+  bottom:0!important;
+  left:0!important;
+  right:0!important;
+  width:100%!important;
+  margin:0!important;
+  transform:none!important;
+  z-index:99999!important;
+  box-sizing:border-box!important;
+  padding-bottom:max(10px,env(safe-area-inset-bottom))!important;
+}
+#app{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
+</style>
+<script id="rs-bottom-nav-position-guard">
+(function(){
+  function keepBottomNavAtViewportBottom(){
+    const nav=document.querySelector('.rs-bottom-nav');
+    if(!nav)return;
+    if(nav.parentElement!==document.body)document.body.appendChild(nav);
+    nav.style.setProperty('position','fixed','important');
+    nav.style.setProperty('top','auto','important');
+    nav.style.setProperty('bottom','0','important');
+    nav.style.setProperty('left','0','important');
+    nav.style.setProperty('right','0','important');
+    nav.style.setProperty('transform','none','important');
+  }
+  window.addEventListener('scroll',keepBottomNavAtViewportBottom,{passive:true});
+  window.addEventListener('resize',keepBottomNavAtViewportBottom);
+  document.addEventListener('DOMContentLoaded',keepBottomNavAtViewportBottom);
+  setTimeout(keepBottomNavAtViewportBottom,0);
+})();
+</script>
+
+</body></html>');
  w.document.close();
 }
 function draw(){
@@ -1517,7 +1590,7 @@ document.addEventListener('click',async e=>{
   return;
  }
 
- if(a=='menulive'){closePublicMenu();if(!document.getElementById('liveMatchesSection')){location.href=location.pathname+'#liveMatchesSection';return;}showTab('live');return}
+ if(a=='menulive'){closePublicMenu();if(!document.getElementById('liveMatchesSection')){showPublicMatches();return;}showTab('live');return}
  if(a=='menuschedule'){closePublicMenu();if(!document.getElementById('tournamentScheduleSection')){location.href=location.pathname+'#tournamentScheduleSection';return;}showTab('tournament');return}
 
  if(a=='matchback'){
@@ -1733,19 +1806,102 @@ function enhanceRajkusumHome(){
  if(!document.querySelector('.cb-tabs')||document.querySelector('.rs-home-shortcuts'))return;
  const brand=document.querySelector('#app .brand');if(!brand)return;
  const top=document.createElement('div');top.className='rs-home-shortcuts';
- top.innerHTML=`<div class="rs-home-row three"><button class="rs-home-tile" data-t="live"><span class="ico">🔴</span>Live Match</button><button class="rs-home-tile" data-a="startnew"><span class="ico">🏏</span>Scorer</button><button class="rs-home-tile" data-t="tournament"><span class="ico">🏆</span>Tournament</button></div><div class="rs-home-row four"><button class="rs-home-tile" data-t="schedule"><span class="ico">▦</span>Fixtures</button><button class="rs-home-tile" data-t="results"><span class="ico">🏁</span>Results</button><button class="rs-home-tile" data-a="statistics"><span class="ico">📊</span>Statistics</button><button class="rs-home-tile" data-a="ranking"><span class="ico">🥇</span>Ranking</button></div>`;
+ top.innerHTML=`<nav class="rs-top-nav" aria-label="Main sections">
+  <div class="rs-top-nav-row two">
+   <button type="button" data-t="matches"><span class="ico">🔴</span>Matches</button>
+   <button type="button" data-t="results"><span class="ico">🏁</span>Results</button>
+  </div>
+  <div class="rs-top-nav-row three">
+   <button type="button" data-t="schedule"><span class="ico">▦</span>Fixtures</button>
+   <button type="button" data-t="tournament"><span class="ico">🏆</span>Tournament</button>
+   <button type="button" data-t="ranking"><span class="ico">🥇</span>Ranking</button>
+  </div>
+ </nav>`;
  brand.after(top);
- const features=document.createElement('div');features.innerHTML=`<section class="rs-feature"><div class="rs-feature-art">📖</div><div style="flex:1"><h3>Cricket Rules</h3><p>Learn LBW, No Ball, Wide, Run Out and more.</p><button type="button" data-a="cricketrules">Explore Rules →</button></div></section><section class="rs-feature"><div class="rs-feature-art">📡</div><div style="flex:1"><h3>Live Score Streaming</h3><p>Show your live scoreboard on YouTube and Facebook.</p><button type="button" data-a="streaming">Explore Streaming →</button></div></section>`;
+ const features=document.createElement('div');features.className='rs-home-features';
+ features.innerHTML=`<section class="rs-feature"><div class="rs-feature-art">📖</div><div style="flex:1"><h3>Cricket Rules</h3><p>Learn LBW, No Ball, Wide, Run Out and more.</p><button type="button" data-a="cricketrules">Explore Rules →</button></div></section><section class="rs-feature"><div class="rs-feature-art">📡</div><div style="flex:1"><h3>Live Score Streaming</h3><p>Show your live scoreboard on YouTube and Facebook.</p><button type="button" data-a="streaming">Explore Streaming →</button></div></section>`;
  top.after(features);
- document.querySelector('#allDashboard')?.remove();document.querySelector('.cb-tabs')?.remove();
- document.querySelector('#scheduleSection')?.remove();document.querySelector('#tournamentScheduleSection')?.remove();
- const live=document.querySelector('#liveMatchesSection'),results=document.querySelector('#resultsSection');
- if(live||results){const wrap=document.createElement('div');wrap.className='rs-home-sections';if(live)wrap.append(live.closest('section'));if(results)wrap.append(results.closest('section'));features.after(wrap);}
+ document.querySelector('#allDashboard')?.remove();
+ document.querySelector('.cb-tabs')?.remove();
+ const live=document.querySelector('#liveMatchesSection');
+ const results=document.querySelector('#resultsSection');
+ const schedule=document.querySelector('#scheduleSection');
+ const tournament=document.querySelector('#tournamentScheduleSection');
+ // Keep all data sections in the DOM; the top navigation filters them by match status.
+ [live,results,schedule,tournament].forEach(el=>{
+  if(el){
+   const section=el.closest('section');
+   if(section)section.classList.add('rs-section');
+  }
+ });
+ // Put all data sections after the home feature cards so section navigation can reveal them.
+ const dataSections=[live,results,schedule,tournament].map(el=>el?.closest('section')).filter(Boolean);
+ const host=features.parentNode;
+ dataSections.forEach(section=>host.append(section));
+ dataSections.forEach(section=>section.hidden=true);
+ const homeSections=document.createElement('div');
+ homeSections.className='rs-home-sections';
+ homeSections.hidden=true;
+ features.after(homeSections);
  addBottomNav('home');
- top.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{const target=b.dataset.t;const sec=target==='live'?'liveMatchesSection':target==='results'?'resultsSection':target==='schedule'?'scheduleSection':'tournamentScheduleSection';document.getElementById(sec)?.scrollIntoView({behavior:'smooth'});}));
+ top.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.t)));
+ showTab('home');
 }
 const homeObserver=new MutationObserver(()=>{try{enhanceRajkusumHome()}catch(e){console.warn(e)}});
 homeObserver.observe(document.getElementById('app'),{childList:true,subtree:false});
 </script>
+
+<style id="rs-top-nav-two-row">
+.rs-top-nav{display:flex;flex-direction:column;gap:12px;margin:18px 4px 22px}
+.rs-top-nav-row{display:grid;gap:10px}
+.rs-top-nav-row.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rs-top-nav-row.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rs-top-nav button{min-height:104px;border:1.5px solid #202a35!important;border-radius:20px!important;background:#fffdf8!important;color:#172536!important;box-shadow:0 4px 10px rgba(25,31,39,.09),inset 0 0 0 1px rgba(255,255,255,.8);font-weight:750;font-size:clamp(.86rem,3.5vw,1rem);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px 6px}
+.rs-top-nav button .ico{font-size:1.65rem;line-height:1.1}
+.rs-top-nav button.on{background:#172536!important;color:#fff!important;border-color:#e87532!important;box-shadow:0 0 0 2px rgba(232,117,50,.16)}
+.rs-top-nav button:active{transform:scale(.98)}
+.rs-home-features{display:flex;flex-direction:column;gap:16px}
+.rs-home-features[hidden],.rs-home-shortcuts[hidden],.rs-section[hidden],.rs-home-sections[hidden]{display:none!important}
+@media(min-width:620px){.rs-top-nav button{min-height:118px}}
+</style>
+
+
+<style id="rs-bottom-nav-fixed-position">
+html,body{min-height:100%;overscroll-behavior-y:contain}
+.rs-bottom-nav{
+  position:fixed!important;
+  top:auto!important;
+  bottom:0!important;
+  left:0!important;
+  right:0!important;
+  width:100%!important;
+  margin:0!important;
+  transform:none!important;
+  z-index:99999!important;
+  box-sizing:border-box!important;
+  padding-bottom:max(10px,env(safe-area-inset-bottom))!important;
+}
+#app{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
+</style>
+<script id="rs-bottom-nav-position-guard">
+(function(){
+  function keepBottomNavAtViewportBottom(){
+    const nav=document.querySelector('.rs-bottom-nav');
+    if(!nav)return;
+    if(nav.parentElement!==document.body)document.body.appendChild(nav);
+    nav.style.setProperty('position','fixed','important');
+    nav.style.setProperty('top','auto','important');
+    nav.style.setProperty('bottom','0','important');
+    nav.style.setProperty('left','0','important');
+    nav.style.setProperty('right','0','important');
+    nav.style.setProperty('transform','none','important');
+  }
+  window.addEventListener('scroll',keepBottomNavAtViewportBottom,{passive:true});
+  window.addEventListener('resize',keepBottomNavAtViewportBottom);
+  document.addEventListener('DOMContentLoaded',keepBottomNavAtViewportBottom);
+  setTimeout(keepBottomNavAtViewportBottom,0);
+})();
+</script>
+
 </body>
 </html>
