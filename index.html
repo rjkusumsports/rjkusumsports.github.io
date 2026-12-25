@@ -91,6 +91,7 @@
  .spectator-table{margin:0!important}
  .spectator-table td{border:0!important;padding:9px 4px!important;text-align:center!important;color:#17211c!important;font-size:1rem}
  .spectator-table td:first-child{color:#0865bd!important;text-align:left!important;font-weight:800!important}
+ .spectator-table td:first-child .spectator-batter-status{display:block;color:#737373!important;font-size:11px;font-weight:500;font-style:italic;line-height:1.2;margin-top:2px}
  .spectator-table .empty-row,.empty-row{color:#68736d!important;text-align:left!important;font-size:.9rem;padding:10px 4px}
  .bowling-section{margin-top:18px}
  .this-over{background:#f4f5f4;border:1px solid #e0e4e1;border-radius:14px;margin-top:18px;padding:12px 14px;color:#27352d}
@@ -1416,7 +1417,8 @@ function drawSpectator(){
  const batting=[S.s,S.n].map(x=>({m:x||S.gone,here:!!x})).filter(x=>x.m);
  const bat=batting.map(({m,here},i)=>{
    const p=(S.bat||{})[m]||{r:0,b:0,f:0,x:0};
-   return '<tr'+(here?'':' class="prev"')+'><td>'+esc(m)+(i===0&&here?' ★':'')+'</td><td>'+p.r+'</td><td>'+p.b+'</td><td>'+(p.f||0)+'</td><td>'+(p.x||0)+'</td><td>'+(p.b?(p.r*100/p.b).toFixed(2):'0.00')+'</td></tr>';
+   const dismissal=(S.out||[]).includes(m)?((S.fell||[]).find(x=>x.startsWith(m+' ('))||'').slice(m.length+2,-1)||'out':(S.ret||[]).includes(m)?'retired hurt':'not out';
+   return '<tr'+(here?'':' class="prev"')+'><td>'+esc(m)+(i===0&&here?' ★':'')+'<small class="spectator-batter-status">'+esc(dismissal)+'</small></td><td>'+p.r+'</td><td>'+p.b+'</td><td>'+(p.f||0)+'</td><td>'+(p.x||0)+'</td><td>'+(p.b?(p.r*100/p.b).toFixed(2):'0.00')+'</td></tr>';
  }).join('');
  const bowlName=S.b||S.lastb;
  let bowl='<tr><td colspan="6" class="empty-row">Bowler details will appear when an over starts.</td></tr>';
