@@ -311,6 +311,27 @@ button:active,.rs-shortcut:active{
 *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 button:active,.rs-shortcut:active{transform:none!important}
 
+
+/* Ball-by-ball delivery timeline */
+.cb-feed{background:#fff;border:1px solid #d8e2dc;border-radius:18px;padding:12px 14px;margin:14px 0;color:#17211c;box-shadow:0 4px 14px #14291a0d}
+.cb-feed-empty{padding:24px 12px;text-align:center;color:#68736d}
+.cb-feed-over-group{padding:4px 0 10px;margin-bottom:10px;border-bottom:1px solid #e5e9e6}
+.cb-feed-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#06452f;color:#fff;border-radius:12px;padding:11px 13px;font-size:.95rem}
+.cb-feed-summary span{font-weight:750;color:#f3d84c}
+.cb-feed-markers{display:flex;flex-wrap:wrap;gap:7px;padding:10px 2px 6px}
+.cb-feed-markers b{min-width:34px!important;height:34px;display:inline-flex!important;align-items:center;justify-content:center;margin:0!important;border:0!important;border-radius:50%!important;font-size:.85rem}
+.cb-feed-row{display:grid;grid-template-columns:42px 48px minmax(0,1fr);align-items:start;gap:9px;padding:12px 2px;border-bottom:1px solid #e7ebe8}
+.cb-feed-row:last-child{border-bottom:0}
+.cb-feed-over{color:#68736d;font-size:.9rem;padding-top:8px;font-variant-numeric:tabular-nums}
+.cb-feed-ball{display:flex;justify-content:center;padding-top:1px}
+.cb-feed-ball b{width:40px;height:40px;min-width:40px!important;display:inline-flex!important;align-items:center;justify-content:center;border-radius:50%!important;margin:0!important;padding:0!important;border:0!important;font-size:.82rem}
+.cb-feed-detail{min-width:0;font-size:.95rem;line-height:1.4;padding-top:3px;overflow-wrap:anywhere}
+.cb-feed-detail strong{font-weight:800}
+.cb-feed-detail small{display:block;color:#7b8580;font-size:.86rem;margin-top:3px}
+.cb-feed-row.is-wicket .cb-feed-ball b{background:#d72f45!important;color:#fff!important}
+.cb-feed-wicket{display:block;color:#b52b3e;margin-top:5px;font-weight:800}
+@media(max-width:430px){.cb-feed{padding:9px}.cb-feed-row{grid-template-columns:34px 40px minmax(0,1fr);gap:7px}.cb-feed-ball b{width:36px;height:36px;min-width:36px!important}.cb-feed-detail{font-size:.88rem}}
+
 /* compact scores-app theme */
 html,body,body{background:#e9ecea!important;color:#222!important}
 .brand,.spectator-header{background:#009270!important;color:#fff!important;border:0!important;border-radius:0!important;min-height:58px;padding:8px 12px;margin:0!important;box-shadow:none!important}
@@ -1144,7 +1165,40 @@ function startSuperOver(){
 }
 function ballList(){
  const T=S.teams||['Team 1','Team 2'];
- return (S.hist||[]).slice().reverse().map(x=>'<div class="cb-card cb-ball"><b>'+esc(x.o)+'</b>'+chip(esc(x.t))+'<span>'+esc(x.b?x.b+' to ':'')+esc(x.s||'')+'<small>'+esc(T[x.i]||'')+'</small></span></div>').join('')||'<div class="cb-card">No balls recorded yet.</div>';
+ const hist=Array.isArray(S.hist)?S.hist:[];
+ if(!hist.length)return '<section class="cb-feed"><div class="cb-feed-empty">No balls recorded yet.</div></section>';
+ const groups=[];
+ hist.forEach((x,index)=>{
+  const overNo=Math.floor(Number(String(x.o||'0.0').split('.')[0])||0);
+  let g=groups[groups.length-1];
+  if(!g||g.overNo!==overNo){g={overNo,items:[],runs:0,wkts:0};groups.push(g)}
+  const raw=String(x.t||'0');
+  const m=raw.match(/^(?:Wd|Nb|B|LB|P)?(?:\+)?(\d+)/i);
+  const runs=m?Number(m[1]):(/^\d+$/.test(raw)?Number(raw):0);
+  g.runs+=runs;
+  if(/W$/.test(raw)||/\+W/.test(raw))g.wkts++;
+  g.items.push({...x,raw,index});
+ });
+ const desc=x=>{
+  const t=x.raw;
+  if(/W$/.test(t)||/\+W/.test(t))return 'OUT! Wicket';
+  if(/^Wd/i.test(t))return 'Wide'+(t.match(/\d+/)?' · '+t.match(/\d+/)[0]+' extra':'');
+  if(/^Nb/i.test(t))return 'No ball'+(t.match(/\d+/)?' · '+t.match(/\d+/)[0]+' run':'');
+  if(/^LB/i.test(t))return 'Leg bye'+(t.match(/\d+/)?' · '+t.match(/\d+/)[0]+' run':'');
+  if(/^B/i.test(t))return 'Bye'+(t.match(/\d+/)?' · '+t.match(/\d+/)[0]+' run':'');
+  if(/^P/i.test(t))return 'Penalty runs';
+  const n=Number(t);return n===0?'No run':n===4?'FOUR!':n===6?'SIX!':n+' run'+(n===1?'':'s');
+ };
+ const feed=groups.slice().reverse().map(g=>{
+  const markers=g.items.map(x=>chip(esc(x.raw))).join(' ');
+  const rows=g.items.slice().reverse().map(x=>{
+   const wicket=/W$/.test(x.raw)||/\+W/.test(x.raw);
+   const bowler=x.b||'',batter=x.s||'';
+   return '<article class="cb-feed-row'+(wicket?' is-wicket':'')+'"><b class="cb-feed-over">'+esc(x.o||'')+'</b><span class="cb-feed-ball">'+chip(esc(x.raw))+'</span><div class="cb-feed-detail"><div><strong>'+esc(bowler?bowler+' to ':'')+esc(batter||'Batter')+'</strong>, '+esc(desc(x))+'.</div><small>'+esc(T[x.i]||'')+'</small>'+(wicket?'<b class="cb-feed-wicket">Wicket</b>':'')+'</div></article>';
+  }).join('');
+  return '<section class="cb-feed-over-group"><div class="cb-feed-summary"><b>Over '+(g.overNo+1)+'</b><span>'+g.runs+' runs · '+g.wkts+' wkts</span></div><div class="cb-feed-markers">'+markers+'</div>'+rows+'</section>';
+ }).join('');
+ return '<section class="cb-feed">'+feed+'</section>';
 }
 
 function completedResultText(){
