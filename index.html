@@ -1189,44 +1189,6 @@ function downloadCompletedScorecard(){
 @media(min-width:620px){.rs-top-nav button{min-height:118px}}
 </style>
 
-
-<style id="rs-bottom-nav-fixed-position">
-html,body{min-height:100%;overscroll-behavior-y:contain}
-.rs-bottom-nav{
-  position:fixed!important;
-  top:auto!important;
-  bottom:0!important;
-  left:0!important;
-  right:0!important;
-  width:100%!important;
-  margin:0!important;
-  transform:none!important;
-  z-index:99999!important;
-  box-sizing:border-box!important;
-  padding-bottom:max(10px,env(safe-area-inset-bottom))!important;
-}
-#app{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
-</style>
-<script id="rs-bottom-nav-position-guard">
-(function(){
-  function keepBottomNavAtViewportBottom(){
-    const nav=document.querySelector('.rs-bottom-nav');
-    if(!nav)return;
-    if(nav.parentElement!==document.body)document.body.appendChild(nav);
-    nav.style.setProperty('position','fixed','important');
-    nav.style.setProperty('top','auto','important');
-    nav.style.setProperty('bottom','0','important');
-    nav.style.setProperty('left','0','important');
-    nav.style.setProperty('right','0','important');
-    nav.style.setProperty('transform','none','important');
-  }
-  window.addEventListener('scroll',keepBottomNavAtViewportBottom,{passive:true});
-  window.addEventListener('resize',keepBottomNavAtViewportBottom);
-  document.addEventListener('DOMContentLoaded',keepBottomNavAtViewportBottom);
-  setTimeout(keepBottomNavAtViewportBottom,0);
-})();
-</script>
-
 </body></html>');
  w.document.close();
 }
@@ -1864,44 +1826,6 @@ homeObserver.observe(document.getElementById('app'),{childList:true,subtree:fals
 .rs-home-features[hidden],.rs-home-shortcuts[hidden],.rs-section[hidden],.rs-home-sections[hidden]{display:none!important}
 @media(min-width:620px){.rs-top-nav button{min-height:118px}}
 </style>
-
-
-<style id="rs-bottom-nav-fixed-position">
-html,body{min-height:100%;overscroll-behavior-y:contain}
-.rs-bottom-nav{
-  position:fixed!important;
-  top:auto!important;
-  bottom:0!important;
-  left:0!important;
-  right:0!important;
-  width:100%!important;
-  margin:0!important;
-  transform:none!important;
-  z-index:99999!important;
-  box-sizing:border-box!important;
-  padding-bottom:max(10px,env(safe-area-inset-bottom))!important;
-}
-#app{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
-</style>
-<script id="rs-bottom-nav-position-guard">
-(function(){
-  function keepBottomNavAtViewportBottom(){
-    const nav=document.querySelector('.rs-bottom-nav');
-    if(!nav)return;
-    if(nav.parentElement!==document.body)document.body.appendChild(nav);
-    nav.style.setProperty('position','fixed','important');
-    nav.style.setProperty('top','auto','important');
-    nav.style.setProperty('bottom','0','important');
-    nav.style.setProperty('left','0','important');
-    nav.style.setProperty('right','0','important');
-    nav.style.setProperty('transform','none','important');
-  }
-  window.addEventListener('scroll',keepBottomNavAtViewportBottom,{passive:true});
-  window.addEventListener('resize',keepBottomNavAtViewportBottom);
-  document.addEventListener('DOMContentLoaded',keepBottomNavAtViewportBottom);
-  setTimeout(keepBottomNavAtViewportBottom,0);
-})();
-</script>
 
 </body>
 </html>
