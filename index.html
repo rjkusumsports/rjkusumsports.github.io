@@ -623,12 +623,24 @@ function hasFirebaseConfig(){
         !!FIREBASE_CONFIG.projectId && FIREBASE_CONFIG.projectId!=="PASTE_PROJECT_ID" &&
         !!FIREBASE_CONFIG.appId && FIREBASE_CONFIG.appId!=="demo";
 }
+function authReady(){
+ return new Promise(res=>{const off=firebase.auth().onAuthStateChanged(()=>{off();res()},()=>res())});
+}
+function syncNotice(text){
+ let n=document.getElementById('syncNotice');
+ if(!text){if(n)n.remove();return}
+ if(!n){n=document.createElement('div');n.id='syncNotice';n.setAttribute('role','alert');
+  n.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9999;background:#b3261e;color:#fff;padding:12px;border-radius:12px;font-weight:700;text-align:center';
+  document.body.appendChild(n)}
+ n.textContent=text;
+}
 async function initFirebase(){
  if(!window.firebase || !firebase.auth || !firebase.database) throw new Error('Firebase SDK load nahi hua. Internet connection check karein.');
  if(!hasFirebaseConfig()) throw new Error("Firebase config abhi add nahi hua. Setup guide follow karo.");
  if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
  liveDb=firebase.database(); fbReady=true;
- await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.NONE);
+ await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.SESSION);
+ await authReady();
  if(!firebase.auth().currentUser) throw new Error("Login required.");
 }
 async function initPublicFirebase(){
@@ -636,7 +648,8 @@ async function initPublicFirebase(){
  if(!hasFirebaseConfig()) throw new Error("Firebase configuration abhi add nahi hua. Admin ko Firebase setup complete karna hoga.");
  if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
  liveDb=firebase.database(); fbReady=true;
- await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.NONE);
+ await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.SESSION);
+ await authReady();
 }
 async function publishLive(){
  if(!fbReady || !firebase.auth().currentUser || !S || !S.matchId || spectatorId) return;
@@ -697,7 +710,7 @@ async function watchLiveMatch(id){
   if(!packet||!packet.state){
    try{packet=(await liveDb.ref("results/"+id).once("value")).val()||packet;}catch(e){console.warn(e.message);}
   }
-  if(packet && packet.state){S=packet.state;if(S.done){window.cbView='score';drawCompletedPublicScorecard();}else{window.cbView='';drawSpectator();}}
+  if(packet && packet.state){S=normalizeMatchState(packet.state);if(S.done){window.cbView='score';drawCompletedPublicScorecard();}else{window.cbView='';drawSpectator();}}
   else app.innerHTML='<h1>RAJKUSUM SPORTS</h1><div class="board">Match link nahi mila. Scorer se naya link mangiye.</div>';
  },err=>{
   app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">Live score error: '+esc(err.message)+'</p>';
@@ -979,8 +992,9 @@ const save=()=>{
    localStorage.setItem('rajkusum_match_registry',JSON.stringify(registry));
   }
  }catch(e){msg='Local save error: '+(e.message||'storage unavailable');}
- if(S&&S.matchId&&fbReady&&!spectatorId){
-  publishLive().catch(e=>{msg='Live sync error: '+e.message;});
+ if(S&&S.matchId&&!spectatorId){
+  if(!fbReady||!firebase.auth().currentUser) syncNotice('Score online nahi ja raha: staff login karein.');
+  else publishLive().then(()=>syncNotice('')).catch(e=>syncNotice('Live sync error: '+e.message));
  }
 };
 const keep=()=>{past.push(JSON.stringify(S));if(past.length>200)past.shift()};
@@ -1680,7 +1694,7 @@ function renderAdminBar(){
 if(accountMode){S=null;document.getElementById('auth').style.display='none';initPublicFirebase().then(()=>drawMyAccount()).catch(err=>{app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">'+esc(err.message)+'</p>'});}
 else if(publicMode){S=null;document.getElementById('auth').style.display='none';showPublicMatches().catch(err=>{app.innerHTML='<h1>Rajkusum LIVE</h1><p role="status">'+esc(err.message)+'</p>'})}
 else if(spectatorId){S=null;document.getElementById('auth').style.display='none';watchLiveMatch(spectatorId).catch(err=>{app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">'+esc(err.message)+'</p>'})}
-else if(adminMode){document.getElementById('auth').style.display='none';drawMyAccount();}
+else if(adminMode){document.getElementById('auth').style.display='none';initPublicFirebase().then(()=>drawMyAccount()).catch(err=>{app.innerHTML='<p role="status">'+esc(err.message)+'</p>'});}
 else if(scoreMode){
  document.getElementById('auth').style.display='none';
  armScoreBackGuard();
