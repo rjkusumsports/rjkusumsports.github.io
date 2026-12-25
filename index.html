@@ -1000,7 +1000,7 @@ const fresh=()=>({r:0,w:0,balls:0,fell:[],bat:{},bw:{},pr0:0,pb:0,pp:{},lastb:''
 const over=b=>Math.floor(b/6)+'.'+b%6;
 
 function setup(){
-app.innerHTML=`<div class="brand" style="margin:0 -18px 18px;border-radius:0 0 18px 18px"><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">ADMIN</div></div>
+app.innerHTML=`<div class="brand" style="margin:0 -18px 18px;border-radius:0 0 18px 18px"><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span></div><div class="live-pill">NEW MATCH</div></div>
 <button type="button" class="sm" data-a="dashboard">← Dashboard</button><label>Tournament name<input id="tn" value="RAJKUSUM PREMIER LEAGUE"></label>
 <label>Team 1<input id="a" value="Team A"></label>
 <label>Team 2<input id="c" value="Team B"></label>
@@ -1568,12 +1568,12 @@ document.addEventListener('click',async e=>{
  if(a=='stafflogin'){
   const email=document.getElementById('staffEmail')?.value.trim(),password=document.getElementById('staffPassword')?.value;
   if(!email||!password){drawMyAccount('Email aur password dono enter karo.');return;}
-  try{await initPublicFirebase();await firebase.auth().signInWithEmailAndPassword(email,password);await enterRoleWorkspace();}
+  try{await initPublicFirebase();await firebase.auth().signInWithEmailAndPassword(email,password);if(window._startMatchAfterLogin){window._startMatchAfterLogin=false;await initPublicFirebase();S=null;past=[];setup();}else{await enterRoleWorkspace();}}
   catch(err){drawMyAccount(err.message||'Login failed.');}
   return;
  }
  if(a=='stafflogout'){await firebase.auth().signOut();S=null;setStaffMenuVisible(false);drawMyAccount('You are signed out.');return}
- if(a=='googlelogin'){try{await initPublicFirebase();const provider=new firebase.auth.GoogleAuthProvider();await firebase.auth().signInWithPopup(provider);await enterRoleWorkspace();}catch(err){drawMyAccount(err.code==='auth/popup-blocked'?'Popup blocked. Browser mein popups allow karo aur dobara try karo.':(err.message||'Google sign-in failed.'));}return}
+ if(a=='googlelogin'){try{await initPublicFirebase();const provider=new firebase.auth.GoogleAuthProvider();await firebase.auth().signInWithPopup(provider);if(window._startMatchAfterLogin){window._startMatchAfterLogin=false;await initPublicFirebase();S=null;past=[];setup();}else{await enterRoleWorkspace();}}catch(err){drawMyAccount(err.code==='auth/popup-blocked'?'Popup blocked. Browser mein popups allow karo aur dobara try karo.':(err.message||'Google sign-in failed.'));}return}
  if(a=='googlelogout'){try{await firebase.auth().signOut();drawMyAccount();}catch(err){drawMyAccount(err.message||'Sign out failed.')}return}
 
  if(a=='adminlogin'){
@@ -1587,7 +1587,7 @@ document.addEventListener('click',async e=>{
  if(a=='allmatches'){if(!['admin','scorer'].includes(await resolveSignedInRole())){alert('Staff access zaroori hai.');return;}await drawAllMatches();return}
  if(a=='management'){if(await resolveSignedInRole()!=='admin'){alert('Sirf Admin access kar sakta hai.');return;}drawManagement();return}
  if(a=='tournament'){if(!['admin','scorer'].includes(await resolveSignedInRole())){alert('Staff access zaroori hai.');return;}drawTournament();return}
- if(a=='startnew'){const role=await resolveSignedInRole();if(!['admin','manager','scorer'].includes(role)){drawMyAccount('Match create karne ke liye staff login zaroori hai.');return;}S=null;past=[];try{history.replaceState({rajkusumScore:false},'',location.pathname+'?account=1')}catch(routeErr){}setup();return}
+ if(a=='startnew'){try{await initPublicFirebase();if(!firebase.auth().currentUser){window._startMatchAfterLogin=true;drawMyAccount('Apna match create aur live karne ke liye pehle Google ya Staff Login karein. Login ke baad Scorer automatically open hoga.');return;}S=null;past=[];window._startMatchAfterLogin=false;try{history.replaceState({rajkusumScore:false},'',location.pathname)}catch(routeErr){}setup();}catch(err){window._startMatchAfterLogin=true;drawMyAccount('Apna match score karne ke liye login zaroori hai. '+(err.message||''));}return}
  if(a=='editmatch'){
   try{let snap=await liveDb.ref('liveMatches/'+el.dataset.id).once('value');if(!snap.exists())snap=await liveDb.ref('results/'+el.dataset.id).once('value');if(!snap.exists()){msg='Match record not found.';await drawAllMatches();return;}const val=snap.val();S=normalizeMatchState(JSON.parse(JSON.stringify(val.state||val)));S.matchId=el.dataset.id;S=normalizeMatchState(S);past=[];draw();renderAdminBar();}
   catch(err){app.innerHTML='<div class="board"><p role="status">'+esc(err.message)+'</p><button type="button" data-a="allmatches">Back</button></div>';}return;
