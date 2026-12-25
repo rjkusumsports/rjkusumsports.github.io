@@ -851,10 +851,7 @@ async function showPublicMatches(){
     // A match is completed if either the full scoring state says so OR
     // the compact public record has already been marked completed. Some
     // older/finished records may not have state.done persisted consistently.
-    // The liveMatches path is the public source of truth for active matches.
-    // A stale compact record in /matches must not hide a match that still
-    // exists in /liveMatches. A completed scoring state always wins.
-    status:(state.done===true || String(packet.status||'').toLowerCase()==='completed')?'completed':(Object.prototype.hasOwnProperty.call(liveRows,id)?'live':(String(prev.status||'').toLowerCase()==='completed'?'completed':'live')),
+    status:(state.done===true || String(prev.status||'').toLowerCase()==='completed' || String(packet.status||'').toLowerCase()==='completed')?'completed':'live',
     s1:(state.inn?(state.first??0)+(state.card1?'-'+state.card1.w:'')+(state.card1?' ('+Math.floor(state.card1.balls/6)+'.'+state.card1.balls%6+')':''):(state.r??0)+'-'+(state.w??0)+' ('+Math.floor((state.balls||0)/6)+'.'+((state.balls||0)%6)+')'),
     s2:state.inn?(state.r??0)+'-'+(state.w??0)+' ('+Math.floor((state.balls||0)/6)+'.'+((state.balls||0)%6)+')':'',
     result:state.done?(state.r>=state.target?(teams[1]||'Team 2')+' won by '+(state.size-1-state.w)+' wkts':state.r==state.first?'Match tie':(teams[0]||'Team 1')+' won by '+(state.first-state.r)+' runs')+(state.superOver?' (Super Over)':''):''
@@ -885,7 +882,27 @@ async function showPublicMatches(){
  };
  const render=()=>{
   if(!app.querySelector('[data-home]'))return;
-  const live=allMatches.filter(m=>m.status==="live");
+  // Public Live is driven by every child under liveMatches. Build by Firebase
+  // child key so one active match cannot replace another during rendering.
+  const liveById=new Map();
+  Object.entries(liveRows).forEach(([id,record])=>{
+   const saved=allMatches.find(m=>String(m.matchId)===String(id));
+   const raw=record||{};
+   const state=raw.state||raw;
+   const teams=state.teams||[];
+   const isCompleted=state.done===true||String(raw.status||'').toLowerCase()==='completed';
+   if(!isCompleted){
+    liveById.set(String(id),saved||{
+     ...raw,matchId:id,
+     team1:raw.team1||teams[0]||'Team 1',team2:raw.team2||teams[1]||'Team 2',
+     score:(state.r??0)+'-'+(state.w??0),
+     overs:Math.floor((state.balls||0)/6)+'.'+((state.balls||0)%6),
+     s1:(state.r??0)+'-'+(state.w??0)+' ('+Math.floor((state.balls||0)/6)+'.'+((state.balls||0)%6)+')',
+     s2:'',tournament:state.tn||raw.tournament||'Cricket Match',status:'live'
+    });
+   }
+  });
+  const live=Array.from(liveById.values()).sort((a,b)=>(Number(b.updatedAt)||0)-(Number(a.updatedAt)||0));
   const completed=Array.from(new Map(
    allMatches
     .filter(m=>m.status==="completed")
