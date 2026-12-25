@@ -653,10 +653,16 @@ async function publishLive(){
   tournamentId:S.tournamentId||null,fixtureId:S.fixtureId||null
  };
  // Publish the full score state and compact public scoreboard snapshot together.
-  await Promise.all([
-  liveDb.ref("matches/"+S.matchId).set(matchPacket),
-  liveDb.ref("liveMatches/"+S.matchId).set(liveRecord)
- ]);
+  const writes=[
+   liveDb.ref("matches/"+S.matchId).set(matchPacket),
+   liveDb.ref("liveMatches/"+S.matchId).set(liveRecord)
+  ];
+  // Keep a dedicated, persistent result record for every completed match.
+  // Remove a stale result record if a completed match is reopened for editing.
+  writes.push(S.done
+   ? liveDb.ref("results/"+S.matchId).set(matchPacket)
+   : liveDb.ref("results/"+S.matchId).remove());
+  await Promise.all(writes);
  if(S.tournamentId && S.fixtureId){
   await liveDb.ref("tournaments/"+S.tournamentId+"/fixtures/"+S.fixtureId).update({
    status:S.done?"completed":"live",matchId:S.matchId,score:liveRecord.score,overs:liveRecord.overs,updatedAt
@@ -834,30 +840,35 @@ async function showPublicMatches(){
  const rebuildMatches=()=>{
   const merged=new Map();
   Object.entries(liveRows).forEach(([id,m])=>merged.set(id,{...m,matchId:m.matchId||id}));
-  Object.entries({...matchRows,...resultRows}).forEach(([id,packet])=>{
-   const state=packet?.state||packet||{};
+  const allIds=new Set([...Object.keys(matchRows),...Object.keys(resultRows)]);
+  allIds.forEach(id=>{
+   // Prefer the full match state, while retaining the result snapshot as a
+   // fallback. This prevents a compact result record overwriting scorecard data.
+   const matchPacket=matchRows[id]||{};
+   const resultPacket=resultRows[id]||{};
+   const packet=matchPacket.state?matchPacket:(resultPacket.state?resultPacket:matchPacket);
+   const resultState=resultPacket.state||resultPacket;
+   const state=packet.state||resultState||{};
    const prev=merged.get(id)||{};
    const teams=state.teams||[];
+   const statusText=String(resultPacket.status||matchPacket.status||prev.status||'').toLowerCase();
+   const completed=state.done===true||resultState.done===true||statusText==='completed';
    merged.set(id,{
     ...prev,
-    // Firebase child key is the canonical unique ID for each saved match.
     matchId:id,
-    state:state,
-    date:state.date||packet.date||prev.date||'',
-    venue:state.venue||packet.venue||prev.venue||'',
+    state,
+    date:state.date||packet.date||resultPacket.date||prev.date||'',
+    venue:state.venue||packet.venue||resultPacket.venue||prev.venue||'',
     team1:state.team1||teams[0]||prev.team1||'Team 1',
     team2:state.team2||teams[1]||prev.team2||'Team 2',
     score:(state.r??0)+'-'+(state.w??0),
     overs:Math.floor((state.balls||0)/6)+'.'+((state.balls||0)%6),
     tournament:state.tn||prev.tournament||'Cricket Match',
-    updatedAt:packet.updatedAt||state._savedAt||prev.updatedAt||0,
-    // A match is completed if either the full scoring state says so OR
-    // the compact public record has already been marked completed. Some
-    // older/finished records may not have state.done persisted consistently.
-    status:(state.done===true || String(prev.status||'').toLowerCase()==='completed' || String(packet.status||'').toLowerCase()==='completed')?'completed':'live',
+    updatedAt:Math.max(Number(matchPacket.updatedAt)||0,Number(resultPacket.updatedAt)||0,Number(state._savedAt)||0,Number(prev.updatedAt)||0),
+    status:completed?'completed':'live',
     s1:(state.inn?(state.first??0)+(state.card1?'-'+state.card1.w:'')+(state.card1?' ('+Math.floor(state.card1.balls/6)+'.'+state.card1.balls%6+')':''):(state.r??0)+'-'+(state.w??0)+' ('+Math.floor((state.balls||0)/6)+'.'+((state.balls||0)%6)+')'),
     s2:state.inn?(state.r??0)+'-'+(state.w??0)+' ('+Math.floor((state.balls||0)/6)+'.'+((state.balls||0)%6)+')':'',
-    result:state.done?(state.r>=state.target?(teams[1]||'Team 2')+' won by '+(state.size-1-state.w)+' wkts':state.r==state.first?'Match tie':(teams[0]||'Team 1')+' won by '+(state.first-state.r)+' runs')+(state.superOver?' (Super Over)':''):''
+    result:completed?(state.r>=state.target?(teams[1]||'Team 2')+' won by '+(state.size-1-state.w)+' wkts':state.r==state.first?'Match tie':(teams[0]||'Team 1')+' won by '+(state.first-state.r)+' runs')+(state.superOver?' (Super Over)':''):(resultPacket.result||'')
    });
   });
   allMatches=Array.from(merged.values()).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
@@ -912,11 +923,14 @@ async function showPublicMatches(){
     });
    }
   });
+  // Include active records from both Firebase sources, then de-duplicate by
+  // match ID. This also keeps matches visible if one public index is delayed.
+  allMatches.filter(m=>m.status==='live').forEach(m=>{
+   if(!liveById.has(String(m.matchId)))liveById.set(String(m.matchId),m);
+  });
   const live=Array.from(liveById.values()).sort((a,b)=>(Number(b.updatedAt)||0)-(Number(a.updatedAt)||0));
   const completed=Array.from(new Map(
-   allMatches
-    .filter(m=>m.status==="completed")
-    .map(m=>[String(m.matchId),m])
+   allMatches.filter(m=>m.status==='completed').map(m=>[String(m.matchId),m])
   ).values()).sort((a,b)=>(Number(b.updatedAt)||0)-(Number(a.updatedAt)||0));
   const liveCards=live.map(m=>publicMatchCard(m,true)).join("");
   const upcoming=Object.entries(allTournaments).flatMap(([tid,t])=>Object.entries(t.fixtures||{}).filter(([fid,f])=>(f.status||'scheduled')==='scheduled'&&!allMatches.some(m=>m.matchId===f.matchId||(m.tournamentId===tid&&m.fixtureId===fid))).map(([fid,f])=>({...f,tn:t.name,venue:f.venue||t.venue}))).sort((a,b)=>((a.date||'')+' '+(a.time||'')).localeCompare((b.date||'')+' '+(b.time||'')));
