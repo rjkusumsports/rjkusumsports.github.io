@@ -856,13 +856,12 @@ async function showPublicMatches(){
    // Match Admin Manage's state.done value first; result-index status can be stale.
    const doneValue=state.done;
    const hasSavedState=!!matchPacket.state;
-   // Keep the public classification identical to Admin Manage:
-   // Admin displays Completed whenever state.done is truthy.
-   // Some older records store this flag as a non-empty string/number,
-   // not strictly boolean true. Do not let those completed matches vanish.
+   // Match the Admin Manage status rule exactly: it treats any truthy
+   // state.done value as completed. Strict boolean checks here caused
+   // records such as done:'1' to be classified differently in Public.
    const completed=hasSavedState
-    ? Boolean(doneValue)
-    : Boolean(resultState.done)||statusText==='completed';
+    ? !!doneValue
+    : (!!resultState.done || statusText==='completed');
    merged.set(id,{
     ...prev,
     matchId:id,
