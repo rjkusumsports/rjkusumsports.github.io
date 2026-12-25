@@ -690,10 +690,31 @@ function drawCompletedPublicScorecard(){
 async function watchLiveMatch(id){
  window.cbView='';
  await initPublicFirebase();
+ const showMissing=()=>{app.innerHTML='<h1>RAJKUSUM SPORTS</h1><div class="board">Match record nahi mila. Live Matches page par wapas jaakar latest match link kholiye.</div><div class="board"><a class="main wide" href="?live=1" style="display:block;text-align:center;text-decoration:none">Live Matches par wapas</a></div>';};
+ const renderPacket=packet=>{
+  if(!packet){showMissing();return;}
+  // Support both current {state: ...} records and older records saved as the state directly.
+  const state=packet.state || (packet.teams || packet.bat || packet.bw || packet.matchId ? packet : null);
+  if(state){
+   S=normalizeMatchState(JSON.parse(JSON.stringify(state)));S.matchId=S.matchId||id;
+   if(S.done){window.cbView='score';drawCompletedPublicScorecard();}
+   else{window.cbView='';drawSpectator();}
+   return;
+  }
+  // A compact liveMatches entry can still identify a valid match even if its full score record is missing.
+  if(packet.matchId || packet.score){
+   const teams=[packet.team1||'Team 1',packet.team2||'Team 2'];
+   app.innerHTML='<h1>🏏 RAJKUSUM SPORTS</h1><div class="board"><h2>'+esc(packet.tournament||'Cricket Match')+'</h2><h2>'+esc(teams[0])+' vs '+esc(teams[1])+'</h2><div style="font-size:30px;font-weight:800">'+esc(packet.score||'0-0')+'</div><p>'+esc(packet.overs||'0.0')+' Overs · Live</p><p>Detailed scorecard abhi available nahi hai. Scorer se match sync karne ko kahiye.</p><a class="main wide" href="?live=1" style="display:block;text-align:center;text-decoration:none">Live Matches par wapas</a></div>';
+   return;
+  }
+  showMissing();
+ };
  liveDb.ref("matches/"+id).on("value",snap=>{
   const packet=snap.val();
-  if(packet && packet.state){S=packet.state;if(S.done){window.cbView='score';drawCompletedPublicScorecard();}else{window.cbView='';drawSpectator();}}
-  else app.innerHTML='<h1>RAJKUSUM SPORTS</h1><div class="board">Match link nahi mila. Scorer se naya link mangiye.</div>';
+  if(packet){renderPacket(packet);return;}
+  liveDb.ref("liveMatches/"+id).once("value").then(liveSnap=>renderPacket(liveSnap.val())).catch(err=>{
+   app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">Live score error: '+esc(err.message)+'</p>';
+  });
  },err=>{
   app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">Live score error: '+esc(err.message)+'</p>';
  });
