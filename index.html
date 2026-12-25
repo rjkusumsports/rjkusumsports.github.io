@@ -363,6 +363,8 @@ body{background:linear-gradient(180deg,#fbf8f4 0%,var(--rs-cream) 100%)!importan
  box-shadow:0 3px 12px #0002!important;
 }
 .brand{min-height:100px;position:relative;overflow:hidden}
+/* Keep the spectator header accent attached to the header, not the viewport. */
+.spectator-header{position:relative;overflow:hidden}
 .brand:after,.spectator-header:after{
  content:"";position:absolute;left:-3%;right:-3%;bottom:0;height:5px;
  background:linear-gradient(90deg,transparent,var(--rs-orange),#ff9a35,transparent);
@@ -427,6 +429,8 @@ th,.stats-heading,.score-sub,.spectator-match-meta span{color:var(--rs-muted)!im
 .rs-profile-form{background:#fffdfa!important;border-color:var(--rs-border)!important}
 .rs-profile-form input,.rs-profile-form select,input,select,textarea{background:#fffdfa!important;color:var(--rs-ink)!important;border-color:#e5d5c4!important}
 .spectator-view{background:var(--rs-cream)!important;color:var(--rs-ink)!important}
+/* Full Scoreboard tab shows the innings card only; hide the live summary card to avoid duplication. */
+.spectator-main.score-view>.spectator-score-panel{display:none!important}
 .spectator-header .match-home-btn,.match-home-btn{background:#fff4e8!important;color:#a94b08!important;border:1px solid #efc49d!important}
 .live-pill,.cb-live{color:#fff!important}
 @media(prefers-color-scheme:dark){html,body{color-scheme:light}}
@@ -653,16 +657,10 @@ async function publishLive(){
   tournamentId:S.tournamentId||null,fixtureId:S.fixtureId||null
  };
  // Publish the full score state and compact public scoreboard snapshot together.
-  const writes=[
-   liveDb.ref("matches/"+S.matchId).set(matchPacket),
-   liveDb.ref("liveMatches/"+S.matchId).set(liveRecord)
-  ];
-  // Keep a dedicated, persistent result record for every completed match.
-  // Remove a stale result record if a completed match is reopened for editing.
-  writes.push(S.done
-   ? liveDb.ref("results/"+S.matchId).set(matchPacket)
-   : liveDb.ref("results/"+S.matchId).remove());
-  await Promise.all(writes);
+  await Promise.all([
+  liveDb.ref("matches/"+S.matchId).set(matchPacket),
+  liveDb.ref("liveMatches/"+S.matchId).set(liveRecord)
+ ]);
  if(S.tournamentId && S.fixtureId){
   await liveDb.ref("tournaments/"+S.tournamentId+"/fixtures/"+S.fixtureId).update({
    status:S.done?"completed":"live",matchId:S.matchId,score:liveRecord.score,overs:liveRecord.overs,updatedAt
@@ -692,11 +690,8 @@ function drawCompletedPublicScorecard(){
 async function watchLiveMatch(id){
  window.cbView='';
  await initPublicFirebase();
- liveDb.ref("matches/"+id).on("value",async snap=>{
-  let packet=snap.val();
-  if(!packet||!packet.state){
-   try{packet=(await liveDb.ref("results/"+id).once("value")).val()||packet;}catch(e){console.warn(e.message);}
-  }
+ liveDb.ref("matches/"+id).on("value",snap=>{
+  const packet=snap.val();
   if(packet && packet.state){S=packet.state;if(S.done){window.cbView='score';drawCompletedPublicScorecard();}else{window.cbView='';drawSpectator();}}
   else app.innerHTML='<h1>RAJKUSUM SPORTS</h1><div class="board">Match link nahi mila. Scorer se naya link mangiye.</div>';
  },err=>{
@@ -836,48 +831,34 @@ function showTab(n){
 async function showPublicMatches(){
  await initPublicFirebase();
  app.innerHTML='<div class="brand"><button type="button" class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span></div></div><p data-home>Loading schedules…</p>';
- let allMatches=[], allTournaments={}, liveRows={}, matchRows={}, resultRows={};
+ let allMatches=[], allTournaments={}, liveRows={}, matchRows={};
  const rebuildMatches=()=>{
   const merged=new Map();
-  // Admin Manage is the source of truth for whether a match exists.
-  // Ignore orphaned liveMatches/results records when no matching saved match exists.
-  const allIds=Object.keys(matchRows);
-  allIds.forEach(id=>{
-   // Prefer the full match state, while retaining the result snapshot as a
-   // fallback. This prevents a compact result record overwriting scorecard data.
-   const matchPacket=matchRows[id]||{};
-   const resultPacket=resultRows[id]||{};
-   const packet=matchPacket.state?matchPacket:(resultPacket.state?resultPacket:matchPacket);
-   const resultState=resultPacket.state||resultPacket;
-   const state=packet.state||resultState||{};
+  Object.entries(liveRows).forEach(([id,m])=>merged.set(id,{...m,matchId:m.matchId||id}));
+  Object.entries(matchRows).forEach(([id,packet])=>{
+   const state=packet?.state||packet||{};
    const prev=merged.get(id)||{};
    const teams=state.teams||[];
-   const statusText=String(matchPacket.status||resultPacket.status||prev.status||'').toLowerCase();
-   // Match Admin Manage's state.done value first; result-index status can be stale.
-   const doneValue=state.done;
-   const hasSavedState=!!matchPacket.state;
-   // Match the Admin Manage status rule exactly: it treats any truthy
-   // state.done value as completed. Strict boolean checks here caused
-   // records such as done:'1' to be classified differently in Public.
-   const completed=hasSavedState
-    ? !!doneValue
-    : (!!resultState.done || statusText==='completed');
    merged.set(id,{
     ...prev,
+    // Firebase child key is the canonical unique ID for each saved match.
     matchId:id,
-    state,
-    date:state.date||packet.date||resultPacket.date||prev.date||'',
-    venue:state.venue||packet.venue||resultPacket.venue||prev.venue||'',
+    state:state,
+    date:state.date||packet.date||prev.date||'',
+    venue:state.venue||packet.venue||prev.venue||'',
     team1:state.team1||teams[0]||prev.team1||'Team 1',
     team2:state.team2||teams[1]||prev.team2||'Team 2',
     score:(state.r??0)+'-'+(state.w??0),
     overs:Math.floor((state.balls||0)/6)+'.'+((state.balls||0)%6),
     tournament:state.tn||prev.tournament||'Cricket Match',
-    updatedAt:Math.max(Number(matchPacket.updatedAt)||0,Number(resultPacket.updatedAt)||0,Number(state._savedAt)||0,Number(prev.updatedAt)||0),
-    status:completed?'completed':'live',
+    updatedAt:packet.updatedAt||state._savedAt||prev.updatedAt||0,
+    // A match is completed if either the full scoring state says so OR
+    // the compact public record has already been marked completed. Some
+    // older/finished records may not have state.done persisted consistently.
+    status:(state.done===true || String(prev.status||'').toLowerCase()==='completed' || String(packet.status||'').toLowerCase()==='completed')?'completed':'live',
     s1:(state.inn?(state.first??0)+(state.card1?'-'+state.card1.w:'')+(state.card1?' ('+Math.floor(state.card1.balls/6)+'.'+state.card1.balls%6+')':''):(state.r??0)+'-'+(state.w??0)+' ('+Math.floor((state.balls||0)/6)+'.'+((state.balls||0)%6)+')'),
     s2:state.inn?(state.r??0)+'-'+(state.w??0)+' ('+Math.floor((state.balls||0)/6)+'.'+((state.balls||0)%6)+')':'',
-    result:completed?(state.r>=state.target?(teams[1]||'Team 2')+' won by '+(state.size-1-state.w)+' wkts':state.r==state.first?'Match tie':(teams[0]||'Team 1')+' won by '+(state.first-state.r)+' runs')+(state.superOver?' (Super Over)':''):(resultPacket.result||'')
+    result:state.done?(state.r>=state.target?(teams[1]||'Team 2')+' won by '+(state.size-1-state.w)+' wkts':state.r==state.first?'Match tie':(teams[0]||'Team 1')+' won by '+(state.first-state.r)+' runs')+(state.superOver?' (Super Over)':''):''
    });
   });
   allMatches=Array.from(merged.values()).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
@@ -905,19 +886,39 @@ async function showPublicMatches(){
  };
  const render=()=>{
   if(!app.querySelector('[data-home]'))return;
-  // Both public lists and dashboard counts use the exact same Admin-backed
-  // matches collection and its saved state.done flag. Secondary indexes are
-  // only used for supplemental score details, never to change match status.
-  const live=allMatches.filter(m=>m.status==='live').map(m=>{
-   const raw=liveRows[String(m.matchId)]||{};
-   const st=raw.state||raw;
-   const balls=Number(st.balls??raw.balls??0)||0;
-   const score=raw.score||((Number(st.r??m.state?.r??0))+'-'+(Number(st.w??m.state?.w??0)));
-   const overs=raw.overs||(Math.floor(balls/6)+'.'+(balls%6));
-   return {...m,score,overs,s1:score+' ('+overs+')',updatedAt:raw.updatedAt||m.updatedAt||0};
-  }).sort((a,b)=>(Number(b.updatedAt)||0)-(Number(a.updatedAt)||0));
-  const completed=allMatches.filter(m=>m.status==='completed')
-   .sort((a,b)=>(Number(b.updatedAt)||0)-(Number(a.updatedAt)||0));
+  // Public Live is driven by every child under liveMatches. Build by Firebase
+  // child key so one active match cannot replace another during rendering.
+  const liveById=new Map();
+  Object.entries(liveRows).forEach(([id,record])=>{
+   const saved=allMatches.find(m=>String(m.matchId)===String(id));
+   const raw=record||{};
+   const state=raw.state||raw;
+   const teams=state.teams||[];
+   const isCompleted=state.done===true||String(raw.status||'').toLowerCase()==='completed';
+   if(!isCompleted){
+    // The liveMatches record is authoritative for the Public Live tab.
+    // Do not return the matching `matches` record directly: it may contain
+    // an older completed status and would hide a currently-live card.
+    const balls=Number(state.balls??raw.balls??0)||0;
+    const liveScore=raw.score||((Number(state.r??0))+'-'+(Number(state.w??0)));
+    const liveOvers=raw.overs||(Math.floor(balls/6)+'.'+(balls%6));
+    liveById.set(String(id),{
+     ...(saved||{}),...raw,matchId:id,status:'live',
+     team1:raw.team1||teams[0]||saved?.team1||'Team 1',
+     team2:raw.team2||teams[1]||saved?.team2||'Team 2',
+     score:liveScore,overs:liveOvers,
+     s1:liveScore+' ('+liveOvers+')',
+     s2:'',tournament:raw.tournament||state.tn||saved?.tournament||'Cricket Match',
+     updatedAt:raw.updatedAt||saved?.updatedAt||0
+    });
+   }
+  });
+  const live=Array.from(liveById.values()).sort((a,b)=>(Number(b.updatedAt)||0)-(Number(a.updatedAt)||0));
+  const completed=Array.from(new Map(
+   allMatches
+    .filter(m=>m.status==="completed")
+    .map(m=>[String(m.matchId),m])
+  ).values()).sort((a,b)=>(Number(b.updatedAt)||0)-(Number(a.updatedAt)||0));
   const liveCards=live.map(m=>publicMatchCard(m,true)).join("");
   const upcoming=Object.entries(allTournaments).flatMap(([tid,t])=>Object.entries(t.fixtures||{}).filter(([fid,f])=>(f.status||'scheduled')==='scheduled'&&!allMatches.some(m=>m.matchId===f.matchId||(m.tournamentId===tid&&m.fixtureId===fid))).map(([fid,f])=>({...f,tn:t.name,venue:f.venue||t.venue}))).sort((a,b)=>((a.date||'')+' '+(a.time||'')).localeCompare((b.date||'')+' '+(b.time||'')));
   const scheduleCards=upcoming.map(f=>'<div class="cb-card"><small>'+esc(f.tn||'Tournament')+'</small><div class="cb-row"><span>'+esc(f.team1||'Team 1')+' vs '+esc(f.team2||'Team 2')+'</span></div><div class="cb-note">'+esc(f.date||'Date to be announced')+' '+esc(f.time||'')+' · '+esc(f.venue||'Venue TBA')+'</div></div>').join('');
@@ -934,7 +935,7 @@ async function showPublicMatches(){
    return '<section style="margin:18px 0"><div class="match-banner"><small>TOURNAMENT SCHEDULE · '+esc(t.format||"")+'</small><h2>'+esc(t.name||"Tournament")+'</h2><p>'+esc(t.venue||"")+' · '+esc(t.startDate||"")+'</p>'+ (fixtureCards||'<p>Schedule will be announced soon.</p>')+'</div></section>';
   }).join("");
   const completedCards=completed.map(m=>publicMatchCard(m,false)).join("");
-  app.innerHTML='<div class="brand"><button type="button" class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span><small style="display:block;font-size:.58em;letter-spacing:.16em;font-weight:600">CRICKET LIVE SCORING</small></div><button type="button" class="public-menu-btn" data-a="myaccount" aria-label="My Account">👤</button></div><nav class="cb-tabs" data-home><button type="button" data-t="all" onclick="event.stopPropagation();showTab(this.dataset.t)">All</button><button type="button" data-t="live" onclick="event.stopPropagation();showTab(this.dataset.t)">Live</button><button type="button" data-t="results" onclick="event.stopPropagation();showTab(this.dataset.t)">Results</button><button type="button" data-t="schedule" onclick="event.stopPropagation();showTab(this.dataset.t)">Schedule</button><button type="button" data-t="tournament" onclick="event.stopPropagation();showTab(this.dataset.t)">Tournament</button></nav><section class="rs-all-dashboard" id="allDashboard">\n <div class="rs-all-heading"><div><h1>Cricket Dashboard</h1><p>All cricket updates at one place</p></div><span class="rs-all-live-pill">● LIVE NOW</span></div>\n <div class="rs-all-stats">\n  <button type="button" class="rs-all-stat" data-all-jump="live"><span class="rs-all-stat-icon live">●</span><strong>'+live.length.toString().padStart(2,'0')+'</strong><small>Live Matches</small></button>\n  <button type="button" class="rs-all-stat" data-all-jump="results"><span class="rs-all-stat-icon results">🏅</span><strong>'+completed.length.toString().padStart(2,'0')+'</strong><small>Results</small></button>\n  <button type="button" class="rs-all-stat" data-all-jump="schedule"><span class="rs-all-stat-icon upcoming">▦</span><strong>'+upcoming.length.toString().padStart(2,'0')+'</strong><small>Upcoming</small></button>\n  <button type="button" class="rs-all-stat" data-all-jump="tournament"><span class="rs-all-stat-icon tournaments">🏆</span><strong>'+Object.keys(allTournaments).length.toString().padStart(2,'0')+'</strong><small>Tournaments</small></button>\n </div>\n</section><section class="rs-section"><div id="liveMatchesSection" style="scroll-margin-top:20px"><h2>🔴 Live Matches</h2>'+(liveCards||'<div class="match-banner">No live matches right now.</div>')+'</div></section><section class="rs-section" id="resultsSection" style="scroll-margin-top:52px"><h2>🏁 Match Results</h2>'+(completedCards||'<div class="match-banner">No completed matches yet.</div>')+'</section><section class="rs-section" id="scheduleSection" style="scroll-margin-top:52px"><h2>📅 Schedule</h2>'+(scheduleCards||'<div class="match-banner">No upcoming matches.</div>')+'</section><section class="rs-section" id="tournamentScheduleSection" style="scroll-margin-top:20px"><h2>🏆 Tournaments</h2>'+(tournamentCards||'<div class="match-banner">No tournaments announced yet.</div>')+'</section>';
+  app.innerHTML='<div class="brand"><button type="button" class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span><small style="display:block;font-size:.58em;letter-spacing:.16em;font-weight:600">CRICKET LIVE SCORING</small></div><button type="button" class="public-menu-btn" data-a="myaccount" aria-label="My Account">👤</button></div><nav class="cb-tabs" data-home><button type="button" data-t="all" onclick="event.stopPropagation();showTab(this.dataset.t)">All</button><button type="button" data-t="live" onclick="event.stopPropagation();showTab(this.dataset.t)">Live</button><button type="button" data-t="results" onclick="event.stopPropagation();showTab(this.dataset.t)">Results</button><button type="button" data-t="schedule" onclick="event.stopPropagation();showTab(this.dataset.t)">Schedule</button><button type="button" data-t="tournament" onclick="event.stopPropagation();showTab(this.dataset.t)">Tournament</button></nav><section class="rs-all-dashboard" id="allDashboard">\n <div class="rs-all-heading"><div><h1>Cricket Dashboard</h1><p>All cricket updates at one place</p></div><span class="rs-all-live-pill">● LIVE NOW</span></div>\n <div class="rs-all-stats">\n  <button type="button" class="rs-all-stat" data-all-jump="live"><span class="rs-all-stat-icon live">●</span><strong>'+live.length.toString().padStart(2,'0')+'</strong><small>Live Matches</small></button>\n  <button type="button" class="rs-all-stat" data-all-jump="results"><span class="rs-all-stat-icon results">🏅</span><strong>'+completed.length.toString().padStart(2,'0')+'</strong><small>Results</small></button>\n  <button type="button" class="rs-all-stat" data-all-jump="schedule"><span class="rs-all-stat-icon upcoming">▦</span><strong>'+upcoming.length.toString().padStart(2,'0')+'</strong><small>Upcoming</small></button>\n  <button type="button" class="rs-all-stat" data-all-jump="tournament"><span class="rs-all-stat-icon tournaments">🏆</span><strong>'+Object.keys(allTournaments).length.toString().padStart(2,'0')+'</strong><small>Tournaments</small></button>\n </div>\n</section><section class="rs-section"><div id="liveMatchesSection" style="scroll-margin-top:20px"><h2>🔴 Live Matches</h2>'+(liveCards||'<div class="match-banner">No live matches right now.</div>')+'</div></section><section class="rs-section" id="resultsSection" style="scroll-margin-top:52px"><h2>🏁 Match Results</h2>'+resultDashboard(completed)+'</section><section class="rs-section" id="scheduleSection" style="scroll-margin-top:52px"><h2>📅 Schedule</h2>'+(scheduleCards||'<div class="match-banner">No upcoming matches.</div>')+'</section><section class="rs-section" id="tournamentScheduleSection" style="scroll-margin-top:20px"><h2>🏆 Tournaments</h2>'+(tournamentCards||'<div class="match-banner">No tournaments announced yet.</div>')+'</section>';
   showTab(window.cbTab||(location.hash==='#tournamentScheduleSection'?'tournament':location.hash==='#liveMatchesSection'?'live':'all'));
   if(location.hash==='#liveMatchesSection'||location.hash==='#tournamentScheduleSection'){setTimeout(()=>document.querySelector(location.hash)?.scrollIntoView({behavior:'smooth'}),100);}
   app.querySelectorAll('[data-all-jump]').forEach(btn=>btn.addEventListener('click',()=>showTab(btn.dataset.allJump)));
@@ -946,9 +947,6 @@ async function showPublicMatches(){
  liveDb.ref("matches").on("value",snap=>{
   matchRows={};snap.forEach(ch=>matchRows[ch.key]=ch.val()||{});rebuildMatches();render();
  },err=>{app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">Match list load nahi hui: '+esc(err.message)+'</p>'});
- liveDb.ref("results").on("value",snap=>{
-  resultRows={};snap.forEach(ch=>{resultRows[ch.key]=ch.val()||{};});rebuildMatches();render();
- },err=>{console.warn('Results load nahi hue:',err.message);});
  liveDb.ref("tournaments").on("value",snap=>{
   allTournaments=snap.val()||{};render();
  },err=>{app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">Tournament schedule load nahi hua: '+esc(err.message)+'</p>'});
@@ -1366,6 +1364,7 @@ function drawAdminLogin(error=''){
 function matchView(){
  const T=S.teams||['Team 1','Team 2'],v=window.cbView||'';
  const main=document.querySelector('.spectator-main'),meta=main.querySelector('.spectator-match-meta');
+ main.classList.toggle('score-view',v==='score');
  const tab=(k,l)=>'<button type="button" class="'+(v===k?'on':'')+'" onclick="event.stopPropagation();window.cbView=window.cbView===\''+k+'\'?\'\':\''+k+'\';drawSpectator()">'+l+'</button>';
  meta.insertAdjacentHTML('afterend','<nav class="cb-tabs cb-two">'+tab('balls','Ball by Ball')+tab('score','Full Scoreboard')+'</nav>');
  const nav=main.querySelector('.cb-two');
@@ -1580,7 +1579,7 @@ document.addEventListener('click',async e=>{
  }
  if(a=='deletematch'){
   if(!confirm('Is match ko permanently delete karna hai? Public scoreboard se bhi remove ho jayega.'))return;
-  try{const id=el.dataset.id;await Promise.all([liveDb.ref('matches/'+id).remove(),liveDb.ref('liveMatches/'+id).remove(),liveDb.ref('results/'+id).remove()]);await drawAllMatches();}catch(err){alert('Delete failed: '+err.message)}return;
+  try{const id=el.dataset.id;await Promise.all([liveDb.ref('matches/'+id).remove(),liveDb.ref('liveMatches/'+id).remove()]);await drawAllMatches();}catch(err){alert('Delete failed: '+err.message)}return;
  }
  if(a=='edittournament'){try{await editTournamentForm(el.dataset.id)}catch(err){alert('Open nahi hua: '+err.message)}return}
  if(a=='updatetournament'){
@@ -1627,7 +1626,7 @@ document.addEventListener('click',async e=>{
   else if(!S||!S.matchId){msg='Is match ka online ID nahi mila. Match publish karne ke baad delete kar sakte hain.';}
   else{
    const id=S.matchId;
-   await Promise.all([liveDb.ref('matches/'+id).remove(),liveDb.ref('liveMatches/'+id).remove(),liveDb.ref('results/'+id).remove()]);
+   await Promise.all([liveDb.ref('matches/'+id).remove(),liveDb.ref('liveMatches/'+id).remove()]);
    S=null;past=[];pend='';try{localStorage.removeItem(KEY)}catch(e){}
    app.innerHTML='<div class="board"><h2>Match deleted</h2><p>Match public scoreboard se bhi remove ho gaya.</p><button type="button" class="main wide" data-a="new">Create new match</button></div>';return;
   }
