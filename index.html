@@ -836,39 +836,45 @@ function showTab(n){
 async function showPublicMatches(){
  await initPublicFirebase();
  app.innerHTML='<div class="brand"><button type="button" class="public-menu-btn" data-a="menuopen" aria-label="Open menu"><span></span><span></span><span></span></button><div class="brand-name" data-a="publichome" role="link" tabindex="0" aria-label="Go to Home">RAJKUSUM <span>SPORTS</span></div></div><p data-home>Loading schedules…</p>';
- let allMatches=[], allTournaments={}, matchRows={};
+ let allMatches=[], allTournaments={}, liveRows={}, matchRows={}, resultRows={};
  const rebuildMatches=()=>{
   const merged=new Map();
-  // Only Admin Manage's saved `matches` records are eligible for public display.
-  // Never manufacture cards from liveMatches/results indexes or demo/sample data.
-  const allIds=Object.keys(matchRows).filter(id=>{
-   const packet=matchRows[id]||{};
-   const state=packet.state;
-   return !!state && typeof state==='object' && Array.isArray(state.teams) && state.teams.length>=2;
-  });
+  // Admin Manage is the source of truth for whether a match exists.
+  // Ignore orphaned liveMatches/results records when no matching saved match exists.
+  const allIds=Object.keys(matchRows);
   allIds.forEach(id=>{
+   // Prefer the full match state, while retaining the result snapshot as a
+   // fallback. This prevents a compact result record overwriting scorecard data.
    const matchPacket=matchRows[id]||{};
-   const packet=matchPacket;
-   const state=packet.state;
+   const resultPacket=resultRows[id]||{};
+   const packet=matchPacket.state?matchPacket:(resultPacket.state?resultPacket:matchPacket);
+   const resultState=resultPacket.state||resultPacket;
+   const state=packet.state||resultState||{};
    const prev=merged.get(id)||{};
    const teams=state.teams||[];
-   const completed=state.done===true;
+   const statusText=String(matchPacket.status||resultPacket.status||prev.status||'').toLowerCase();
+   // Match Admin Manage's state.done value first; result-index status can be stale.
+   const doneValue=state.done;
+   const hasSavedState=!!matchPacket.state;
+   const completed=hasSavedState
+    ? (doneValue===true||doneValue===1||String(doneValue).toLowerCase()==='true')
+    : (resultState.done===true||resultState.done===1||String(resultState.done).toLowerCase()==='true'||statusText==='completed');
    merged.set(id,{
     ...prev,
     matchId:id,
     state,
-    date:state.date||packet.date||prev.date||'',
-    venue:state.venue||packet.venue||prev.venue||'',
+    date:state.date||packet.date||resultPacket.date||prev.date||'',
+    venue:state.venue||packet.venue||resultPacket.venue||prev.venue||'',
     team1:state.team1||teams[0]||prev.team1||'Team 1',
     team2:state.team2||teams[1]||prev.team2||'Team 2',
     score:(state.r??0)+'-'+(state.w??0),
     overs:Math.floor((state.balls||0)/6)+'.'+((state.balls||0)%6),
     tournament:state.tn||prev.tournament||'Cricket Match',
-    updatedAt:Math.max(Number(matchPacket.updatedAt)||0,Number(state._savedAt)||0,Number(prev.updatedAt)||0),
+    updatedAt:Math.max(Number(matchPacket.updatedAt)||0,Number(resultPacket.updatedAt)||0,Number(state._savedAt)||0,Number(prev.updatedAt)||0),
     status:completed?'completed':'live',
     s1:(state.inn?(state.first??0)+(state.card1?'-'+state.card1.w:'')+(state.card1?' ('+Math.floor(state.card1.balls/6)+'.'+state.card1.balls%6+')':''):(state.r??0)+'-'+(state.w??0)+' ('+Math.floor((state.balls||0)/6)+'.'+((state.balls||0)%6)+')'),
     s2:state.inn?(state.r??0)+'-'+(state.w??0)+' ('+Math.floor((state.balls||0)/6)+'.'+((state.balls||0)%6)+')':'',
-    result:completed?(state.r>=state.target?(teams[1]||'Team 2')+' won by '+(state.size-1-state.w)+' wkts':state.r==state.first?'Match tie':(teams[0]||'Team 1')+' won by '+(state.first-state.r)+' runs')+(state.superOver?' (Super Over)':''):''
+    result:completed?(state.r>=state.target?(teams[1]||'Team 2')+' won by '+(state.size-1-state.w)+' wkts':state.r==state.first?'Match tie':(teams[0]||'Team 1')+' won by '+(state.first-state.r)+' runs')+(state.superOver?' (Super Over)':''):(resultPacket.result||'')
    });
   });
   allMatches=Array.from(merged.values()).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
@@ -896,13 +902,19 @@ async function showPublicMatches(){
  };
  const render=()=>{
   if(!app.querySelector('[data-home]'))return;
-  // Public Live is derived from the admin-backed match list. Orphaned
-  // liveMatches records are ignored so deleted/demo records cannot reappear.
-  // Public Live and Results are derived exclusively from saved Admin matches.
-  const live=allMatches.filter(m=>m.status==='live').sort((a,b)=>(Number(b.updatedAt)||0)-(Number(a.updatedAt)||0));
-  const completed=Array.from(new Map(
-   allMatches.filter(m=>m.status==='completed').map(m=>[String(m.matchId),m])
-  ).values()).sort((a,b)=>(Number(b.updatedAt)||0)-(Number(a.updatedAt)||0));
+  // Both public lists and dashboard counts use the exact same Admin-backed
+  // matches collection and its saved state.done flag. Secondary indexes are
+  // only used for supplemental score details, never to change match status.
+  const live=allMatches.filter(m=>m.status==='live').map(m=>{
+   const raw=liveRows[String(m.matchId)]||{};
+   const st=raw.state||raw;
+   const balls=Number(st.balls??raw.balls??0)||0;
+   const score=raw.score||((Number(st.r??m.state?.r??0))+'-'+(Number(st.w??m.state?.w??0)));
+   const overs=raw.overs||(Math.floor(balls/6)+'.'+(balls%6));
+   return {...m,score,overs,s1:score+' ('+overs+')',updatedAt:raw.updatedAt||m.updatedAt||0};
+  }).sort((a,b)=>(Number(b.updatedAt)||0)-(Number(a.updatedAt)||0));
+  const completed=allMatches.filter(m=>m.status==='completed')
+   .sort((a,b)=>(Number(b.updatedAt)||0)-(Number(a.updatedAt)||0));
   const liveCards=live.map(m=>publicMatchCard(m,true)).join("");
   const upcoming=Object.entries(allTournaments).flatMap(([tid,t])=>Object.entries(t.fixtures||{}).filter(([fid,f])=>(f.status||'scheduled')==='scheduled'&&!allMatches.some(m=>m.matchId===f.matchId||(m.tournamentId===tid&&m.fixtureId===fid))).map(([fid,f])=>({...f,tn:t.name,venue:f.venue||t.venue}))).sort((a,b)=>((a.date||'')+' '+(a.time||'')).localeCompare((b.date||'')+' '+(b.time||'')));
   const scheduleCards=upcoming.map(f=>'<div class="cb-card"><small>'+esc(f.tn||'Tournament')+'</small><div class="cb-row"><span>'+esc(f.team1||'Team 1')+' vs '+esc(f.team2||'Team 2')+'</span></div><div class="cb-note">'+esc(f.date||'Date to be announced')+' '+esc(f.time||'')+' · '+esc(f.venue||'Venue TBA')+'</div></div>').join('');
@@ -925,9 +937,15 @@ async function showPublicMatches(){
   app.querySelectorAll('[data-all-jump]').forEach(btn=>btn.addEventListener('click',()=>showTab(btn.dataset.allJump)));
 
  };
+ liveDb.ref("liveMatches").on("value",snap=>{
+  liveRows={};snap.forEach(ch=>liveRows[ch.key]=ch.val()||{});rebuildMatches();render();
+ },err=>{app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">Live matches load nahi hue: '+esc(err.message)+'</p>'});
  liveDb.ref("matches").on("value",snap=>{
   matchRows={};snap.forEach(ch=>matchRows[ch.key]=ch.val()||{});rebuildMatches();render();
  },err=>{app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">Match list load nahi hui: '+esc(err.message)+'</p>'});
+ liveDb.ref("results").on("value",snap=>{
+  resultRows={};snap.forEach(ch=>{resultRows[ch.key]=ch.val()||{};});rebuildMatches();render();
+ },err=>{console.warn('Results load nahi hue:',err.message);});
  liveDb.ref("tournaments").on("value",snap=>{
   allTournaments=snap.val()||{};render();
  },err=>{app.innerHTML='<h1>RAJKUSUM SPORTS</h1><p role="status">Tournament schedule load nahi hua: '+esc(err.message)+'</p>'});
