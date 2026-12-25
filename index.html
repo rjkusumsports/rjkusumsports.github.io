@@ -490,6 +490,9 @@ body{background:linear-gradient(145deg,#fff7eb,#f6e8d6)!important}
 .rs-full-score .board{background:#fff!important;border:1px solid #e7ddd4!important;border-radius:12px!important;overflow-x:auto}
 .rs-full-score table{min-width:520px}
 @media(max-width:800px){#app{padding:10px!important}.rs-dashboard{grid-template-columns:1fr}.rs-list{position:static;order:2}.rs-score-pair{padding:8px;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:0}.rs-team-score{padding:14px 5px}.rs-vs{width:34px;height:34px;font-size:12px;margin:0 auto}.rs-meta{margin:0 10px}.rs-full-score{padding:12px}.rs-winner{padding-top:12px}}
+ .cb-active-view{display:block;margin:12px 0 14px}
+ .cb-active-view .cb-feed{margin:0}
+ .spectator-score-panel[hidden]{display:none!important}
 </style>
 
 
@@ -1439,27 +1442,36 @@ function drawAdminLogin(error=''){
 }
 function matchView(){
  const T=S.teams||['Team 1','Team 2'],v=window.cbView||'';
- const main=document.querySelector('.spectator-main'),meta=main.querySelector('.spectator-match-meta');
+ const main=document.querySelector('.spectator-main');
+ if(!main)return;
+ const meta=main.querySelector('.spectator-match-meta');
+ if(!meta)return;
  main.classList.toggle('score-view',v==='score');
- const tab=(k,l)=>'<button type="button" class="'+(v===k?'on':'')+'" onclick="event.stopPropagation();window.cbView=window.cbView===\''+k+'\'?\'\':\''+k+'\';drawSpectator()">'+l+'</button>';
- meta.insertAdjacentHTML('afterend','<nav class="cb-tabs cb-two">'+tab('balls','Ball by Ball')+tab('score','Full Scoreboard')+'</nav>');
- const nav=main.querySelector('.cb-two');
+ const tab=(k,l)=>'<button type="button" class="'+(v===k?'on':'')+'" onclick="event.stopPropagation();window.cbView=\''+k+'\';drawSpectator()">'+l+'</button>';
+ // Rebuild the in-page tabs and the selected view only; no URL/page navigation.
+ main.querySelector('.cb-two')?.remove();
+ main.querySelector('.cb-active-view')?.remove();
+ const nav=document.createElement('nav');
+ nav.className='cb-tabs cb-two';
+ nav.innerHTML=tab('balls','Ball by Ball')+tab('score','Full Scoreboard');
+ meta.insertAdjacentElement('afterend',nav);
  main.querySelector('.previous-innings')?.remove();
  const N=S.names||T;
  meta.className='cb-title';
  meta.innerHTML='<b>'+esc(S.tn||'RAJKUSUM CRICKET')+'</b><span>'+esc(N[0])+' vs '+esc(N[1])+'</span><small>'+esc(S.toss||'')+'</small>';
  main.querySelector('.spectator-toss')?.remove();
- const ovs=main.querySelector('.spectator-overs');ovs.textContent=ovs.textContent.replace('.0)',')');
+ const ovs=main.querySelector('.spectator-overs');
+ if(ovs)ovs.textContent=ovs.textContent.replace('.0)',')');
  if(!(S.pp&&(S.pp[S.s]||S.pp[S.n]))){const e=main.querySelector('.partnership');if(e)e.lastElementChild.textContent='0%';}
- main.prepend(nav);
- if(!v)return;
  const panel=main.querySelector('.spectator-score-panel');
- if(v==='score'){
-  const full=fullCards();
-  main.querySelector('.spectator-footer').insertAdjacentHTML('beforebegin',full);
-  return;
- }
- panel.insertAdjacentHTML('afterend',ballList());
+ const footer=main.querySelector('.spectator-footer');
+ if(!v){if(panel)panel.hidden=false;return;}
+ if(panel)panel.hidden=true;
+ const view=document.createElement('section');
+ view.className='cb-active-view';
+ if(v==='score')view.innerHTML='<div class="rs-detail-innings">'+fullCards()+'</div>';
+ else view.innerHTML=ballList();
+ if(footer)main.insertBefore(view,footer);else main.appendChild(view);
 }
 function drawSpectator(){
  if(!S)return;
