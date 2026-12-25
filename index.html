@@ -851,7 +851,10 @@ async function showPublicMatches(){
     // A match is completed if either the full scoring state says so OR
     // the compact public record has already been marked completed. Some
     // older/finished records may not have state.done persisted consistently.
-    status:(state.done===true || String(prev.status||'').toLowerCase()==='completed' || String(packet.status||'').toLowerCase()==='completed')?'completed':'live',
+    // The liveMatches path is the public source of truth for active matches.
+    // A stale compact record in /matches must not hide a match that still
+    // exists in /liveMatches. A completed scoring state always wins.
+    status:(state.done===true || String(packet.status||'').toLowerCase()==='completed')?'completed':(Object.prototype.hasOwnProperty.call(liveRows,id)?'live':(String(prev.status||'').toLowerCase()==='completed'?'completed':'live')),
     s1:(state.inn?(state.first??0)+(state.card1?'-'+state.card1.w:'')+(state.card1?' ('+Math.floor(state.card1.balls/6)+'.'+state.card1.balls%6+')':''):(state.r??0)+'-'+(state.w??0)+' ('+Math.floor((state.balls||0)/6)+'.'+((state.balls||0)%6)+')'),
     s2:state.inn?(state.r??0)+'-'+(state.w??0)+' ('+Math.floor((state.balls||0)/6)+'.'+((state.balls||0)%6)+')':'',
     result:state.done?(state.r>=state.target?(teams[1]||'Team 2')+' won by '+(state.size-1-state.w)+' wkts':state.r==state.first?'Match tie':(teams[0]||'Team 1')+' won by '+(state.first-state.r)+' runs')+(state.superOver?' (Super Over)':''):''
