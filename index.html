@@ -1418,7 +1418,7 @@ function drawSpectator(){
  const bat=batting.map(({m,here},i)=>{
    const p=(S.bat||{})[m]||{r:0,b:0,f:0,x:0};
    const dismissal=(S.out||[]).includes(m)?((S.fell||[]).find(x=>x.startsWith(m+' ('))||'').slice(m.length+2,-1)||'out':(S.ret||[]).includes(m)?'retired hurt':'not out';
-   return '<tr'+(here?'':' class="prev"')+'><td>'+esc(m)+(i===0&&here?' ★':'')+'<small class="spectator-batter-status">'+esc(dismissal)+'</small></td><td>'+p.r+'</td><td>'+p.b+'</td><td>'+(p.f||0)+'</td><td>'+(p.x||0)+'</td><td>'+(p.b?(p.r*100/p.b).toFixed(2):'0.00')+'</td></tr>';
+   return '<tr'+(here?'':' class="prev"')+'><td><span class="spectator-batter-name">'+esc(m)+(i===0&&here?' ★':'')+'</span><small class="spectator-batter-status" style="display:block!important;width:100%;clear:both;">'+esc(dismissal)+'</small></td><td>'+p.r+'</td><td>'+p.b+'</td><td>'+(p.f||0)+'</td><td>'+(p.x||0)+'</td><td>'+(p.b?(p.r*100/p.b).toFixed(2):'0.00')+'</td></tr>';
  }).join('');
  const bowlName=S.b||S.lastb;
  let bowl='<tr><td colspan="6" class="empty-row">Bowler details will appear when an over starts.</td></tr>';
